@@ -150,3 +150,23 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   algorithmic cost dominate. These are the targets of the layout and O(1)-window optimizations (E4).
 - Decision: the scaling experiments need a problem of ~5–10 min serial (≈ 15 s at 32 cores). Grid and
   problem sizes will be set accordingly (D11).
+
+### 2026-10-28 — OpenMP engine: bit-identical at any thread count; schedule matters 2×            [type: experiment]
+- Tried: `run_sweep_omp` parallelises the variant loop with `schedule(runtime)` (set by `--schedule`).
+  Each variant owns its output rows, so no locks or reductions are needed. Tests job 25447: results
+  bit-identical to the serial engine for 1–5 threads and static/dynamic/guided schedules.
+  Scaling problem chosen (D11): `configs/grids/scaling.toml`, 918 variants × 1,000 assets × 5,040 bars.
+  E3 job 25448 on julia: 10 schedules at 32 threads, 3 repetitions each.
+- Result:
+  - **dynamic,1: 8.1 s** (imbalance max/mean busy = 1.01).
+  - **static (default block): 17.5 s** (imbalance 2.25).
+  - static,1: 9.0 s · guided,1: 9.2 s · dynamic,16: 13.6 s · dynamic,64: 27.8 s (only 15 chunks for 32 threads).
+  - Repetition spread ≤ 3.6%. All 30 runs bit-identical (results hash).
+- Interpretation: with naive O(L) windows the variants differ ~300× in cost (TSMOM is O(1),
+  MA 50/250 is O(300) per bar), and the grid is family-major. Default static hands each thread one
+  contiguous block, so a few threads get all the expensive MA/z-score variants. Fine-grained
+  dynamic scheduling fixes it; the per-variant scheduling overhead is invisible because each variant
+  is ~0.3 s of work. guided loses here because its first, large chunks land on the expensive families.
+- Decision: dynamic,1 is the default for the scaling runs; the strong-scaling job also runs static
+  for comparison. "Opt 2: dynamic load balancing" is now measured (2.15× at 32 threads), not assumed.
+  Whether O(1) windows (Opt 1) shrink this gap is the next question, since they flatten variant costs.
