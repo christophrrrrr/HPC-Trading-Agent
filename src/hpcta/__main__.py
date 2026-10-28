@@ -93,6 +93,12 @@ def cmd_summary(a) -> None:
         print(f"{i:>4}  {sr[v]:7.3f}  {mdd[v]:6.1%}  {describe(int(vt.family[v]), vt.params[v], int(vt.mode[v]))}")
 
 
+def cmd_scaling_summary(a) -> None:
+    from .scaling import summarize
+
+    sys.exit(summarize(a.dir))
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="hpcta", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -136,6 +142,10 @@ def main(argv=None) -> None:
     g.add_argument("--top", type=int, default=15)
     g.add_argument("--periods-per-year", type=float, default=252.0)
     g.set_defaults(fn=cmd_summary)
+
+    g = sub.add_parser("scaling-summary", help="aggregate a scaling job's timing JSONs (writes scaling.csv)")
+    g.add_argument("dir")
+    g.set_defaults(fn=cmd_scaling_summary)
 
     a = ap.parse_args(argv)
     a.fn(a)

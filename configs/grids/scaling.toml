@@ -1,0 +1,21 @@
+# E2/E3 scaling grid: a dense version of baseline.toml (same families and ranges, finer steps).
+# Enough variants that 64 threads still get dozens each, and the naive O(L) window cost varies
+# ~50x between the cheapest (TSMOM) and dearest (MA 50/250, z-score L=150) variants, which is the
+# load-imbalance the schedule experiments look at. Ordering is family-major (grid.py), so a plain
+# static schedule hands whole families to single threads.
+modes = ["long_short", "long_only"]
+[tsmom]
+L = { start = 5, stop = 250, step = 5 }
+[ma_cross]
+F = [5, 10, 15, 20, 30, 40, 50]
+S = { start = 20, stop = 250, step = 10 }
+[donchian]
+N = { start = 10, stop = 250, step = 10 }
+[zscore_mr]
+L = [10, 20, 30, 50, 75, 100, 150]
+k_in = [1.0, 1.5, 2.0, 2.5, 3.0]
+k_out = [0.0, 0.5, 1.0]
+[rsi_mr]
+N = [2, 3, 5, 7, 10, 14, 21, 30]
+lo = [10, 20, 25, 30]
+hi = [70, 75, 80, 90]
