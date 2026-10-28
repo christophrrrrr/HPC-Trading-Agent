@@ -1,60 +1,89 @@
 # SciTech cluster — facts and implications
 
-Source: manual exploration on 2026-10-28 (login MOTD, `sinfo`, `scontrol`, `srun` on julia, job 25412).
-Items marked **TBC** are still to be confirmed by `slurm/probe_node.sbatch`.
+Sources: probe jobs 25424 (julia) and 25426 (haskell), `probe_login.txt`, `sacctmgr`, and the login MOTD
+(2026-10-28). Raw outputs are in this folder. GPU probes are still to come (jobs 25425/25427, queued
+because the GPUs are busy).
 
 ## Access
-```
-ssh -J hpca38@ssh.iesci.tech hpca38@10.205.20.10      # or simply: ssh scitech  (see ~/.ssh/config)
-```
-- Jump host `ssh.iesci.tech` → login node **`rust`**: 4 vCPU KVM, 31 GB RAM, Debian 13, kernel 6.12.
-  The login node is tiny, so builds are fine but nothing else is.
-- Support tickets: https://support.iesci.tech:8085
+- Gateway `colossus` (`ssh.iesci.tech` = 90.166.9.105): **gateway only**. No home directory, no shell, so
+  key login is impossible there and it always needs a password. Login node **`rust`** (10.205.20.10)
+  accepts our key.
+- From Christoph's PC: `ssh scitech` (see `~/.ssh/config`). For non-interactive tooling there is a
+  wrapper, `~/.ssh/sci` (gateway password via askpass).
+- `rust`: 4 vCPU VM, 31 GB RAM, Debian 13. Build there, but run nothing heavy.
+- `/home`: 30 TB NFS (ZFS), shared, 23 TB free. No per-user quota visible. **Professor's rule: keep
+  large datasets on our own machine.**
+- Internet works from both the login and compute nodes (pypi reachable).
+- Support: https://support.iesci.tech:8085
 
-## Compute nodes (2, shared by all course groups)
-| Node | CPU | Cores | RAM to Slurm | GPUs |
-|---|---|---|---|---|
-| **julia** | 2× AMD EPYC 9745 (Zen 5c "Turin Dense", 128 cores/socket) | 256 physical / **512 HW threads** (SMT2) | 515,002 MB (~502 GiB) | 1× `rtx6000bb` (TBC: RTX PRO 6000 Blackwell, 96 GB?) |
-| **haskell** | TBC (2 sockets × 128 cores/socket) | 256 / 512 | 471 GB (after Oct-7 repair) | 2× RTX 6000 Ada (48 GB each) |
-| *fortran* | new GPU node "coming soon" | – | – | – |
+## ⚠ Limits for our account (QoS `student`, association `hpcclass`)
+| Limit | Value |
+|---|---|
+| CPUs per user (all running jobs together) | **64** |
+| GPUs per user | **1** |
+| Running jobs per user | **4** |
+| Submitted jobs per user | 8 |
+| Wall time | partition limit (cpu 7 d, gpu 3 d, interactive 8 h) |
 
-- **Partitions** (all overlap on the same two nodes): `cpu*` (default, 7 days), `gpu` (3 days),
-  `interactive` (8 h).
-- **ConstrainCores is enforced** (since 2026-10-07). A job sees exactly `--cpus-per-task` CPUs, so
-  OpenMP and PyTorch thread pools size themselves correctly.
-- Multi-GPU peer-to-peer on haskell was fixed at the same time (26 GB/s). `NCCL_P2P_DISABLE=1` must **not** be set.
-- At 16:20 on 2026-10-28, other users held 28 + 22 of 512 CPUs. The nodes are **shared**.
-- Inter-node interconnect: **TBC** (InfiniBand or Ethernet? This decides the MPI communication story).
-- Internet from login/compute nodes: **TBC**.
+So the usable scaling range is **1 → 64 cores**, either on one node or split across both (e.g. 2 × 32).
+
+## Compute nodes (shared with all course groups) — they are *not* identical
+| | **julia** | **haskell** |
+|---|---|---|
+| CPU | 2× AMD EPYC **9745** (Zen 5c "dense") | 2× AMD EPYC **9755** (Zen 5 "classic") |
+| Cores / threads | 256 / 512 (SMT2) | 256 / 512 (SMT2) |
+| L3 | 512 MB = 16 × 32 MB (**16 cores share each L3**) | 1 GB = 32 × 32 MB (**8 cores share each L3**) |
+| L2 / L1d per core | 1 MB / 48 KB | 1 MB / 48 KB |
+| NUMA | 2 nodes (one per socket, NPS1). Node 0 = CPUs 0–127 + 256–383 | same |
+| RAM | ~502 GiB | ~440 GiB (471 GB to Slurm) |
+| GPU | 1× `rtx6000bb` (details TBC) | 2× RTX 6000 Ada 48 GB |
+| ISA | AVX-512 (incl. VNNI, BF16), AVX2, FMA | same |
+| Network | bonded Ethernet (`bond0`) | bonded Ethernet (4 NICs) |
+
+- **No InfiniBand.** MPI between the nodes runs over TCP/Ethernet, so inter-node latency and bandwidth will
+  be poor. That is worth measuring (OSU benchmarks) and contrasting with MN5's NDR200 InfiniBand.
+- **ConstrainCores is enforced.** A job sees exactly the CPUs it requested.
 
 ## Software
-- **EESSI 2023.06** stack via `/cvmfs` (EasyBuild toolchains `foss-2022b/2023a/2023b` = GCC 12–13 +
-  OpenMPI 4.1.x + OpenBLAS/FFTW/ScaLAPACK). Also includes LightGBM, LLVM, Armadillo, …
-- **Course / local modules** (`/data/software/modules`): `hpc-course-cuda/12.8.1`, **`nvhpc/25.7`**
-  (nvc/nvc++, **OpenACC**, stdpar), **`pytorch/2.8.0`**.
-- System: Python 3.11.4, `/usr/bin/mpicc` (system MPI, version TBC). `nvcc` and `nvidia-smi` are not on
-  the login node's PATH.
-- Profilers available: TBC (`perf`, `perf_event_paranoid`, LIKWID, `nsys`/`ncu` inside nvhpc/CUDA modules).
+- **Batch scripts must use `#!/bin/bash -l`**. Otherwise the `module` command is missing (verified).
+- EESSI 2023.06 modules (relevant ones):
+  - `foss/2023b` = GCC 13.2 + OpenMPI 4.1.6 + OpenBLAS/FFTW/ScaLAPACK (also 2022b, 2023a)
+  - `HDF5/1.14.3-gompi-2023b` (MPI-enabled build), `CMake/3.27.6-GCCcore-13.2.0`
+  - `OSU-Micro-Benchmarks/7.2-gompi-2023b`, `hwloc`, `numactl`
+  - `PAPI/7.1.0` (probably blocked, see below), **`Valgrind/3.23.0`** (cachegrind/callgrind work without perf)
+  - `Python/3.11.5`, `SciPy-bundle/2023.11-gfbf-2023b`
+- Local modules: `hpc-course-cuda/12.8.1`, **`nvhpc/25.7`** (OpenACC), `pytorch/2.8.0`.
+- System: `/usr/bin/gcc` (Debian 13), system OpenMPI 5.0.7 **on haskell only** (not julia). That is a trap,
+  so we always use the EESSI toolchain. **Apptainer/Singularity is installed**, which gives MN5 parity.
+- GCC 13.2 doesn't know `znver5`. Use `-march=znver4` (it covers the AVX-512 set) or `-march=native`.
+
+## ⚠ Profiling restrictions
+- `perf`, LIKWID, `nsys` and `ncu` are **not installed** on the compute nodes, and
+  **`perf_event_paranoid = 4`**, which blocks hardware counters for normal users. PAPI is therefore
+  probably unusable as well (to verify).
+- Available: application timers (our own instrumentation), Valgrind cachegrind/callgrind (simulated
+  caches, on small problems), gprof (`-pg`), OSU MPI benchmarks, a STREAM-style bandwidth benchmark we
+  write ourselves (gives the roofline ceiling), `sacct`/`sstat`, and Nsight on the GPU (to verify inside
+  the CUDA/NVHPC modules).
+- Action: ask support whether `perf` can be enabled (paranoid ≤ 2) on the compute nodes.
 
 ## Implications for the project
-1. **Scaling range is 1 → 256 cores per node (512 with SMT), 1,024 hardware threads on 2 nodes.** That is
-   far beyond the "1 → 128 cores" in the proposal. Strong-scaling curves go up to 256, then SMT, then
-   2 nodes.
-2. **Memory bandwidth and NUMA will dominate.** Each socket has 128 cores sharing 12 DDR5 channels, so a
-   bandwidth-bound kernel will plateau long before 256 cores. Zen 5c groups 16 cores per CCD around a
-   shared 32 MB L3 (8 CCDs per socket). Natural experiments:
-   - thread pinning (`OMP_PROC_BIND`, `OMP_PLACES`);
-   - first-touch allocation;
-   - cache blocking sized to one L3;
-   - **one MPI rank per NUMA domain or CCD × OpenMP inside**. This makes hybrid MPI + OpenMP worthwhile
-     even within one node.
-3. **Shared nodes cause measurement noise**, especially for bandwidth. Repeat every configuration (≥3–5),
-   report the median and spread, log node load at job start, and run full-node benchmarks at quiet times.
-   Ask whether short exclusive windows (`--exclusive`) are acceptable.
-4. **GPUs come in two generations (Ada + Blackwell) plus multi-GPU on haskell.** That gives a CPU vs GPU vs
-   GPU-generation comparison, and MPI + CUDA with one rank per GPU. These are workstation-class GPUs with
-   weak FP64, so the GPU kernel runs in **float32**, and precision becomes a sensitivity experiment.
-5. **OpenACC is cheap to add** through `nvhpc/25.7`. It becomes a second "additional technology".
-6. **Storage policy (professor):** keep large datasets on our own machine, not the cluster. On the
-   cluster we stage only compact, processed arrays for a run (target ≤ 5 GB) and delete them afterwards.
-   Synthetic data is generated *inside the job* and needs no storage.
+1. **Scaling experiments use 1 → 2 → 4 → 8 → 16 → 32 → 64 cores**, exactly the assignment's example
+   series. For more cores we would need to ask the professor for a temporary QoS raise.
+2. **Placement experiments matter at 64 cores**:
+   - all on one socket vs split across both NUMA nodes;
+   - packed onto few L3s vs spread;
+   - SMT on vs off.
+
+   This is where bandwidth and cache limits will appear.
+3. **The heterogeneous nodes give a free experiment.** Same code on Zen 5c (2 MB L3 per core) vs Zen 5
+   (4 MB L3 per core). They also create a load-balance trap for 2-node runs: static splitting across a
+   fast and a slow node, compared with dynamic balancing.
+4. **2-node MPI runs over Ethernet.** The communication cost of distributed CSCV reductions will be
+   visible, which is a good bottleneck candidate. We measure it with OSU before blaming it.
+5. **Shared nodes cause measurement noise.** We run ≥ 3–5 repetitions per configuration, report the
+   median ± spread, and log node load at job start.
+6. **GPU: one at a time** (the QoS allows 1 GPU per user). Multi-GPU experiments would need a QoS
+   exception. Compare RTX 6000 Ada vs Blackwell one GPU at a time. The kernels run in float32.
+7. **Profiling without hardware counters.** The bottleneck evidence comes from timers, scaling shape,
+   measured bandwidth vs a roofline ceiling, and cachegrind. If support enables perf, we add counters.

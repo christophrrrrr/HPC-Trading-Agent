@@ -1,0 +1,72 @@
+
+===== host / OS =====
+rust
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+6.12.63+deb13-amd64
+
+===== partitions =====
+PARTITION AVAIL TIMELIMIT NODES CPUS MEMORY GRES AVAIL_FEATURES NODELIST
+cpu* up 7-00:00:00 1 512 406528 gpu:rtx6000ada:2 (null) haskell
+cpu* up 7-00:00:00 1 512 515002 gpu:rtx6000bb:1 (null) julia
+gpu up 3-00:00:00 1 512 406528 gpu:rtx6000ada:2 (null) haskell
+gpu up 3-00:00:00 1 512 515002 gpu:rtx6000bb:1 (null) julia
+interactive up 8:00:00 1 512 406528 gpu:rtx6000ada:2 (null) haskell
+interactive up 8:00:00 1 512 515002 gpu:rtx6000bb:1 (null) julia
+
+===== nodes (detail) =====
+NODELIST PARTITION CPUS MEMORY GRES AVAIL_FEATURES STATE
+haskell gpu 512 406528 gpu:rtx6000ada:2 (null) mixed
+haskell interactive 512 406528 gpu:rtx6000ada:2 (null) mixed
+haskell cpu* 512 406528 gpu:rtx6000ada:2 (null) mixed
+julia gpu 512 515002 gpu:rtx6000bb:1 (null) mixed
+julia interactive 512 515002 gpu:rtx6000bb:1 (null) mixed
+julia cpu* 512 515002 gpu:rtx6000bb:1 (null) mixed
+
+===== QoS / limits =====
+normal||cpu=128,gres/gpu=2|
+gpu-priority-qos|||
+student||cpu=64,gres/gpu=1|4
+biostructure-priority-qos|||
+molinalab-priority-qos|||
+
+===== my associations =====
+hpcclass||student||
+
+===== slurm version =====
+slurm-wlm 24.11.5
+
+===== storage / quota =====
+Filesystem                              Size  Used Avail Use% Mounted on
+10.205.20.3:/share/ZFS21_DATA/hpc-home   30T  7.1T   23T  24% /home
+
+===== module system =====
+probe_login.sh: line 14: module: command not found
+
+===== modules (all) =====
+probe_login.sh: line 15: module: command not found
+
+===== compilers on PATH =====
+gcc          /usr/bin/gcc
+g++          /usr/bin/g++
+icx          -
+nvc          -
+nvcc         -
+mpicc        /usr/bin/mpicc
+python3      /usr/bin/python3
+conda        -
+mamba        -
+apptainer    /usr/bin/apptainer
+singularity  /usr/bin/singularity
+
+===== python =====
+Python 3.13.5
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import numpy, sys; print('numpy', numpy.__version__)
+    ^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'numpy'
+
+===== internet from login =====
+pypi reachable

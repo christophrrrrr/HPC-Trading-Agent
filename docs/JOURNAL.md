@@ -29,7 +29,7 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 | P2 | S&P 500 daily data (implicitly yfinance) | Tiered data: synthetic + Binance 1m + survivorship-free equities (yfinance for development only) | Free sources only cover stocks that exist today (survivorship bias). One small dataset can't show I/O or memory scaling | 2026-10-28 |
 | P3 | One adaptive agent (walk-forward best selection) | Agent ladder L0 best-in-sample → L1 top-k → L2 Hedge/EG → L3 ML (stretch), each scored by PBO/DSR | Compares selection methods instead of reporting a single result. Ensembles are the realistic route to live trading | 2026-10-28 |
 | P4 | Optimizations: O(1) rolling + dynamic load balancing | Same two, plus CSCV per-block sufficient statistics, memory layout/SIMD and GPU offload | The research showed that CSCV costs O(N·T) per split when done naively. Sufficient statistics cut this to O(N·S) | 2026-10-28 |
-| P5 | "1 to 128 cores, one versus two nodes" | 1 → 256 cores per node, SMT to 512, 2 nodes = 1,024 hardware threads; NUMA/memory bandwidth becomes the central bottleneck to study; hybrid MPI × OpenMP inside one node | The real cluster turned out to be 2× (2× AMD EPYC 9745, 128 cores/socket) | 2026-10-28 |
+| P5 | "1 to 128 cores, one versus two nodes" | 1 → 64 cores (QoS cap), on 1 node or split 2 × 32; placement (socket/L3/SMT) and Zen 5 vs Zen 5c experiments; hybrid MPI × OpenMP | The real cluster has 2 large but *different* nodes (EPYC 9745 vs 9755); student QoS = 64 CPUs + 1 GPU per user. First assumed 256+ cores, then corrected, see entries | 2026-10-28 |
 | P6 | CUDA as the only additional technology | CUDA (Ada + Blackwell GPUs) **and** OpenACC via `nvhpc/25.7` | The cluster provides NVHPC, so an OpenACC port of the same kernel is cheap and gives a direct programming-model comparison | 2026-10-28 |
 
 ---
@@ -75,3 +75,15 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   corporate actions for names delisted before 2018.
 - Decision: EODHD for one month, after written confirmation of retention. Use a self-built point-in-time
   dollar-volume universe plus a split-detection QC step.
+
+### 2026-10-28 — Correction: we can use at most 64 cores, and the nodes differ            [type: pivot]
+- Context: the previous entry assumed we could scale to 256–1,024 threads.
+- Tried: `sacctmgr show qos`; probe jobs 25424 (julia) and 25426 (haskell).
+- Result: QoS `student` limits each user to **64 CPUs and 1 GPU** at a time (4 running jobs). julia is
+  EPYC 9745 (Zen 5c, 16 cores per L3) and haskell is EPYC 9755 (Zen 5, 8 cores per L3). The interconnect is
+  Ethernet, with no InfiniBand. `perf`/LIKWID are absent and `perf_event_paranoid=4`. Batch scripts need
+  `bash -l` for modules.
+- Decision: P5 is corrected to 1 → 64 cores. New experiments: placement (1 vs 2 sockets, L3 packing),
+  Zen 5 vs Zen 5c, and a fast-node + slow-node load balance. Bottleneck evidence comes from timers,
+  roofline-from-STREAM, cachegrind and OSU, since we have no hardware counters. Ask support about perf,
+  and the professor about a temporary QoS raise.

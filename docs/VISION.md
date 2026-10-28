@@ -113,14 +113,15 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
 | MPI | multi-node sweep + distributed CSCV reductions | yes |
 | HDF5 / MPI-IO | dataset + results storage, I/O timing | yes (parallel if available) |
 | NumPy | baseline + oracle | yes (as the baseline) |
-| CUDA | GPU sweep kernel vs CPU; RTX 6000 Ada vs Blackwell; multi-GPU on haskell | experiment, kept if it wins |
+| CUDA | GPU sweep kernel vs CPU; RTX 6000 Ada vs Blackwell (1 GPU per user) | experiment, kept if it wins |
 | OpenACC | port of the same kernel (`nvhpc/25.7` is available) | experiment |
 | PyTorch (GPU) | L3 meta-learner | stretch |
 
 ## 8. Experiment plan (maps to ASSIGNMENT E1–E4)
 - **E1 Baseline:** NumPy single-core *and* serial C++ (O(L) naive) on a fixed reference problem.
 - **E2 Scaling:**
-  - strong scaling 1→2→4→…→256 cores, then 512 with SMT;
+  - strong scaling 1→2→4→8→16→32→64 cores (QoS cap), plus SMT;
+  - julia (Zen 5c) vs haskell (Zen 5); 2-node split 2 × 32 over Ethernet;
   - 1 vs 2 nodes;
   - ranks × threads matrix;
   - weak scaling (grid grows with cores);
@@ -171,8 +172,9 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
 | D8 | Storage | HDF5 canonical store, time-major layout | PROPOSED (confirm after cluster probe) |
 | D9 | Report | LaTeX in repo, figures generated from results | **DECIDED** |
 | D10 | Team | Christoph alone builds; group may help with the presentation | **DECIDED** |
-| D11 | Problem size | Calibrated from the baseline timing. Cluster: 2 nodes × 256 cores (512 HW threads), ~0.5 TB RAM each, shared | OPEN (after baseline) |
-| D13 | Intra-node decomposition | Hybrid MPI rank per NUMA domain/CCD × OpenMP inside, compared with pure OpenMP, because of the 128-core sockets and 8 L3 domains per socket | PROPOSED (experiment decides) |
+| D11 | Problem size | Calibrated from the baseline timing so that 1 core takes ~10–30 min and 64 cores take ~seconds to a minute. Usable: **64 cores + 1 GPU per user** (QoS), on 2 different nodes (Zen 5c / Zen 5), Ethernet between them | OPEN (after baseline) |
+| D13 | Intra-node decomposition | Hybrid MPI rank per NUMA domain / L3 group × OpenMP inside, compared with pure OpenMP; placement experiments (1 vs 2 sockets, L3 packing, SMT) | PROPOSED (experiment decides) |
+| D15 | Profiling toolset | No perf/LIKWID (paranoid=4): app timers + STREAM-based roofline + Valgrind cachegrind/callgrind + OSU + gprof + Nsight (GPU); perf only if support enables it | **DECIDED** |
 | D14 | GPU precision | float32 kernels (workstation GPUs have weak FP64); fp64 vs fp32 as a sensitivity experiment | **DECIDED** |
 | D12 | Local dev environment | WSL2 Ubuntu (gcc, CMake, OpenMPI, HDF5, CUDA for the local RTX 2060 / sm_75). Local PC: i7-9700F 8 cores, 16 GB RAM, ~100 GB free. **WSL2 is installed but can't start: CPU virtualisation is disabled** (BIOS + "Virtual Machine Platform") | BLOCKED on user action |
 

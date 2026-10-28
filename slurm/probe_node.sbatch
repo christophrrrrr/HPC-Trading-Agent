@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/bash -l
 # Hardware discovery on a COMPUTE node (CPU partition).
 # Usage (one per node, so we learn both):
 #   sbatch -w julia   slurm/probe_node.sbatch
