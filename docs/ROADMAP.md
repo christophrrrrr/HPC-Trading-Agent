@@ -5,22 +5,22 @@
 > IDs in brackets refer to [`ASSIGNMENT.md`](ASSIGNMENT.md).
 
 ## Phase 0 — Foundations (days 1–3)
-- [ ] Cluster access works; probe outputs saved to `env/scitech/` (unblocks D8, D11)
-- [ ] Repo scaffold: `src/ env/ slurm/ data/ results/ docs/ tests/`, README, .gitignore, licence
-- [ ] Local dev environment (WSL2: gcc, CMake, OpenMPI, HDF5, Python venv)
-- [ ] CMake project with presets (`dev`, `release`, `scitech`); CI on GitHub Actions
-- [ ] Run-metadata module (JSON: git SHA, modules, flags, Slurm env, seed, dataset hash)
+- [x] Cluster access works; probe outputs saved to `env/scitech/` (unblocks D8, D11)
+- [x] Repo scaffold: `src/ env/ slurm/ data/ results/ docs/ tests/`, README, .gitignore (licence still open)
+- [~] Local dev environment: Python venv done; WSL2 blocked (virtualisation disabled in BIOS), so C++ is built on the cluster
+- [~] CMake project with presets (`release`, `scitech`, `debug`, `ci`) done; CI on GitHub Actions still open
+- [x] Run-metadata module (JSON: git SHA, modules, flags, Slurm env, seed, dataset hash)
 
 **Exit:** a "hello" C++ binary built on SciTech via module env, run with `sbatch`, writes metadata. [R3, G3–G6]
 
 ## Phase 1 — Data + baseline (→ Milestone 2)
-- [ ] Synthetic generator (seeded, configurable T × A) → HDF5
+- [x] Synthetic generator (counter-based RNG, market factor, ground-truth groups) → HDF5
 - [ ] Binance 1m downloader (checksums, manifest) + converter → HDF5; daily/hourly resampling
 - [ ] Equities via yfinance (dev) + fja05680 constituents; buy or obtain the rigorous source later
-- [ ] **NumPy reference engine** (naive, single core): 2–3 strategy families, cost model, metrics
-- [ ] **Serial C++ engine**, same families, naive O(L) rolling
-- [ ] Tests: C++ == NumPy oracle; NumPy cross-checked with vectorbt
-- [ ] Baseline Slurm job + timing on a fixed reference problem
+- [x] **NumPy reference engine** (naive, single core): all 5 families, cost model, metrics, CSCV/PBO, DSR
+- [x] **Serial C++ engine**, same families, naive O(L) rolling
+- [~] Tests: C++ == NumPy oracle (bit-identical) done; vectorbt cross-check still open
+- [x] Baseline Slurm job + timing on a fixed reference problem (jobs 25428/9, 25438/9/40)
 
 **Exit:** E1 baseline numbers in `results/`; both engines agree. [R1, R2, E1, M1]
 
