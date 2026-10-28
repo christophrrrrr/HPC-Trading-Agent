@@ -1,0 +1,18 @@
+# E1 reference grid: realistic parameter ranges across all five families.
+# Lookbacks up to 250 bars make naive O(L) windows expensive (load imbalance by design).
+modes = ["long_short", "long_only"]
+[tsmom]
+L = [5, 10, 20, 40, 60, 120, 180, 250]
+[ma_cross]
+F = [5, 10, 20, 50]
+S = [20, 50, 100, 150, 200, 250]
+[donchian]
+N = [10, 20, 40, 55, 100, 150, 250]
+[zscore_mr]
+L = [10, 20, 50, 100]
+k_in = [1.0, 1.5, 2.0, 2.5]
+k_out = [0.0, 0.5]
+[rsi_mr]
+N = [2, 5, 14, 30]
+lo = [10, 20, 30]
+hi = [70, 80, 90]

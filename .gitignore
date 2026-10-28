@@ -39,3 +39,4 @@ docs/**/*.blg
 Thumbs.db
 .vscode/
 .idea/
+*.egg-info/

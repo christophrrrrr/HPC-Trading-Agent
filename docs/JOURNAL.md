@@ -87,3 +87,26 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   Zen 5 vs Zen 5c, and a fast-node + slow-node load balance. Bottleneck evidence comes from timers,
   roofline-from-STREAM, cachegrind and OSU, since we have no hardware counters. Ask support about perf,
   and the professor about a temporary QoS raise.
+
+### 2026-10-28 — Assumptions confirmed: no QoS raise, no perf            [type: decision]
+- Context: we considered asking for more cores/GPUs and for `perf` access.
+- Decision: we assume both requests would be refused. We plan for 64 CPUs + 1 GPU and profile without
+  hardware counters (D15).
+
+### 2026-10-28 — First synthetic market was far too easy            [type: failure]
+- Context: the first end-to-end run of the NumPy reference engine (208 variants × 100 assets × 2,520 bars).
+- Tried: generator v1 (independent assets, idiosyncratic AR(1) with φ ∈ [0.03, 0.12]).
+- Result: long-only trend rules reached Sharpe ≈ 2.6 with ~3% max drawdown, and PBO ≈ 0.005. Lowering
+  φ to the realistic 0.01–0.05 did **not** help. The real cause: the assets were independent, so the
+  equal-weight portfolio diversified away almost all risk.
+- Decision: generator v2 adds a common market factor (β ∈ [0.5, 1.5], 1% daily market vol, shared crisis
+  regime). Same grid afterwards: best Sharpe ≈ 0.73, drawdowns ~15%, **PBO = 0.18**, median selected
+  Sharpe ≈ 0.95 annualised in-sample vs ≈ 0.1 out-of-sample, and P(OOS loss) = 41%. Lesson: validate
+  synthetic data against stylised facts before trusting any strategy result.
+
+### 2026-10-28 — NumPy reference engine working            [type: experiment]
+- Result: 34 tests pass (hand-computed families, return accounting, no-look-ahead property, CSCV
+  sufficient statistics vs brute force, PBO ≈ 0.5 on pure noise). Local i7-9700F, 1 core:
+  **2.25 × 10⁶ bar-updates/s** (20,800 backtests × 2,520 bars in 23 s; 92% of the time is signal
+  computation). Portfolio CSCV over 208 strategies takes 0.8 s. Asset-level CSCV over 20,800 strategies
+  takes 45 s, which makes it a real HPC workload at 10⁶+ strategies.
