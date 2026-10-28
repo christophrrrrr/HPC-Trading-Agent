@@ -1,6 +1,6 @@
 # VISION — HPC Trading Agent (north star)
 
-> **Status: v1 (2026-10-28).** Decisions marked **DECIDED** in §10 are binding until revisited.
+> **Status: v1.1 (2026-10-28).** Cluster facts: [`../env/scitech/CLUSTER.md`](../env/scitech/CLUSTER.md). Decisions marked **DECIDED** in §10 are binding until revisited.
 > Requirements we're graded against: [`ASSIGNMENT.md`](ASSIGNMENT.md). Plan: [`ROADMAP.md`](ROADMAP.md).
 > Background: [`research/data-sources.md`](research/data-sources.md), [`research/related-work.md`](research/related-work.md).
 
@@ -113,14 +113,14 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
 | MPI | multi-node sweep + distributed CSCV reductions | yes |
 | HDF5 / MPI-IO | dataset + results storage, I/O timing | yes (parallel if available) |
 | NumPy | baseline + oracle | yes (as the baseline) |
-| CUDA | GPU sweep kernel vs CPU | experiment, kept if it wins |
-| OpenACC | port of the same kernel (only if the NVHPC compiler is installed) | experiment |
+| CUDA | GPU sweep kernel vs CPU; RTX 6000 Ada vs Blackwell; multi-GPU on haskell | experiment, kept if it wins |
+| OpenACC | port of the same kernel (`nvhpc/25.7` is available) | experiment |
 | PyTorch (GPU) | L3 meta-learner | stretch |
 
 ## 8. Experiment plan (maps to ASSIGNMENT E1–E4)
 - **E1 Baseline:** NumPy single-core *and* serial C++ (O(L) naive) on a fixed reference problem.
 - **E2 Scaling:**
-  - strong scaling 1→2→4→…→cores-per-node threads;
+  - strong scaling 1→2→4→…→256 cores, then 512 with SMT;
   - 1 vs 2 nodes;
   - ranks × threads matrix;
   - weak scaling (grid grows with cores);
@@ -129,6 +129,7 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
   - OpenMP schedule (static/dynamic/guided, chunk size);
   - problem size (variants, assets, T);
   - float32 vs float64;
+  - thread pinning / NUMA placement (`OMP_PROC_BIND`, `OMP_PLACES`, first-touch);
   - CSCV S (8/12/16);
   - data layout (time-major vs asset-major);
   - transaction-cost level (science side).
@@ -164,13 +165,15 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
 | D2 | Core language | C++20 core + Python for data, analysis, agents and the baseline | **DECIDED** |
 | D3 | Main HPC pair | MPI + OpenMP (+ HDF5 library) | **DECIDED** |
 | D4 | Additional tech | CUDA sweep kernel (promised); OpenACC if NVHPC exists; PyTorch for L3 (stretch) | **DECIDED** |
-| D5 | Data | Synthetic (scaling/CI) + Binance 1m (large scale; includes ETH) + survivorship-free equities (CRSP if the uni has WRDS, else one month of Sharadar, ≈ $39) + yfinance for dev only. Budget ≤ €40. For H3, equities are the priority, with crypto (ETH) second | PROPOSED (waiting for the professor's answer on WRDS) |
+| D5 | Data | Synthetic (generated inside jobs; scaling/CI) + Binance 1m (large scale; includes ETH) + **EODHD, one month at the student rate (~€10), incl. delisted names**, with a self-built point-in-time top-N dollar-volume universe (fja05680 S&P 500 as cross-check) + yfinance for dev only. Large raw data is stored **locally, not on the cluster** (professor). No WRDS. Sharadar rejected (30-day deletion clause). H3: equities first, then ETH | **DECIDED** (pending EODHD's written retention confirmation) |
 | D6 | Strategy unit | Per-asset time-series first; cross-sectional + pairs as v2 | **DECIDED** |
 | D7 | Agents | L0 best-IS, L1 top-k, L2 Hedge/EG, L3 ML (stretch); all walk-forward and scored by PBO/DSR | **DECIDED** |
 | D8 | Storage | HDF5 canonical store, time-major layout | PROPOSED (confirm after cluster probe) |
 | D9 | Report | LaTeX in repo, figures generated from results | **DECIDED** |
 | D10 | Team | Christoph alone builds; group may help with the presentation | **DECIDED** |
-| D11 | Problem size | Calibrated from the baseline timing + cluster limits | OPEN (needs probe) |
+| D11 | Problem size | Calibrated from the baseline timing. Cluster: 2 nodes × 256 cores (512 HW threads), ~0.5 TB RAM each, shared | OPEN (after baseline) |
+| D13 | Intra-node decomposition | Hybrid MPI rank per NUMA domain/CCD × OpenMP inside, compared with pure OpenMP, because of the 128-core sockets and 8 L3 domains per socket | PROPOSED (experiment decides) |
+| D14 | GPU precision | float32 kernels (workstation GPUs have weak FP64); fp64 vs fp32 as a sensitivity experiment | **DECIDED** |
 | D12 | Local dev environment | WSL2 Ubuntu (gcc, CMake, OpenMPI, HDF5, CUDA for the local RTX 2060 / sm_75). Local PC: i7-9700F 8 cores, 16 GB RAM, ~100 GB free. **WSL2 is installed but can't start: CPU virtualisation is disabled** (BIOS + "Virtual Machine Platform") | BLOCKED on user action |
 
 ## 11. Non-goals for H1

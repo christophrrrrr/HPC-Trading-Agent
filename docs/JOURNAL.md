@@ -29,6 +29,8 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 | P2 | S&P 500 daily data (implicitly yfinance) | Tiered data: synthetic + Binance 1m + survivorship-free equities (yfinance for development only) | Free sources only cover stocks that exist today (survivorship bias). One small dataset can't show I/O or memory scaling | 2026-10-28 |
 | P3 | One adaptive agent (walk-forward best selection) | Agent ladder L0 best-in-sample → L1 top-k → L2 Hedge/EG → L3 ML (stretch), each scored by PBO/DSR | Compares selection methods instead of reporting a single result. Ensembles are the realistic route to live trading | 2026-10-28 |
 | P4 | Optimizations: O(1) rolling + dynamic load balancing | Same two, plus CSCV per-block sufficient statistics, memory layout/SIMD and GPU offload | The research showed that CSCV costs O(N·T) per split when done naively. Sufficient statistics cut this to O(N·S) | 2026-10-28 |
+| P5 | "1 to 128 cores, one versus two nodes" | 1 → 256 cores per node, SMT to 512, 2 nodes = 1,024 hardware threads; NUMA/memory bandwidth becomes the central bottleneck to study; hybrid MPI × OpenMP inside one node | The real cluster turned out to be 2× (2× AMD EPYC 9745, 128 cores/socket) | 2026-10-28 |
+| P6 | CUDA as the only additional technology | CUDA (Ada + Blackwell GPUs) **and** OpenACC via `nvhpc/25.7` | The cluster provides NVHPC, so an OpenACC port of the same kernel is cheap and gives a direct programming-model comparison | 2026-10-28 |
 
 ---
 
@@ -50,3 +52,26 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Result: `HCS_E_HYPERV_NOT_INSTALLED`. CPU virtualisation is disabled in the firmware.
 - Decision: enable VT-x in the BIOS and run `wsl --install --no-distribution`. Until then, compile on the
   cluster.
+
+### 2026-10-28 — Cluster turned out much bigger than assumed            [type: pivot]
+- Context: the proposal assumed ~128 cores over 2 nodes.
+- Tried: `sinfo`, `scontrol show node`, `srun -p cpu` on julia (job 25412).
+- Result: 2 shared nodes, each 2× AMD EPYC 9745 (256 cores, 512 threads) with ~0.5 TB RAM. GPUs:
+  2× RTX 6000 Ada (haskell) and 1× RTX 6000 Blackwell-class (julia). EESSI + nvhpc/25.7 + CUDA 12.8 +
+  PyTorch 2.8 modules. Details in `env/scitech/CLUSTER.md`.
+- Decision: pivots P5 and P6. The scaling story moves from "does it scale" to "where does memory bandwidth
+  and NUMA stop it, and how does hybrid MPI × OpenMP help". The nodes are shared with other groups, so
+  every measurement is repeated and reported as median ± spread.
+
+### 2026-10-28 — Equity data source: Sharadar rejected, EODHD chosen            [type: decision]
+- Context: we need survivorship-free US equities (incl. delisted names) for ≤ €40, kept locally after a
+  one-month subscription. There is no WRDS access, and the professor asked us to store large datasets
+  ourselves, not on the cluster.
+- Tried: read the licence terms of Sharadar, EODHD, Tiingo, Norgate and QuantConnect (see
+  `research/data-sources.md`).
+- Result: Sharadar's terms require deleting all data within 30 days of cancelling. QuantConnect data can't
+  leave their platform. Tiingo has almost no delisted names before 2014. EODHD (~€10 at the student rate)
+  has no deletion clause and covers 26k+ delisted tickers from 2000, but has no index membership and weak
+  corporate actions for names delisted before 2018.
+- Decision: EODHD for one month, after written confirmation of retention. Use a self-built point-in-time
+  dollar-volume universe plus a split-detection QC step.

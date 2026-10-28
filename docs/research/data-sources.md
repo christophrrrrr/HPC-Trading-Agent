@@ -35,3 +35,30 @@ was checked on official vendor pages, PyPI, GitHub, or by listing the Binance S3
 norgatedata.com/stockmarketpackages.php · sharadar.com/subscribe · quantrocket.com/pricing/data/sharadar ·
 eodhd.com/pricing · tiingo.com/about/pricing · firstratedata.com · pypi.org/project/yfinance ·
 github.com/fja05680/sp500 · github.com/binance/binance-public-data (+ TERMS_AND_CONDITIONS.md) · tardis.dev
+
+---
+
+## Update 2026-10-28 — licence terms checked (one month paid, keep the data afterwards)
+The professor confirmed there is **no WRDS/CRSP access**, and that large datasets should be stored on our
+own machine, not the cluster.
+
+| Vendor | One-month cost | Delisted coverage | Index membership | Keep data after cancelling? |
+|---|---|---|---|---|
+| **Sharadar** Prices, Full History | $39 | ✅ Dec 1997→, ~21k tickers, `permaticker`, `isdelisted` | ✅ `SP500` table | ❌ **NO**. [Terms §10](https://www.sharadar.com/terms): *"Within thirty (30) days of termination, delete … all copies of the Services Data"*, including bulk files and extracts; only derived results may be kept. §2/§3 also exclude "professional research" and acceptance on behalf of an educational institution |
+| **EODHD** Historian (EOD All-World) | €19.99, **~€10 with the 50% student discount** | ✅ 26k+ dead US tickers, mostly from 2000. Names delisted before 2018 have **prices only** (no split/dividend records); reused tickers carry an `_old` suffix | ❌ | ⚠ **Probably yes.** The current and 2024 terms contain no deletion clause. "Non-Professional Users are permitted to store, manipulate, and analyze the data for private, non-commercial purposes." **Get written confirmation before paying** |
+| Tiingo Power | $30 | ⚠ only ~8.2k ended tickers, almost all after 2014 | ❌ | unclear |
+| Norgate trial | free | ✅ but only 2 years of history | ✅ | ❌ |
+| QuantConnect free | free | ✅ 1998→, 27.5k symbols | ✅ | ❌ data may only be used inside their platform |
+
+**Decision: EODHD Historian, one month at the student rate**, conditional on written confirmation that we
+may keep the data. Sharadar's data quality is better, but its deletion clause defeats the purpose.
+
+Mitigations for EODHD's weaknesses:
+- **No index membership.** We define the universe ourselves and point-in-time: the **top-N US stocks by
+  trailing 60-day median dollar volume, rebalanced monthly**. This is computable from the prices alone,
+  survivorship-free because delisted names are included, and standard in academic work. As a cross-check
+  we use the S&P 500 membership history from fja05680/sp500 (MIT).
+- **Delisted names before 2018 may lack split adjustment.** A data-QC step flags split-like overnight
+  jumps (ratios near 2, 3, 1/2, 1/3, …) with no matching return in the open, and corrects or excludes
+  them. Every exclusion is logged in the dataset manifest.
+- **History starts in 2000.** That gives 25 years of daily data, which is enough.
