@@ -54,3 +54,46 @@ def test_cpp_matches_reference(tmp_path, exec_mode, grid):
     assert cpp.metadata["implementation"].startswith("cpp")
     exact = np.mean(cpp.block_sum == ref.block_sum)
     print(f"{exec_mode}/{grid}: block sums bit-identical for {exact:.4%} of entries")
+
+
+@pytest.fixture(scope="module")
+def small_problem(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("omp")
+    d, v = tmp / "d.h5", tmp / "v.h5"
+    io.save_dataset(d, generate(n_assets=12, n_bars=500, seed=7))
+    io.save_variants(v, load_grid(ROOT / "configs/grids/baseline.toml"))
+    return tmp, d, v
+
+
+def _run(tmp, d, v, name, *extra):
+    out = tmp / f"{name}.h5"
+    subprocess.run([str(BIN), "--data", str(d), "--variants", str(v), "--out", str(out), *extra], check=True)
+    return io.load_results(out)
+
+
+@pytest.mark.parametrize("threads,schedule", [(1, "static"), (3, "static"), (4, "static,1"),
+                                              (4, "dynamic,1"), (5, "dynamic,7"), (4, "guided,2")])
+def test_omp_bit_identical_to_serial(small_problem, threads, schedule):
+    """Variants own their output rows, so any thread count / schedule gives identical bits."""
+    tmp, d, v = small_problem
+    ser = _run(tmp, d, v, "serial", "--engine", "serial")
+    par = _run(tmp, d, v, f"omp_{threads}_{schedule}", "--engine", "omp", "--threads", str(threads),
+               "--schedule", schedule)
+    assert par.metadata["implementation"] == "cpp-omp"
+    assert par.metadata["omp"]["threads"] == threads
+    assert par.metadata["omp"]["schedule"].startswith(schedule.split(",")[0])
+    assert sum(t["variants"] for t in par.metadata["omp"]["per_thread"]) == len(ser.variants.family)
+    for name in ("portfolio_returns", "block_sum", "block_sumsq", "block_count"):
+        assert np.array_equal(getattr(ser, name), getattr(par, name)), name
+    assert par.metadata["results_hash"] == ser.metadata["results_hash"]
+
+
+def test_take_is_strided_subset(small_problem):
+    tmp, d, v = small_problem
+    full = _run(tmp, d, v, "full", "--threads", "2")
+    sub = _run(tmp, d, v, "take", "--threads", "2", "--take", "50")
+    V = len(full.variants.family)
+    idx = np.arange(50) * V // 50
+    assert np.array_equal(sub.variants.family, full.variants.family[idx])
+    assert np.array_equal(sub.block_sum, full.block_sum[idx])
+    assert np.array_equal(sub.portfolio_returns, full.portfolio_returns[idx])

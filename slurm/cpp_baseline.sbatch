@@ -29,7 +29,7 @@ python -m hpcta make-grid --grid "$GRID" --out "$SCRATCH/variants.h5"
 sha256sum "$SCRATCH/data.h5" "$SCRATCH/variants.h5" | tee "$OUT/inputs.sha256"
 for rep in $(seq 1 "$REPS"); do
   "$BIN" --data "$SCRATCH/data.h5" --variants "$SCRATCH/variants.h5" --out "$SCRATCH/results.h5" \
-    --timing-json "$OUT/sweep_rep${rep}.json"
+    --engine serial --timing-json "$OUT/sweep_rep${rep}.json"
 done
 python -m hpcta cscv --results "$SCRATCH/results.h5" --level portfolio --json "$OUT/cscv_portfolio.json" >/dev/null
 python -m hpcta summary --results "$SCRATCH/results.h5" --top 10 | tee "$OUT/top10.txt"

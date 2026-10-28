@@ -1,5 +1,5 @@
 #pragma once
-// Run metadata as JSON (ENGINE.md §10). A tiny writer is enough: we only emit flat objects.
+// Run metadata as JSON (ENGINE.md §10). A tiny writer is enough: objects and arrays of objects.
 
 #include <map>
 #include <sstream>
@@ -15,6 +15,11 @@ class Json {
   Json& integer(const std::string& k, long long v) { return raw(k, std::to_string(v)); }
   Json& boolean(const std::string& k, bool v) { return raw(k, v ? "true" : "false"); }
   Json& object(const std::string& k, const Json& v) { return raw(k, v.dump()); }
+  Json& array(const std::string& k, const std::vector<Json>& v) {
+    std::string s = "[";
+    for (size_t i = 0; i < v.size(); ++i) s += (i ? ", " : "") + v[i].dump();
+    return raw(k, s + "]");
+  }
   Json& raw(const std::string& k, const std::string& json_value) {
     items_.emplace_back(k, json_value);
     return *this;

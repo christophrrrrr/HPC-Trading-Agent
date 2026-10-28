@@ -22,6 +22,7 @@ if(HPCTA_SANITIZE)
   add_link_options(-fsanitize=address,undefined)
 endif()
 
+find_package(OpenMP REQUIRED COMPONENTS CXX)
 find_package(HDF5 REQUIRED COMPONENTS C)
 set(HPCTA_HDF5_LIBS HDF5::HDF5)
 if(HDF5_IS_PARALLEL)
@@ -61,7 +62,7 @@ add_library(hpcta_core
   src/engine/src/sweep.cpp
   src/engine/src/meta.cpp)
 target_include_directories(hpcta_core PUBLIC src/engine/include ${CMAKE_BINARY_DIR}/generated)
-target_link_libraries(hpcta_core PUBLIC ${HPCTA_HDF5_LIBS})
+target_link_libraries(hpcta_core PUBLIC ${HPCTA_HDF5_LIBS} OpenMP::OpenMP_CXX)
 target_link_options(hpcta_core INTERFACE ${HPCTA_RPATH_FLAGS})
 
 add_executable(hpcta_sweep src/engine/apps/hpcta_sweep.cpp)

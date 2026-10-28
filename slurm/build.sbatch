@@ -20,4 +20,4 @@ rm -rf build/scitech
 cmake --preset scitech
 cmake --build build/scitech -j "$SLURM_CPUS_PER_TASK"
 build/scitech/hpcta_sweep --help
-ldd build/scitech/hpcta_sweep | grep -E "hdf5|mpi|stdc"
+ldd build/scitech/hpcta_sweep | grep -E "hdf5|mpi|stdc|gomp"
