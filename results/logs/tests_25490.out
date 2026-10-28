@@ -1,0 +1,76 @@
+=== job 25490 (tests) on julia at 2026-10-28T22:01:14Z
+git: 4c0b3f84f7e1d36ac1778fbb159f446861068ec1 dirty=0
+slurm: nodes=julia ntasks=3 cpus/task=4 mem/node=8192
+cpu: AMD EPYC 9745 128-Core Processor  allowed=12
+CPUAlloc=148 CPULoad=102.83 AllocMem=221184 FreeMem=24448 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+Internal ctest changing into directory: /home/hpca38/hpcta/build/scitech
+Test project /home/hpca38/hpcta/build/scitech
+    Start 1: rng_golden
+1/1 Test #1: rng_golden .......................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+============================= test session starts ==============================
+platform linux -- Python 3.11.5, pytest-8.2.2, pluggy-1.5.0 -- /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/Python/3.11.5-GCCcore-13.2.0/bin/python
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(PosixPath('/home/hpca38/hpcta/.hypothesis/examples'))
+rootdir: /home/hpca38/hpcta
+configfile: pyproject.toml
+plugins: hypothesis-6.90.0, xdist-3.3.1
+collecting ... collected 16 items
+
+tests/python/test_cpp_oracle.py::test_cpp_matches_reference[next_open-baseline] /tmp/pytest-of-hpca38/pytest-5/test_cpp_matches_reference_nex0/r.h5: engine=omp threads=1 schedule=dynamic,1 V=208 A=15 T=600 total=0.094s compute=0.094s imbalance=1.000 bar-updates/s=1.990e+07 hash=49492466ba1b6e79 write=0.00s
+next_open/baseline: block sums bit-identical for 100.0000% of entries
+PASSED
+tests/python/test_cpp_oracle.py::test_cpp_matches_reference[next_close-tiny] /tmp/pytest-of-hpca38/pytest-5/test_cpp_matches_reference_nex1/r.h5: engine=omp threads=1 schedule=dynamic,1 V=20 A=15 T=600 total=0.004s compute=0.004s imbalance=1.000 bar-updates/s=4.083e+07 hash=a3cc293817143f85 write=0.00s
+next_close/tiny: block sums bit-identical for 100.0000% of entries
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[1-static] /tmp/pytest-of-hpca38/pytest-5/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.062s compute=0.062s imbalance=1.000 bar-updates/s=1.997e+07 hash=9ccf2c20d175dfab write=0.00s
+/tmp/pytest-of-hpca38/pytest-5/omp0/omp_1_static.h5: engine=omp threads=1 schedule=static,0 V=208 A=12 T=500 total=0.061s compute=0.061s imbalance=1.000 bar-updates/s=2.034e+07 hash=9ccf2c20d175dfab write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[3-static] /tmp/pytest-of-hpca38/pytest-5/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.058s compute=0.058s imbalance=1.000 bar-updates/s=2.140e+07 hash=9ccf2c20d175dfab write=0.00s
+/tmp/pytest-of-hpca38/pytest-5/omp0/omp_3_static.h5: engine=omp threads=3 schedule=static,0 V=208 A=12 T=500 total=0.024s compute=0.023s imbalance=1.195 bar-updates/s=5.270e+07 hash=9ccf2c20d175dfab write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[4-static,1] /tmp/pytest-of-hpca38/pytest-5/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.059s compute=0.059s imbalance=1.000 bar-updates/s=2.121e+07 hash=9ccf2c20d175dfab write=0.00s
+/tmp/pytest-of-hpca38/pytest-5/omp0/omp_4_static,1.h5: engine=omp threads=4 schedule=static,1 V=208 A=12 T=500 total=0.015s compute=0.015s imbalance=1.019 bar-updates/s=8.055e+07 hash=9ccf2c20d175dfab write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[4-dynamic,1] /tmp/pytest-of-hpca38/pytest-5/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.061s compute=0.060s imbalance=1.000 bar-updates/s=2.052e+07 hash=9ccf2c20d175dfab write=0.00s
+/tmp/pytest-of-hpca38/pytest-5/omp0/omp_4_dynamic,1.h5: engine=omp threads=4 schedule=dynamic,1 V=208 A=12 T=500 total=0.016s compute=0.015s imbalance=1.010 bar-updates/s=7.974e+07 hash=9ccf2c20d175dfab write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[5-dynamic,7] /tmp/pytest-of-hpca38/pytest-5/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.059s compute=0.059s imbalance=1.000 bar-updates/s=2.121e+07 hash=9ccf2c20d175dfab write=0.00s
+/tmp/pytest-of-hpca38/pytest-5/omp0/omp_5_dynamic,7.h5: engine=omp threads=5 schedule=dynamic,7 V=208 A=12 T=500 total=0.013s compute=0.012s imbalance=1.076 bar-updates/s=9.602e+07 hash=9ccf2c20d175dfab write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[4-guided,2] /tmp/pytest-of-hpca38/pytest-5/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.057s compute=0.057s imbalance=1.000 bar-updates/s=2.178e+07 hash=9ccf2c20d175dfab write=0.00s
+/tmp/pytest-of-hpca38/pytest-5/omp0/omp_4_guided,2.h5: engine=omp threads=4 schedule=guided,2 V=208 A=12 T=500 total=0.015s compute=0.015s imbalance=1.035 bar-updates/s=8.264e+07 hash=9ccf2c20d175dfab write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_take_is_strided_subset /tmp/pytest-of-hpca38/pytest-5/omp0/full.h5: engine=omp threads=2 schedule=dynamic,1 V=208 A=12 T=500 total=0.029s compute=0.029s imbalance=1.003 bar-updates/s=4.269e+07 hash=9ccf2c20d175dfab write=0.00s
+/tmp/pytest-of-hpca38/pytest-5/omp0/take.h5: engine=omp threads=2 schedule=dynamic,1 V=50 A=12 T=500 total=0.007s compute=0.007s imbalance=1.007 bar-updates/s=4.298e+07 hash=9c5771f6122aaea9 write=0.00s
+PASSED
+tests/python/test_mpi.py::test_mpi_sweep_bit_identical[block] /tmp/pytest-of-hpca38/pytest-5/mpi0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=520 total=0.061s compute=0.061s imbalance=1.000 bar-updates/s=2.117e+07 hash=8c9674fba8ba89d1 write=0.00s
+mpi: ranks=3 nodes=1 threads=2 dist=block V=208 A=12 T=520 load=0.00s compute=0.013s rank-imbalance=1.180 cscv=none 0.000s (comm 0.000s, 0 collectives) pbo=0.0000 hash=8c9674fba8ba89d1
+srun --mpi=pmix -n 3 -c 4 /home/hpca38/hpcta/build/scitech/hpcta_mpi --data /tmp/pytest-of-hpca38/pytest-5/mpi0/d.h5 --variants /tmp/pytest-of-hpca38/pytest-5/mpi0/v.h5 --threads 2 --dist block --chunk 3 --cscv none --out /tmp/pytest-of-hpca38/pytest-5/mpi0/mpi_block.h5
+PASSED
+tests/python/test_mpi.py::test_mpi_sweep_bit_identical[cyclic] mpi: ranks=3 nodes=1 threads=2 dist=cyclic V=208 A=12 T=520 load=0.00s compute=0.011s rank-imbalance=1.018 cscv=none 0.000s (comm 0.000s, 0 collectives) pbo=0.0000 hash=8c9674fba8ba89d1
+srun --mpi=pmix -n 3 -c 4 /home/hpca38/hpcta/build/scitech/hpcta_mpi --data /tmp/pytest-of-hpca38/pytest-5/mpi0/d.h5 --variants /tmp/pytest-of-hpca38/pytest-5/mpi0/v.h5 --threads 2 --dist cyclic --chunk 3 --cscv none --out /tmp/pytest-of-hpca38/pytest-5/mpi0/mpi_cyclic.h5
+PASSED
+tests/python/test_mpi.py::test_mpi_sweep_bit_identical[dynamic] mpi: ranks=3 nodes=1 threads=2 dist=dynamic V=208 A=12 T=520 load=0.00s compute=0.013s rank-imbalance=1.006 cscv=none 0.000s (comm 0.000s, 0 collectives) pbo=0.0000 hash=8c9674fba8ba89d1
+srun --mpi=pmix -n 3 -c 4 /home/hpca38/hpcta/build/scitech/hpcta_mpi --data /tmp/pytest-of-hpca38/pytest-5/mpi0/d.h5 --variants /tmp/pytest-of-hpca38/pytest-5/mpi0/v.h5 --threads 2 --dist dynamic --chunk 3 --cscv none --out /tmp/pytest-of-hpca38/pytest-5/mpi0/mpi_dynamic.h5
+PASSED
+tests/python/test_mpi.py::test_mpi_cscv_asset_level_matches_numpy[1] mpi: ranks=3 nodes=1 threads=2 dist=cyclic V=208 A=12 T=520 load=0.00s compute=0.012s rank-imbalance=1.023 cscv=asset 0.125s (comm 0.021s, 25740 collectives) pbo=0.2249 hash=8c9674fba8ba89d1
+srun --mpi=pmix -n 3 -c 4 /home/hpca38/hpcta/build/scitech/hpcta_mpi --data /tmp/pytest-of-hpca38/pytest-5/mpi0/d.h5 --variants /tmp/pytest-of-hpca38/pytest-5/mpi0/v.h5 --threads 2 --dist cyclic --cscv asset --cscv-batch 1 --cscv-csv /tmp/pytest-of-hpca38/pytest-5/mpi0/cscv_asset_1.csv --timing-json /tmp/pytest-of-hpca38/pytest-5/mpi0/cscv_1.json
+PASSED
+tests/python/test_mpi.py::test_mpi_cscv_asset_level_matches_numpy[7] mpi: ranks=3 nodes=1 threads=2 dist=cyclic V=208 A=12 T=520 load=0.00s compute=0.011s rank-imbalance=1.019 cscv=asset 0.094s (comm 0.004s, 3678 collectives) pbo=0.2249 hash=8c9674fba8ba89d1
+srun --mpi=pmix -n 3 -c 4 /home/hpca38/hpcta/build/scitech/hpcta_mpi --data /tmp/pytest-of-hpca38/pytest-5/mpi0/d.h5 --variants /tmp/pytest-of-hpca38/pytest-5/mpi0/v.h5 --threads 2 --dist cyclic --cscv asset --cscv-batch 7 --cscv-csv /tmp/pytest-of-hpca38/pytest-5/mpi0/cscv_asset_7.csv --timing-json /tmp/pytest-of-hpca38/pytest-5/mpi0/cscv_7.json
+PASSED
+tests/python/test_mpi.py::test_mpi_cscv_asset_level_matches_numpy[100000] mpi: ranks=3 nodes=1 threads=2 dist=cyclic V=208 A=12 T=520 load=0.00s compute=0.011s rank-imbalance=1.021 cscv=asset 0.121s (comm 0.000s, 2 collectives) pbo=0.2249 hash=8c9674fba8ba89d1
+srun --mpi=pmix -n 3 -c 4 /home/hpca38/hpcta/build/scitech/hpcta_mpi --data /tmp/pytest-of-hpca38/pytest-5/mpi0/d.h5 --variants /tmp/pytest-of-hpca38/pytest-5/mpi0/v.h5 --threads 2 --dist cyclic --cscv asset --cscv-batch 100000 --cscv-csv /tmp/pytest-of-hpca38/pytest-5/mpi0/cscv_asset_100000.csv --timing-json /tmp/pytest-of-hpca38/pytest-5/mpi0/cscv_100000.json
+PASSED
+tests/python/test_mpi.py::test_mpi_cscv_portfolio_level_matches_numpy mpi: ranks=3 nodes=1 threads=2 dist=dynamic V=208 A=12 T=520 load=0.00s compute=0.013s rank-imbalance=1.021 cscv=portfolio 0.017s (comm 0.001s, 404 collectives) pbo=0.3582 hash=8c9674fba8ba89d1
+srun --mpi=pmix -n 3 -c 4 /home/hpca38/hpcta/build/scitech/hpcta_mpi --data /tmp/pytest-of-hpca38/pytest-5/mpi0/d.h5 --variants /tmp/pytest-of-hpca38/pytest-5/mpi0/v.h5 --threads 2 --dist dynamic --cscv portfolio --cscv-csv /tmp/pytest-of-hpca38/pytest-5/mpi0/cscv_portfolio.csv
+PASSED
+
+============================= 16 passed in 16.35s ==============================
+.......................................................                  [100%]
+55 passed in 17.47s

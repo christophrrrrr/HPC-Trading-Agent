@@ -222,3 +222,45 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   noise is real, so `cpus.csv` is now kept with every run.
 - Decision: Phase 2 exit criteria met (strong-scaling curve + schedule sensitivity on one node, on both
   node types). Bottleneck evidence (roofline, L3 packing, layout) moves to Phase 4.
+
+### 2026-10-28 — The default MPI transport uses a 50× slower network path            [type: failure]
+- Tried: OSU micro-benchmarks between julia and haskell under `srun --mpi=pmix` (EESSI OpenMPI 4.1.6),
+  probe jobs 25483 and 25485.
+- Result:
+
+  | path | latency (8 B) | bandwidth (4 MB) | allreduce 1 MB, 4 ranks |
+  |---|---|---|---|
+  | default (pml ucx) | 297 µs | 23 MB/s | 41.8 ms |
+  | ob1 + TCP on 10.205.10.0/24 (VLAN 10) | 298 µs | 12 MB/s | 135 ms |
+  | **ob1 + TCP on 10.205.20.0/24** | **16 µs** | **1,171 MB/s** | **1.9 ms** |
+  | intra-node, shared memory (vader) | 0.2 µs | 28–45 GB/s | — |
+
+  Also: with `--cpus-per-task=1`, Slurm put two ranks on the two hardware threads of one core.
+- Interpretation: each node has two networks. UCX picked the VLAN-10 path, which behaves like a heavily
+  shared or routed 100 Mbit link. The 10.205.20.0/24 network (julia `bond0`, haskell `vmbr1`) is a
+  ~10 GbE path. Without this check, every 2-node result would have measured the wrong network.
+- Decision: all MPI jobs source `env/scitech/mpi.sh` (ob1/TCP pinned to 10.205.20.0/24). UCX stays in
+  the experiments as a comparison point. Ranks always get whole cores (`-c 2·threads`). The metadata
+  now records the `OMPI_MCA_*` variables.
+
+### 2026-10-28 — MPI engine and distributed CSCV, bit-identical to serial and NumPy            [type: decision]
+- Built `hpcta_mpi`:
+  - **Sweep:** variants spread over ranks as `block`, `cyclic` or `dynamic`. In `dynamic`, a global
+    counter lives on rank 0, served by a helper thread, and every OpenMP thread on every rank fetches its
+    next variant from it (`MPI_THREAD_MULTIPLE`).
+  - **CSCV:** distributed over strategies. Per batch of B splits it needs 2 collectives: an Allreduce
+    with a custom op that picks the IS-best (ties → lowest id) and carries its OOS Sharpe, then an
+    Allreduce(SUM) of the rank counts.
+  - The results hash is now order-independent (a sum of per-variant hashes), so ranks combine it
+    without moving data.
+- Tests (job 25490, 55 passed):
+  - The MPI sweep is bit-identical to the serial engine under all three distributions.
+  - CSCV best strategy, Sharpe ratios and PBO equal the NumPy reference exactly, at both levels and for
+    batch sizes 1, 7 and all.
+- Two reproducibility traps found on the way:
+  1. NumPy 1.26 on the cluster sums 16 columns pairwise, NumPy 2.5 on the PC sums them sequentially.
+     The reference now sums blocks with explicit left-to-right loops (ENGINE.md §7).
+  2. `log` differs by ≤ 1 ulp between NumPy's SVML (AVX-512) and glibc. λ is compared within ulps; PBO
+     must be exact (ENGINE.md §9).
+
+  Also added `-ffp-contract=off`, so GCC can no longer fuse `a*b+c` differently from NumPy.
