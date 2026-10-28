@@ -130,3 +130,8 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   at generic-stack paths that the zen4 environment doesn't provide.
 - Decision: always build inside a Slurm job on a compute node (`slurm/build.sbatch`). Dependent jobs use
   `--dependency=afterok`. One build serves both nodes (same zen4 stack).
+- Follow-up (job 25433): building on a compute node was *not* enough. The binary's RUNPATH contained only
+  the OpenMPI directories (added by MPI's own link flags). CMake recorded no RPATH for HDF5 or for the
+  GCC 13 `libstdc++`, so the loader fell back to the EESSI compat layer's older `libstdc++` (GCC 10).
+  Fix: CMake now adds `-Wl,-rpath` explicitly for the HDF5 library directories and the compiler's
+  `libstdc++` directory.

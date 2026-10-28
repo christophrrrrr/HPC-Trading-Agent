@@ -30,6 +30,27 @@ if(HDF5_IS_PARALLEL)
   list(APPEND HPCTA_HDF5_LIBS MPI::MPI_CXX)
 endif()
 
+# EESSI links through RPATH and sets no LD_LIBRARY_PATH, and CMake did not record RPATHs for the
+# HDF5 libraries or the GCC 13 libstdc++ (the binary then picks up the older compat-layer
+# libstdc++). Record them explicitly so binaries run inside batch jobs.
+set(HPCTA_RPATH_DIRS "")
+foreach(_lib IN LISTS HDF5_LIBRARIES)
+  if(_lib MATCHES "\\.so")
+    get_filename_component(_dir "${_lib}" DIRECTORY)
+    list(APPEND HPCTA_RPATH_DIRS "${_dir}")
+  endif()
+endforeach()
+execute_process(COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libstdc++.so
+                OUTPUT_VARIABLE _libstdcxx OUTPUT_STRIP_TRAILING_WHITESPACE)
+get_filename_component(_dir "${_libstdcxx}" DIRECTORY)
+list(APPEND HPCTA_RPATH_DIRS "${_dir}")
+list(REMOVE_DUPLICATES HPCTA_RPATH_DIRS)
+list(FILTER HPCTA_RPATH_DIRS EXCLUDE REGEX "^(/usr)?/lib(64)?$")
+set(HPCTA_RPATH_FLAGS "")
+foreach(_dir IN LISTS HPCTA_RPATH_DIRS)
+  list(APPEND HPCTA_RPATH_FLAGS "-Wl,-rpath,${_dir}")
+endforeach()
+
 # Build provenance compiled into the binary (ASSIGNMENT G5/G6, ENGINE.md §10).
 string(TOUPPER "${CMAKE_BUILD_TYPE}" _bt)
 set(HPCTA_CXX_FLAGS_EFFECTIVE "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_bt}} -march=${HPCTA_MARCH}")
@@ -41,12 +62,14 @@ add_library(hpcta_core
   src/engine/src/meta.cpp)
 target_include_directories(hpcta_core PUBLIC src/engine/include ${CMAKE_BINARY_DIR}/generated)
 target_link_libraries(hpcta_core PUBLIC ${HPCTA_HDF5_LIBS})
+target_link_options(hpcta_core INTERFACE ${HPCTA_RPATH_FLAGS})
 
 add_executable(hpcta_sweep src/engine/apps/hpcta_sweep.cpp)
 target_link_libraries(hpcta_sweep PRIVATE hpcta_core)
 
 add_executable(hpcta_rng_test src/engine/tests/rng_test.cpp)
 target_include_directories(hpcta_rng_test PRIVATE src/engine/include)
+target_link_options(hpcta_rng_test PRIVATE ${HPCTA_RPATH_FLAGS})
 
 enable_testing()
 add_test(NAME rng_golden COMMAND hpcta_rng_test ${CMAKE_SOURCE_DIR}/tests/python/rng_golden.txt)
