@@ -1,0 +1,54 @@
+=== job 25482 (tests) on julia at 2026-10-28T20:59:13Z
+git: d3ba10e3232e80844b25ef016933d2263114f9a7 dirty=0
+slurm: nodes=julia ntasks=1 cpus/task=2 mem/node=4096
+cpu: AMD EPYC 9745 128-Core Processor  allowed=2
+CPUAlloc=106 CPULoad=73.67 AllocMem=167936 FreeMem=24996 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+Internal ctest changing into directory: /home/hpca38/hpcta/build/scitech
+Test project /home/hpca38/hpcta/build/scitech
+    Start 1: rng_golden
+1/1 Test #1: rng_golden .......................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+============================= test session starts ==============================
+platform linux -- Python 3.11.5, pytest-8.2.2, pluggy-1.5.0 -- /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/Python/3.11.5-GCCcore-13.2.0/bin/python
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(PosixPath('/home/hpca38/hpcta/.hypothesis/examples'))
+rootdir: /home/hpca38/hpcta
+configfile: pyproject.toml
+plugins: hypothesis-6.90.0, xdist-3.3.1
+collecting ... collected 9 items
+
+tests/python/test_cpp_oracle.py::test_cpp_matches_reference[next_open-baseline] /tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex0/r.h5: engine=omp threads=1 schedule=dynamic,1 V=208 A=15 T=600 total=0.084s compute=0.084s imbalance=1.000 bar-updates/s=2.217e+07 hash=4da90c6bd3aec1df write=0.00s
+next_open/baseline: block sums bit-identical for 100.0000% of entries
+PASSED
+tests/python/test_cpp_oracle.py::test_cpp_matches_reference[next_close-tiny] /tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex1/r.h5: engine=omp threads=1 schedule=dynamic,1 V=20 A=15 T=600 total=0.004s compute=0.004s imbalance=1.000 bar-updates/s=4.326e+07 hash=8c127efeabcae39f write=0.00s
+next_close/tiny: block sums bit-identical for 100.0000% of entries
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[1-static] /tmp/pytest-of-hpca38/pytest-1/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.057s compute=0.056s imbalance=1.000 bar-updates/s=2.198e+07 hash=045a3f758b21a2ef write=0.00s
+/tmp/pytest-of-hpca38/pytest-1/omp0/omp_1_static.h5: engine=omp threads=1 schedule=static,0 V=208 A=12 T=500 total=0.057s compute=0.056s imbalance=1.000 bar-updates/s=2.200e+07 hash=045a3f758b21a2ef write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[3-static] /tmp/pytest-of-hpca38/pytest-1/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.057s compute=0.057s imbalance=1.000 bar-updates/s=2.186e+07 hash=045a3f758b21a2ef write=0.00s
+/tmp/pytest-of-hpca38/pytest-1/omp0/omp_3_static.h5: engine=omp threads=3 schedule=static,0 V=208 A=12 T=500 total=0.041s compute=0.040s imbalance=1.159 bar-updates/s=3.079e+07 hash=045a3f758b21a2ef write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[4-static,1] /tmp/pytest-of-hpca38/pytest-1/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.056s compute=0.056s imbalance=1.000 bar-updates/s=2.218e+07 hash=045a3f758b21a2ef write=0.00s
+/tmp/pytest-of-hpca38/pytest-1/omp0/omp_4_static,1.h5: engine=omp threads=4 schedule=static,1 V=208 A=12 T=500 total=0.038s compute=0.038s imbalance=1.032 bar-updates/s=3.260e+07 hash=045a3f758b21a2ef write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[4-dynamic,1] /tmp/pytest-of-hpca38/pytest-1/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.057s compute=0.057s imbalance=1.000 bar-updates/s=2.176e+07 hash=045a3f758b21a2ef write=0.00s
+/tmp/pytest-of-hpca38/pytest-1/omp0/omp_4_dynamic,1.h5: engine=omp threads=4 schedule=dynamic,1 V=208 A=12 T=500 total=0.038s compute=0.038s imbalance=1.036 bar-updates/s=3.259e+07 hash=045a3f758b21a2ef write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[5-dynamic,7] /tmp/pytest-of-hpca38/pytest-1/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.057s compute=0.057s imbalance=1.000 bar-updates/s=2.190e+07 hash=045a3f758b21a2ef write=0.00s
+/tmp/pytest-of-hpca38/pytest-1/omp0/omp_5_dynamic,7.h5: engine=omp threads=5 schedule=dynamic,7 V=208 A=12 T=500 total=0.040s compute=0.040s imbalance=1.028 bar-updates/s=3.127e+07 hash=045a3f758b21a2ef write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_omp_bit_identical_to_serial[4-guided,2] /tmp/pytest-of-hpca38/pytest-1/omp0/serial.h5: engine=serial threads=1 schedule=serial V=208 A=12 T=500 total=0.057s compute=0.057s imbalance=1.000 bar-updates/s=2.196e+07 hash=045a3f758b21a2ef write=0.00s
+/tmp/pytest-of-hpca38/pytest-1/omp0/omp_4_guided,2.h5: engine=omp threads=4 schedule=guided,2 V=208 A=12 T=500 total=0.038s compute=0.038s imbalance=1.060 bar-updates/s=3.243e+07 hash=045a3f758b21a2ef write=0.00s
+PASSED
+tests/python/test_cpp_oracle.py::test_take_is_strided_subset /tmp/pytest-of-hpca38/pytest-1/omp0/full.h5: engine=omp threads=2 schedule=dynamic,1 V=208 A=12 T=500 total=0.038s compute=0.038s imbalance=1.000 bar-updates/s=3.285e+07 hash=045a3f758b21a2ef write=0.00s
+/tmp/pytest-of-hpca38/pytest-1/omp0/take.h5: engine=omp threads=2 schedule=dynamic,1 V=50 A=12 T=500 total=0.009s compute=0.009s imbalance=1.000 bar-updates/s=3.485e+07 hash=06ab79b20373f856 write=0.00s
+PASSED
+
+============================== 9 passed in 9.77s ===============================
+...............................................                          [100%]
+47 passed in 6.15s
