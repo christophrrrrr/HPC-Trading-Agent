@@ -59,6 +59,18 @@ def sharpe_from_stats(n, s1, s2) -> np.ndarray:
         return np.where((n >= 2) & (var > 0), mu / np.sqrt(var), 0.0)
 
 
+def _colsum(X: np.ndarray, cols) -> np.ndarray:
+    """Σ over the given columns, left to right from 0.0 (ENGINE.md §7 summation order).
+
+    Not ``X[:, cols].sum(1)``: NumPy's reduction order changes between versions (pairwise vs
+    sequential), and the C++/MPI engines must be able to match the reference bit for bit.
+    """
+    acc = np.zeros(X.shape[0])
+    for c in cols:
+        acc = acc + X[:, c]
+    return acc
+
+
 def splits(S: int):
     return combinations(range(S), S // 2)
 
@@ -74,11 +86,11 @@ def cscv_from_stats(n: np.ndarray, s1: np.ndarray, s2: np.ndarray) -> CSCVResult
     """n, s1, s2: [N, S] per-strategy, per-block count / Σr / Σr²."""
     N, S = s1.shape
     n = np.broadcast_to(n, (N, S)).astype(np.float64)
-    tot_n, tot_1, tot_2 = n.sum(1), s1.sum(1), s2.sum(1)
+    tot_n, tot_1, tot_2 = (_colsum(X, range(S)) for X in (n, s1, s2))
     lams, bests, sr_is_b, sr_oos_b = [], [], [], []
     for J in splits(S):
         J = list(J)
-        n_is, a_is, b_is = n[:, J].sum(1), s1[:, J].sum(1), s2[:, J].sum(1)
+        n_is, a_is, b_is = _colsum(n, J), _colsum(s1, J), _colsum(s2, J)
         sr_is = sharpe_from_stats(n_is, a_is, b_is)
         sr_oos = sharpe_from_stats(tot_n - n_is, tot_1 - a_is, tot_2 - b_is)
         best = int(np.argmax(sr_is))  # first maximum = lowest index (matches MPI_MAXLOC)
@@ -96,8 +108,9 @@ def block_stats_from_series(M: np.ndarray, S: int):
     """M: [N, T] return series → (n [S], Σr [N,S], Σr² [N,S]) using the ENGINE block convention."""
     edges = block_edges(M.shape[1], S)
     n = np.diff(edges).astype(np.float64)
-    s1 = np.stack([M[:, edges[s]:edges[s + 1]].sum(1) for s in range(S)], axis=1)
-    s2 = np.stack([(M[:, edges[s]:edges[s + 1]] ** 2).sum(1) for s in range(S)], axis=1)
+    sq = M * M
+    s1 = np.stack([_colsum(M, range(edges[s], edges[s + 1])) for s in range(S)], axis=1)
+    s2 = np.stack([_colsum(sq, range(edges[s], edges[s + 1])) for s in range(S)], axis=1)
     return n, s1, s2
 
 

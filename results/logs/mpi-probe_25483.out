@@ -1,0 +1,62 @@
+=== job 25483 (mpi-probe) on haskell at 2026-10-28T21:39:13Z
+git: af9af6ed1a30341519c49eb223b050f2a50b2578 dirty=0
+slurm: nodes=haskell,julia ntasks=4 cpus/task=1 mem/node=4096
+cpu: AMD EPYC 9755 128-Core Processor  allowed=2
+CPUAlloc=30 CPULoad=5.59 AllocMem=266240 FreeMem=24454 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b:OSU-Micro-Benchmarks/7.2-gompi-2023b
+===
+mca:btl:ofi
+mca:btl:self
+mca:btl:smcuda
+mca:btl:tcp
+mca:btl:vader
+mca:osc:monitoring
+mca:osc:pt2pt
+mca:osc:rdma
+mca:osc:sm
+mca:osc:ucx
+mca:pmix:ext3x
+mca:pmix:flux
+mca:pmix:isolated
+mca:pml:cm
+mca:pml:monitoring
+mca:pml:ob1
+mca:pml:ucx
+mca:pml:v
+ompi:version:full
+          Thread support: posix (MPI_THREAD_MULTIPLE: yes, OPAL support: yes, OMPI progress: no, ORTE progress: yes, Event lib: yes)
+nic2             UP             
+nic3             UP             
+nic4             UP             
+nic5             UP             
+enx72c3ae79059f  DOWN           
+nic1             UP             
+vmbr0            UP             10.205.10.23/24 fe80::2e0:4eff:fe3b:1ef5/64 
+bond0            UP             
+vmbr1            UP             10.205.20.30/24 fe80::527c:6fff:fe82:fbe8/64 
+tap100i0         UNKNOWN        
+tap100i1         UNKNOWN        
+== srun --mpi=pmix hello (4 ranks, 2 nodes)
+# OSU MPI Hello World Test v7.2
+This is a test with 4 processes
+rank 0 on haskell cpus 8
+rank 1 on haskell cpus 264
+rank 2 on julia cpus 66
+rank 3 on julia cpus 322
+== latency_inter
+1                     295.35
+2                     295.29
+4                     294.87
+8                     295.88
+1024                  412.54
+65536                 503.76
+1048576             27783.64
+4194304            107165.10
+== bw_inter
+slurmstepd-haskell: error: *** JOB 25483 ON haskell CANCELLED AT 2026-10-28T22:50:53 ***
+1                       0.10
+2                       0.20
+4                       0.40
+8                       0.79
+1024                   10.59
+65536                  23.36

@@ -1,0 +1,28 @@
+# OSU MPI Bandwidth Test v7.2
+# Size      Bandwidth (MB/s)
+# Datatype: MPI_CHAR.
+1                       0.10
+2                       0.20
+4                       0.40
+8                       0.79
+16                      1.61
+32                      3.26
+64                      3.64
+128                     6.17
+256                     8.62
+512                     9.74
+1024                   10.59
+2048                   11.02
+4096                   11.56
+8192                   11.61
+16384                  11.68
+32768                  11.68
+65536                  23.36
+131072                 23.44
+262144                 23.47
+524288                 23.49
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+[haskell][[62497,29942],0][btl_tcp_frag.c:135:mca_btl_tcp_frag_send] mca_btl_tcp_frag_send: writev failed: Connection reset by peer (104)
+srun: error: julia: task 1: Terminated
+slurmstepd-haskell: error: *** STEP 25483.3 ON haskell CANCELLED AT 2026-10-28T22:50:53 ***
+srun: error: haskell: task 0: Terminated

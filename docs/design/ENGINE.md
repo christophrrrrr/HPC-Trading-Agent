@@ -116,6 +116,13 @@ splits (IS block set `J`, OOS = complement):
 Splits are enumerated in lexicographic order of `J` (as `itertools.combinations(range(S), S/2)`), so
 every implementation can be compared split by split.
 
+**Summation order (bit-reproducibility).** Every sum over blocks or bars runs left to right, starting
+from 0.0, in increasing block/bar index: the totals `Σ_s`, the IS sums `Σ_{s∈J}` (J ascending), and the
+portfolio-level block statistics `Σ_{t∈block}`. OOS statistics are `total − IS`. The NumPy reference
+does this with explicit column loops, not `ndarray.sum`, because NumPy's reduction order depends on
+its version (1.26 sums 16 columns pairwise, 2.x sequentially). With this rule the C++ and MPI CSCV
+match the reference bit for bit, independent of the NumPy version and the number of ranks.
+
 ## 8. Metrics
 - Sharpe (annualised) = `mean/std(ddof=1) · √periods_per_year`
 - total return (compounded)

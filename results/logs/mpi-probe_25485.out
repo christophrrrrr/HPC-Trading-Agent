@@ -1,0 +1,38 @@
+=== job 25485 (mpi-probe) on haskell at 2026-10-28T21:51:43Z
+git: 62b782f2899aee341181e8a38f097f813d43a467 dirty=0
+slurm: nodes=haskell,julia ntasks=4 cpus/task=2 mem/node=4096
+cpu: AMD EPYC 9755 128-Core Processor  allowed=4
+CPUAlloc=32 CPULoad=6.30 AllocMem=266240 FreeMem=24167 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b:OSU-Micro-Benchmarks/7.2-gompi-2023b
+===
+                Open MPI: 4.1.6
+          Thread support: posix (MPI_THREAD_MULTIPLE: yes, OPAL support: yes, OMPI progress: no, ORTE progress: yes, Event lib: yes)
+rank 0 on haskell cpus 8,264
+rank 1 on haskell cpus 9,265
+rank 2 on julia cpus 66,322
+rank 3 on julia cpus 67,323
+== latency_inter_ucx ()
+1                     296.49;8                     296.58;1024                  412.66;65536                 514.94;1048576             27470.43;
+== bw_inter_ucx ()
+1                       0.02;8                       0.19;1024                   10.34;65536                  22.90;1048576                23.48;4194304                23.50;
+== allreduce4_ucx ()
+8                     936.40;1024                  470.02;65536                5962.97;1048576             41814.38;
+== latency_inter_tcp20 (OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_btl_tcp_if_include=10.205.20.0/24)
+1                      15.92;8                      18.69;1024                   21.56;65536                 181.52;1048576              1136.39;
+== bw_inter_tcp20 (OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_btl_tcp_if_include=10.205.20.0/24)
+1                       0.24;8                       1.89;1024                  138.30;65536                1074.06;1048576              1147.73;4194304              1171.40;
+== allreduce4_tcp20 (OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_btl_tcp_if_include=10.205.20.0/24)
+8                     130.58;1024                   43.16;65536                 151.55;1048576              1889.34;
+== latency_inter_tcp10 (OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_btl_tcp_if_include=10.205.10.0/24)
+1                     299.38;8                     298.04;1024                  417.02;65536                6406.55;1048576             90151.30;
+== bw_inter_tcp10 (OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_btl_tcp_if_include=10.205.10.0/24)
+1                       0.02;8                       0.18;1024                    9.98;65536                  11.60;1048576                11.74;4194304                11.76;
+== allreduce4_tcp10 (OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader,tcp OMPI_MCA_btl_tcp_if_include=10.205.10.0/24)
+8                     968.32;1024                  479.25;65536                6060.13;1048576            135362.92;
+== latency_intra_julia ()
+1                       0.23;8                       0.21;1024                    0.25;65536                   2.26;1048576                29.74;
+== latency_intra_haskell ()
+1                       0.21;8                       0.19;1024                    0.21;65536                   1.88;1048576                22.66;
+== bw_intra_julia ()
+1                       8.74;8                      63.00;1024                 6314.90;65536               29699.15;1048576             28657.40;4194304             44848.51;
+done: results/probe/mpi_25485
