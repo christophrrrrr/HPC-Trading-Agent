@@ -162,11 +162,40 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   - **static (default block): 17.5 s** (imbalance 2.25).
   - static,1: 9.0 s · guided,1: 9.2 s · dynamic,16: 13.6 s · dynamic,64: 27.8 s (only 15 chunks for 32 threads).
   - Repetition spread ≤ 3.6%. All 30 runs bit-identical (results hash).
-- Interpretation: with naive O(L) windows the variants differ ~300× in cost (TSMOM is O(1),
-  MA 50/250 is O(300) per bar), and the grid is family-major. Default static hands each thread one
+- Interpretation: with naive O(L) windows the variants differ **26×** in measured cost (0.03 s for
+  TSMOM up to 0.7 s for z-score L=150; job 25449, `docs/figures/variant_costs.pdf`). That is less than the
+  300× ratio of window lengths, because the per-bar overhead (masks, returns, block stats) is fixed.
+  The grid is family-major. Default static hands each thread one
   contiguous block, so a few threads get all the expensive MA/z-score variants. Fine-grained
   dynamic scheduling fixes it; the per-variant scheduling overhead is invisible because each variant
   is ~0.3 s of work. guided loses here because its first, large chunks land on the expensive families.
 - Decision: dynamic,1 is the default for the scaling runs; the strong-scaling job also runs static
   for comparison. "Opt 2: dynamic load balancing" is now measured (2.15× at 32 threads), not assumed.
   Whether O(1) windows (Opt 1) shrink this gap is the next question, since they flatten variant costs.
+
+### 2026-10-28 — Strong scaling on julia: 29× on 32 cores, 40× with SMT            [type: experiment]
+- Tried: job 25449, scaling problem (918 × 1,000 × 5,040), serial engine + OpenMP at 1–64 threads,
+  static vs dynamic,1, 3 repetitions (rep-major order). Slurm gave cores 4–35 of socket 0
+  (`Cpus_allowed_list 4-35,260-291`), i.e. one NUMA node, spread over 3 of the 16-core L3 groups.
+- Result (median compute time; serial engine 241.8 s):
+
+  | threads | dynamic,1 | speedup | eff. | static | speedup | eff. |
+  |---|---|---|---|---|---|---|
+  | 1 | 241.7 s | 1.00 | 100% | 241.4 s | 1.00 | 100% |
+  | 8 | 30.7 s | 7.88 | 98.5% | 45.9 s | 5.27 | 66% |
+  | 16 | 15.7 s | 15.4 | 96.3% | 26.1 s | 9.25 | 58% |
+  | 32 | 8.3 s | 29.1 | 91.0% | 17.7 s | 13.7 | 43% |
+  | 64 (SMT) | 6.1 s | 39.7 | 62.0% | 11.8 s | 20.5 | 32% |
+
+  OpenMP with 1 thread costs nothing against the serial engine (241.7 vs 241.8 s). All 45 runs bit-identical.
+- Interpretation:
+  - The static curve is a pure load-imbalance curve: its imbalance grows from 1.02 (2 threads) to 2.25
+    (32), and efficiency falls in step.
+  - dynamic,1 stays within 1% of perfect balance, yet efficiency still drops to 91% at 32 cores. The
+    remaining loss is not imbalance. Candidates: shared L3/memory bandwidth (the strided panel reads),
+    and lower all-core clock speed. This is the bottleneck question for Phase 4, to be tested with the
+    STREAM roofline and an L3-packing experiment.
+  - SMT adds 36% on top of 32 cores: the naive kernel stalls on memory/latency often enough that a
+    second hardware thread finds idle issue slots.
+- Decision: dynamic,1 is the production schedule. Figures: `docs/figures/omp_strong_scaling.pdf`,
+  `omp_thread_busy_p32.pdf`, `variant_costs.pdf`, `omp_schedules.pdf` (made by `tools/plot_scaling.py`).
