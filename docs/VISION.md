@@ -172,7 +172,7 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
 | D8 | Storage | HDF5 canonical store, time-major layout | PROPOSED (confirm after cluster probe) |
 | D9 | Report | LaTeX in repo, figures generated from results | **DECIDED** |
 | D10 | Team | Christoph alone builds; group may help with the presentation | **DECIDED** |
-| D11 | Problem size | Calibrated from the baseline timing so that 1 core takes ~10–30 min and 64 cores take ~seconds to a minute. Usable: **32 physical cores (64 HW threads) + 1 GPU per user** (QoS), on 2 different nodes (Zen 5c / Zen 5), Ethernet between them | OPEN (after baseline) |
+| D11 | Problem size | Scaling problem: `configs/grids/scaling.toml` (918 variants) × 1,000 assets × 5,040 bars (~4–5 min serial with naive kernels, ~8 s at 32 cores). Weak scaling: 28 variants per thread (`--take`). After Opt 1 (O(1) windows) the problem must grow again to keep runs ≥ 10 s. Usable: **32 physical cores (64 HW threads) + 1 GPU per user** (QoS), on 2 different nodes (Zen 5c / Zen 5), Ethernet between them | **DECIDED** (2026-10-28, job 25448) |
 | D13 | Intra-node decomposition | Hybrid MPI rank per NUMA domain / L3 group × OpenMP inside, compared with pure OpenMP; placement experiments (1 vs 2 sockets, L3 packing, SMT) | PROPOSED (experiment decides) |
 | D15 | Profiling toolset | No perf/LIKWID (paranoid=4): app timers + STREAM-based roofline + Valgrind cachegrind/callgrind + OSU + gprof + Nsight (GPU); perf only if support enables it | **DECIDED** |
 | D14 | GPU precision | float32 kernels (workstation GPUs have weak FP64); fp64 vs fp32 as a sensitivity experiment | **DECIDED** |

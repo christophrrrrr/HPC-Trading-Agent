@@ -25,9 +25,9 @@
 **Exit:** E1 baseline numbers in `results/`; both engines agree. [R1, R2, E1, M1]
 
 ## Phase 2 — OpenMP (→ Milestone 3)
-- [ ] Parallelise over variants; `schedule(static|dynamic|guided, chunk)` selectable at runtime
-- [ ] Thread scaling 1→all cores, 3 repetitions each; speedup/efficiency plots script
-- [ ] Load-imbalance evidence: per-thread busy time with naive O(L) rolling
+- [x] Parallelise over variants; `schedule(static|dynamic|guided, chunk)` selectable at runtime (bit-identical to serial)
+- [~] Thread scaling 1→all cores, 3 repetitions each; speedup/efficiency plots script (script done; jobs 25449–25453 queued)
+- [x] Load-imbalance evidence: per-thread busy time with naive O(L) rolling (job 25448: static 2.25 vs dynamic,1 1.01)
 
 **Exit:** strong-scaling curve + schedule sensitivity on one node. [R4, R6, E2, E3]
 
