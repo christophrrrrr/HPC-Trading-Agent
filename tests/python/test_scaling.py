@@ -35,3 +35,12 @@ def test_hash_mismatch_is_reported(tmp_path):
     _write(tmp_path, "p2_static_rep1.json", "omp", 2, "static,0", 10, 2.0, h="b")
     assert len(check_hashes(load_runs(tmp_path))) == 1
     assert summarize(tmp_path) == 1
+
+
+def test_weak_point_beyond_grid_is_not_scored(tmp_path):
+    _write(tmp_path, "serial_rep1.json", "serial", 1, "serial", 28, 4.0)
+    _write(tmp_path, "p32_dynamic-1_rep1.json", "omp", 32, "dynamic,1", 896, 5.0, h="b")
+    _write(tmp_path, "p64_dynamic-1_rep1.json", "omp", 64, "dynamic,1", 918, 3.0, h="c")
+    cfg = {c.threads: c for c in aggregate(load_runs(tmp_path))}
+    assert cfg[32].efficiency == 0.8
+    assert cfg[64].efficiency != cfg[64].efficiency  # NaN

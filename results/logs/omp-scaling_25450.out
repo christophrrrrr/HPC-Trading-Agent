@@ -11,3 +11,67 @@ wrote /tmp/hpcta_25450/data.h5: T=5040 A=1000 (0.80s)
 wrote /tmp/hpcta_25450/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
 1109530ecb719c959c811075d76f7d079fd9fcda3742fce1c42108781a0a0ece  /tmp/hpcta_25450/data.h5
 748ac750e5e5132c6b51b10cea59bc22b308a7b9bef1a891b30d60ecce6fa1d7  /tmp/hpcta_25450/variants.h5
+(not written): engine=serial threads=1 schedule=serial V=918 A=1000 T=5040 total=232.243s compute=232.145s imbalance=1.000 bar-updates/s=1.992e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=1 schedule=static,0 V=918 A=1000 T=5040 total=232.124s compute=232.025s imbalance=1.000 bar-updates/s=1.993e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=1 schedule=dynamic,1 V=918 A=1000 T=5040 total=233.479s compute=233.383s imbalance=1.000 bar-updates/s=1.982e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=2 schedule=static,0 V=918 A=1000 T=5040 total=117.520s compute=117.448s imbalance=1.021 bar-updates/s=3.937e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=2 schedule=dynamic,1 V=918 A=1000 T=5040 total=115.323s compute=115.250s imbalance=1.001 bar-updates/s=4.012e+07 hash=78d03ad7ff5b3172 write=0.05s
+(not written): engine=omp threads=4 schedule=static,0 V=918 A=1000 T=5040 total=77.033s compute=76.962s imbalance=1.330 bar-updates/s=6.006e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=4 schedule=dynamic,1 V=918 A=1000 T=5040 total=58.950s compute=58.880s imbalance=1.003 bar-updates/s=7.848e+07 hash=78d03ad7ff5b3172 write=0.05s
+(not written): engine=omp threads=8 schedule=static,0 V=918 A=1000 T=5040 total=44.300s compute=44.230s imbalance=1.525 bar-updates/s=1.044e+08 hash=78d03ad7ff5b3172 write=0.01s
+(not written): engine=omp threads=8 schedule=dynamic,1 V=918 A=1000 T=5040 total=30.314s compute=30.243s imbalance=1.005 bar-updates/s=1.526e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=16 schedule=static,0 V=918 A=1000 T=5040 total=24.872s compute=24.802s imbalance=1.687 bar-updates/s=1.860e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=16 schedule=dynamic,1 V=918 A=1000 T=5040 total=15.340s compute=15.269s imbalance=1.006 bar-updates/s=3.016e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=static,0 V=918 A=1000 T=5040 total=16.218s compute=16.148s imbalance=2.193 bar-updates/s=2.853e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=1000 T=5040 total=7.886s compute=7.817s imbalance=1.009 bar-updates/s=5.867e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=64 schedule=static,0 V=918 A=1000 T=5040 total=10.480s compute=10.408s imbalance=2.273 bar-updates/s=4.415e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=64 schedule=dynamic,1 V=918 A=1000 T=5040 total=5.084s compute=5.014s imbalance=1.053 bar-updates/s=9.101e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=serial threads=1 schedule=serial V=918 A=1000 T=5040 total=232.253s compute=232.174s imbalance=1.000 bar-updates/s=1.992e+07 hash=78d03ad7ff5b3172 write=0.02s
+(not written): engine=omp threads=1 schedule=static,0 V=918 A=1000 T=5040 total=230.914s compute=230.838s imbalance=1.000 bar-updates/s=2.004e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=1 schedule=dynamic,1 V=918 A=1000 T=5040 total=233.227s compute=233.154s imbalance=1.000 bar-updates/s=1.984e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=2 schedule=static,0 V=918 A=1000 T=5040 total=120.199s compute=120.115s imbalance=1.027 bar-updates/s=3.849e+07 hash=78d03ad7ff5b3172 write=0.09s
+(not written): engine=omp threads=2 schedule=dynamic,1 V=918 A=1000 T=5040 total=116.555s compute=116.463s imbalance=1.001 bar-updates/s=3.970e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=4 schedule=static,0 V=918 A=1000 T=5040 total=77.544s compute=77.448s imbalance=1.324 bar-updates/s=5.967e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=4 schedule=dynamic,1 V=918 A=1000 T=5040 total=59.468s compute=59.371s imbalance=1.003 bar-updates/s=7.780e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=8 schedule=static,0 V=918 A=1000 T=5040 total=44.033s compute=43.934s imbalance=1.509 bar-updates/s=1.051e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=8 schedule=dynamic,1 V=918 A=1000 T=5040 total=29.902s compute=29.802s imbalance=1.003 bar-updates/s=1.547e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=16 schedule=static,0 V=918 A=1000 T=5040 total=24.932s compute=24.835s imbalance=1.687 bar-updates/s=1.856e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=16 schedule=dynamic,1 V=918 A=1000 T=5040 total=15.351s compute=15.254s imbalance=1.007 bar-updates/s=3.014e+08 hash=78d03ad7ff5b3172 write=0.11s
+(not written): engine=omp threads=32 schedule=static,0 V=918 A=1000 T=5040 total=16.145s compute=16.046s imbalance=2.168 bar-updates/s=2.866e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=1000 T=5040 total=8.064s compute=7.965s imbalance=1.013 bar-updates/s=5.737e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=64 schedule=static,0 V=918 A=1000 T=5040 total=10.473s compute=10.372s imbalance=2.256 bar-updates/s=4.418e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=64 schedule=dynamic,1 V=918 A=1000 T=5040 total=5.330s compute=5.237s imbalance=1.058 bar-updates/s=8.680e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=serial threads=1 schedule=serial V=918 A=1000 T=5040 total=231.735s compute=231.636s imbalance=1.000 bar-updates/s=1.997e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=1 schedule=static,0 V=918 A=1000 T=5040 total=231.093s compute=230.997s imbalance=1.000 bar-updates/s=2.002e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=1 schedule=dynamic,1 V=918 A=1000 T=5040 total=232.363s compute=232.271s imbalance=1.000 bar-updates/s=1.991e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=2 schedule=static,0 V=918 A=1000 T=5040 total=118.859s compute=118.763s imbalance=1.017 bar-updates/s=3.893e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=2 schedule=dynamic,1 V=918 A=1000 T=5040 total=116.294s compute=116.197s imbalance=1.001 bar-updates/s=3.978e+07 hash=78d03ad7ff5b3172 write=0.09s
+(not written): engine=omp threads=4 schedule=static,0 V=918 A=1000 T=5040 total=77.062s compute=76.970s imbalance=1.317 bar-updates/s=6.004e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=4 schedule=dynamic,1 V=918 A=1000 T=5040 total=58.910s compute=58.819s imbalance=1.003 bar-updates/s=7.854e+07 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=8 schedule=static,0 V=918 A=1000 T=5040 total=43.291s compute=43.200s imbalance=1.494 bar-updates/s=1.069e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=8 schedule=dynamic,1 V=918 A=1000 T=5040 total=30.079s compute=29.987s imbalance=1.005 bar-updates/s=1.538e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=16 schedule=static,0 V=918 A=1000 T=5040 total=24.918s compute=24.826s imbalance=1.679 bar-updates/s=1.857e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=16 schedule=dynamic,1 V=918 A=1000 T=5040 total=15.432s compute=15.342s imbalance=1.009 bar-updates/s=2.998e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=static,0 V=918 A=1000 T=5040 total=16.410s compute=16.319s imbalance=2.195 bar-updates/s=2.819e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=1000 T=5040 total=7.965s compute=7.873s imbalance=1.012 bar-updates/s=5.809e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=64 schedule=static,0 V=918 A=1000 T=5040 total=10.844s compute=10.751s imbalance=2.353 bar-updates/s=4.267e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=64 schedule=dynamic,1 V=918 A=1000 T=5040 total=5.326s compute=5.236s imbalance=1.055 bar-updates/s=8.687e+08 hash=78d03ad7ff5b3172 write=0.00s
+45 runs on ['haskell']; median compute time over repetitions
+engine   p    schedule     V  n  compute_s  spread%  imbal  speedup    eff
+serial   1      serial   918  3    232.145     0.2%  1.000     1.00 100.0%
+   omp   1   dynamic,1   918  3    233.154     0.5%  1.000     1.00  99.6%
+   omp   2   dynamic,1   918  3    116.197     1.0%  1.001     2.00  99.9%
+   omp   4   dynamic,1   918  3     58.880     0.9%  1.003     3.94  98.6%
+   omp   8   dynamic,1   918  3     29.987     1.5%  1.005     7.74  96.8%
+   omp  16   dynamic,1   918  3     15.269     0.6%  1.007    15.20  95.0%
+   omp  32   dynamic,1   918  3      7.873     1.9%  1.012    29.49  92.1%
+   omp  64   dynamic,1   918  3      5.236     4.3%  1.055    44.33  69.3%
+   omp   1    static,0   918  3    230.997     0.5%  1.000     1.00 100.5%
+   omp   2    static,0   918  3    118.763     2.2%  1.021     1.95  97.7%
+   omp   4    static,0   918  3     76.970     0.6%  1.324     3.02  75.4%
+   omp   8    static,0   918  3     43.934     2.3%  1.509     5.28  66.0%
+   omp  16    static,0   918  3     24.826     0.1%  1.687     9.35  58.4%
+   omp  32    static,0   918  3     16.148     1.7%  2.193    14.38  44.9%
+   omp  64    static,0   918  3     10.408     3.6%  2.273    22.30  34.9%
+results hash: all runs with equal V are bit-identical
+done: results/scaling/omp_strong/haskell_25450

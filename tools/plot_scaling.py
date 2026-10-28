@@ -81,11 +81,11 @@ def strong(dirs: list[Path], out: Path) -> None:
         ax_s.set_title(f"{host(d)} — strong scaling", color=INK, loc="left")
         ax_e.set_ylim(0, 1.1)
         ax_e.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-        ax_e.set_xlabel("OpenMP threads (shaded: 2 threads per core, SMT)")
         if col == 0:
             ax_s.set_ylabel("speedup vs serial engine")
             ax_e.set_ylabel("parallel efficiency")
             ax_s.legend(loc="upper left")
+    fig.supxlabel("OpenMP threads (shaded: 2 threads per core, SMT)", color=INK, fontsize=9)
     save(fig, out, "omp_strong_scaling")
 
 
@@ -160,11 +160,12 @@ def variant_costs(csv_path: Path, out: Path) -> None:
 def weak(dirs: list[Path], out: Path) -> None:
     fig, ax = plt.subplots(figsize=(3.6, 2.8))
     for i, d in enumerate(dirs):
-        cfgs = sorted((c for c in aggregate(load_runs(d)) if c.engine == "omp"), key=lambda c: c.threads)
+        cfgs = sorted((c for c in aggregate(load_runs(d)) if c.engine == "omp" and c.efficiency == c.efficiency),
+                      key=lambda c: c.threads)
         ax.plot([c.threads for c in cfgs], [c.efficiency for c in cfgs], marker="o", color=SERIES[i], label=host(d))
     ax.axhline(1.0, ls="--", lw=1, color=INK2)
     ax.set_xscale("log", base=2)
-    ps = sorted({c.threads for d in dirs for c in aggregate(load_runs(d))})
+    ps = sorted({c.threads for d in dirs for c in aggregate(load_runs(d)) if c.efficiency == c.efficiency})
     ax.set_xticks(ps, [str(p) for p in ps])
     ax.set_ylim(0, 1.1)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))

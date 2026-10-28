@@ -1,0 +1,18 @@
+45 runs on ['haskell']; median compute time over repetitions
+engine   p    schedule     V  n  compute_s  spread%  imbal  speedup    eff
+serial   1      serial   918  3    232.145     0.2%  1.000     1.00 100.0%
+   omp   1   dynamic,1   918  3    233.154     0.5%  1.000     1.00  99.6%
+   omp   2   dynamic,1   918  3    116.197     1.0%  1.001     2.00  99.9%
+   omp   4   dynamic,1   918  3     58.880     0.9%  1.003     3.94  98.6%
+   omp   8   dynamic,1   918  3     29.987     1.5%  1.005     7.74  96.8%
+   omp  16   dynamic,1   918  3     15.269     0.6%  1.007    15.20  95.0%
+   omp  32   dynamic,1   918  3      7.873     1.9%  1.012    29.49  92.1%
+   omp  64   dynamic,1   918  3      5.236     4.3%  1.055    44.33  69.3%
+   omp   1    static,0   918  3    230.997     0.5%  1.000     1.00 100.5%
+   omp   2    static,0   918  3    118.763     2.2%  1.021     1.95  97.7%
+   omp   4    static,0   918  3     76.970     0.6%  1.324     3.02  75.4%
+   omp   8    static,0   918  3     43.934     2.3%  1.509     5.28  66.0%
+   omp  16    static,0   918  3     24.826     0.1%  1.687     9.35  58.4%
+   omp  32    static,0   918  3     16.148     1.7%  2.193    14.38  44.9%
+   omp  64    static,0   918  3     10.408     3.6%  2.273    22.30  34.9%
+results hash: all runs with equal V are bit-identical

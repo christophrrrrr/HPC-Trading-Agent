@@ -7,7 +7,8 @@
 #   sbatch -w julia slurm/omp_scaling.sbatch                                     # strong scaling
 #   TAG=schedules THREADS=32 SERIAL=0 SCHEDULES="static static,1 dynamic,1 ..." \
 #     sbatch --export=ALL -w julia slurm/omp_scaling.sbatch                      # schedule sensitivity
-#   TAG=weak WEAK=28 sbatch --export=ALL -w julia slurm/omp_scaling.sbatch       # weak: WEAK*p variants
+#   TAG=weak WEAK=28 THREADS="1 2 4 8 16 32" SCHEDULES=dynamic,1 \
+#     sbatch --export=ALL -w julia slurm/omp_scaling.sbatch                    # weak: WEAK*p variants (<= V)
 #SBATCH --job-name=omp-scaling
 #SBATCH --output=results/logs/%x_%j.out
 #SBATCH --time=06:00:00

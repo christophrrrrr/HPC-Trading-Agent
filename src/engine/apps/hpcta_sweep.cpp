@@ -79,7 +79,8 @@ Args parse(int argc, char** argv) {
 // N variants at indices floor(i * V / N): an evenly strided, representative subset of the grid.
 VariantTable take(const VariantTable& vt, int64_t n) {
   const int64_t V = vt.size();
-  if (n <= 0 || n >= V) return vt;
+  if (n > V) throw std::invalid_argument("--take " + std::to_string(n) + " exceeds the " + std::to_string(V) + " variants");
+  if (n <= 0 || n == V) return vt;
   VariantTable out;
   for (int64_t i = 0; i < n; ++i) {
     const int64_t v = i * V / n;

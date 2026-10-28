@@ -81,6 +81,8 @@ def aggregate(runs: list[Run]) -> list[Config]:
             continue
         ref = serial[0].compute_med
         if weak:  # work grows with p: efficiency = T_serial(V_1) / T(p), scaled speedup = p * E
+            if c.V != serial[0].V * c.threads:  # not a valid weak point (e.g. grid too small)
+                continue
             c.efficiency = ref / c.compute_med
             c.speedup = c.threads * c.efficiency
         else:

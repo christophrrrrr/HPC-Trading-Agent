@@ -199,3 +199,26 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
     second hardware thread finds idle issue slots.
 - Decision: dynamic,1 is the production schedule. Figures: `docs/figures/omp_strong_scaling.pdf`,
   `omp_thread_busy_p32.pdf`, `variant_costs.pdf`, `omp_schedules.pdf` (made by `tools/plot_scaling.py`).
+
+### 2026-10-28 — Haskell vs julia, weak scaling, and a broken weak point            [type: experiment]
+- Tried: the same strong-scaling and schedule jobs on haskell (25450, 25451), then weak scaling with
+  28 variants per thread (`--take 28·p`, dynamic,1) on julia (25452) and haskell (25453).
+- Result:
+  - Strong (dynamic,1): **haskell 29.5× at 32 cores (92.1%), 44.3× with SMT**; julia 29.1× (91.0%),
+    39.7×. Serial engine: 232 s on haskell vs 242 s on julia. The schedule ranking is identical on both
+    nodes (dynamic,1 7.8 s · static 16.1 s · dynamic,64 26.4 s).
+  - Weak efficiency at 32 threads: **haskell 92.8%, julia 86.5%**.
+  - Every job: all runs with the same variant count bit-identical.
+- Failure: the weak job's 64-thread point asked for 28 × 64 = 1,792 variants. The grid has only 918, and
+  `--take` silently fell back to the whole grid, so that point measured a *smaller* problem and reported
+  a nonsense efficiency of 116–138%. Fix: `--take` larger than the table is now an error,
+  `scaling-summary` refuses to score a weak point whose V ≠ V₁·p, and weak runs stop at 32 threads.
+  (The SMT point is not a weak-scaling point anyway: 64 threads still means 32 cores.)
+- Interpretation: haskell (Zen 5, 8 cores per 32 MB L3) scales and uses SMT better than julia
+  (Zen 5c, 16 cores per L3, i.e. half the L3 per core). The gap is widest exactly where cores share caches
+  most (32 threads, SMT). That supports the hypothesis from the julia run: the residual loss is shared
+  cache/memory pressure from the strided panel reads, not load imbalance (imbalance ≤ 1.013 throughout).
+  julia's weak job also got a fragmented cpuset (`34-50,67-81`), spread over more L3 groups. Placement
+  noise is real, so `cpus.csv` is now kept with every run.
+- Decision: Phase 2 exit criteria met (strong-scaling curve + schedule sensitivity on one node, on both
+  node types). Bottleneck evidence (roofline, L3 packing, layout) moves to Phase 4.

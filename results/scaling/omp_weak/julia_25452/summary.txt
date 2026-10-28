@@ -1,0 +1,11 @@
+24 runs on ['julia']; median compute time over repetitions
+engine   p    schedule     V  n  compute_s  spread%  imbal  speedup    eff
+serial   1      serial    28  3      7.875     6.0%  1.000     1.00 100.0%
+   omp   1   dynamic,1    28  3      7.740     0.7%  1.000     1.02 101.7%
+   omp   2   dynamic,1    56  3      8.211     2.4%  1.028     1.92  95.9%
+   omp   4   dynamic,1   112  3      8.071     3.3%  1.019     3.90  97.6%
+   omp   8   dynamic,1   224  3      8.236     2.7%  1.014     7.65  95.6%
+   omp  16   dynamic,1   448  3      8.584     1.9%  1.013    14.68  91.7%
+   omp  32   dynamic,1   896  3      9.109     0.3%  1.013    27.66  86.5%
+   omp  64   dynamic,1   918  3      6.767     1.6%  1.054    74.47 116.4%
+results hash: all runs with equal V are bit-identical
