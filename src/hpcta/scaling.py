@@ -154,6 +154,7 @@ class MpiRun:
     rank_imbalance: float
     pbo: float
     hash: str
+    rebalance: bool = False
 
     @property
     def cores(self) -> int:
@@ -171,13 +172,14 @@ def load_mpi_runs(directory: str | Path) -> list[MpiRun]:
         comm = max((r["cscv_comm_s"] for r in mpi["per_rank"]), default=0.0)
         runs.append(MpiRun(mpi["ranks"], m["omp"]["threads"], mpi["nodes"], mpi["dist"], int(cs.get("batch", 0)),
                            transport, int(m["V"]), tm["compute_s"], tm.get("cscv_s", 0.0), comm,
-                           mpi["rank_imbalance"], float(cs.get("pbo", float("nan"))), m.get("results_hash", "")))
+                           mpi["rank_imbalance"], float(cs.get("pbo", float("nan"))), m.get("results_hash", ""),
+                           bool(cs.get("rebalance", False))))
     return runs
 
 
 @dataclass
 class MpiConfig:
-    key: tuple  # (ranks, threads, nodes, dist, batch, transport)
+    key: tuple  # (ranks, threads, nodes, dist, batch, transport, cscv rebalance)
     reps: int
     sweep_med: float
     sweep_min: float
@@ -197,7 +199,7 @@ class MpiConfig:
 def aggregate_mpi(runs: list[MpiRun]) -> list[MpiConfig]:
     groups: dict[tuple, list[MpiRun]] = {}
     for r in runs:
-        groups.setdefault((r.ranks, r.threads, r.nodes, r.dist, r.batch, r.transport), []).append(r)
+        groups.setdefault((r.ranks, r.threads, r.nodes, r.dist, r.batch, r.transport, r.rebalance), []).append(r)
     out = []
     for key, rs in groups.items():
         sw = [r.sweep_s for r in rs]
@@ -210,7 +212,7 @@ def aggregate_mpi(runs: list[MpiRun]) -> list[MpiConfig]:
             c.sweep_speedup = base[0].sweep_med / c.sweep_med
             if c.cscv_med > 0 and base[0].cscv_med > 0:
                 c.cscv_speedup = base[0].cscv_med / c.cscv_med
-    out.sort(key=lambda c: (c.key[2], c.key[5], c.key[3], c.key[4], c.cores, -c.key[0]))
+    out.sort(key=lambda c: (c.key[2], c.key[5], c.key[6], c.key[3], c.key[4], c.cores, -c.key[0]))
     return out
 
 
@@ -219,7 +221,8 @@ def summarize_mpi(directory: str | Path) -> int:
     configs = aggregate_mpi(runs)
     with open(Path(directory) / "scaling.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["ranks", "threads", "cores", "nodes", "dist", "cscv_batch", "transport", "reps", "sweep_med_s",
+        w.writerow(["ranks", "threads", "cores", "nodes", "dist", "cscv_batch", "transport", "rebalance", "reps",
+                    "sweep_med_s",
                     "sweep_min_s", "sweep_max_s", "cscv_med_s", "cscv_comm_med_s", "rank_imbalance", "pbo",
                     "sweep_speedup", "cscv_speedup"])
         for c in configs:
@@ -227,12 +230,12 @@ def summarize_mpi(directory: str | Path) -> int:
                         f"{c.sweep_max:.6f}", f"{c.cscv_med:.6f}", f"{c.cscv_comm_med:.6f}",
                         f"{c.rank_imbalance_med:.4f}", f"{c.pbo:.6f}", f"{c.sweep_speedup:.4f}", f"{c.cscv_speedup:.4f}"])
     print(f"{len(runs)} MPI runs; median over repetitions; speedups vs the 1 rank x 1 thread run")
-    print(f"{'R':>3}x{'T':<3} {'nodes':>5} {'dist':>8} {'batch':>6} {'net':>6} {'n':>2} {'sweep_s':>9} {'spread':>7} "
+    print(f"{'R':>3}x{'T':<3} {'nodes':>5} {'dist':>8} {'batch':>6} {'net':>6} {'rb':>2} {'n':>2} {'sweep_s':>9} {'spread':>7} "
           f"{'r-imb':>6} {'cscv_s':>8} {'comm_s':>7} {'S_sweep':>8} {'S_cscv':>7} {'pbo':>7}")
     for c in configs:
-        R, T, nodes, dist, batch, tr = c.key
+        R, T, nodes, dist, batch, tr, rb = c.key
         spread = 100 * (c.sweep_max - c.sweep_min) / c.sweep_med
-        print(f"{R:>3}x{T:<3} {nodes:>5} {dist:>8} {batch:>6} {tr:>6} {c.reps:>2} {c.sweep_med:>9.3f} {spread:>6.1f}% "
+        print(f"{R:>3}x{T:<3} {nodes:>5} {dist:>8} {batch:>6} {tr:>6} {int(rb):>2} {c.reps:>2} {c.sweep_med:>9.3f} {spread:>6.1f}% "
               f"{c.rank_imbalance_med:>6.3f} {c.cscv_med:>8.3f} {c.cscv_comm_med:>7.3f} {c.sweep_speedup:>8.2f} "
               f"{c.cscv_speedup:>7.2f} {c.pbo:>7.4f}")
     hashes = {r.hash for r in runs}

@@ -2,7 +2,7 @@
 //
 //   srun --mpi=pmix -n R --cpus-per-task=2*t  hpcta_mpi --data D.h5 --variants V.h5
 //        [--dist block|cyclic|dynamic] [--chunk 1] [--threads t] [--schedule dynamic,1] [--take N]
-//        [--cscv none|asset|portfolio] [--cscv-batch 64] [--cscv-csv C.csv]
+//        [--cscv none|asset|portfolio] [--cscv-batch 64] [--cscv-rebalance 1|0] [--cscv-csv C.csv]
 //        [--out R.h5|none] [--timing-json T.json] [--exec ...] [--cost-bps ...] [--borrow-bps ...] [--blocks 16]
 //
 // Variants are distributed over ranks:
@@ -43,13 +43,14 @@ double secs(clk::time_point a, clk::time_point b) { return std::chrono::duration
 const char* kUsage =
     "usage: srun --mpi=pmix -n R hpcta_mpi --data D.h5 --variants V.h5 [--dist block|cyclic|dynamic]\n"
     "       [--chunk 1] [--threads t] [--schedule dynamic,1] [--take N] [--cscv none|asset|portfolio]\n"
-    "       [--cscv-batch 64] [--cscv-csv C.csv] [--out R.h5|none] [--timing-json T.json]\n"
+    "       [--cscv-batch 64] [--cscv-rebalance 1|0] [--cscv-csv C.csv] [--out R.h5|none] [--timing-json T.json]\n"
     "       [--exec next_open|next_close] [--cost-bps 5] [--borrow-bps 25] [--blocks 16]";
 
 struct Args {
   std::string data, variants, out = "none", timing_json, cscv = "asset", cscv_csv, dist = "dynamic";
   int64_t take = 0, chunk = 1;
   int cscv_batch = 64;
+  bool cscv_rebalance = true;
   RunConfig cfg;
   OmpConfig omp;
 };
@@ -75,6 +76,7 @@ Args parse(int argc, char** argv) {
     else if (k == "--cscv") a.cscv = val();
     else if (k == "--cscv-batch") a.cscv_batch = std::stoi(val());
     else if (k == "--cscv-csv") a.cscv_csv = val();
+    else if (k == "--cscv-rebalance") a.cscv_rebalance = val() != "0";
     else if (k == "--cost-bps") a.cfg.cost_bps = std::stod(val());
     else if (k == "--borrow-bps") a.cfg.borrow_bps_annual = std::stod(val());
     else if (k == "--blocks") a.cfg.n_blocks = std::stoi(val());
@@ -254,7 +256,7 @@ int main(int argc, char** argv) {
 
     // --- CSCV ----------------------------------------------------------------------------------
     CscvOutput cs;
-    double cscv_wall = 0;
+    double cscv_wall = 0, rebalance_s = 0;
     if (a.cscv != "none") {
       CscvInput in;
       in.S = static_cast<int>(S);
@@ -297,8 +299,11 @@ int main(int argc, char** argv) {
       }
       MPI_Barrier(MPI_COMM_WORLD);
       const auto k0 = clk::now();
+      if (a.cscv_rebalance) in = cscv_rebalance(in, MPI_COMM_WORLD);
+      const auto k1 = clk::now();
       cs = cscv_mpi(in, MPI_COMM_WORLD, a.cscv_batch);
       cscv_wall = secs(k0, clk::now());
+      rebalance_s = secs(k0, k1);
     }
 
     // --- per-rank statistics -------------------------------------------------------------------
@@ -398,6 +403,7 @@ int main(int argc, char** argv) {
         for (double x : cs.sr_oos) loss += x < 0;
         cscv.str("level", a.cscv).num("pbo", cs.pbo).integer("n_splits", cs.n_splits)
             .integer("n_strategies", cs.n_strategies).integer("batch", cs.batch).integer("collectives", cs.collectives)
+            .boolean("rebalance", a.cscv_rebalance).num("rebalance_s", rebalance_s)
             .num("prob_oos_loss", static_cast<double>(loss) / static_cast<double>(cs.n_splits))
             .num("wall_s", cscv_wall).num("compute_s_rank0", cs.compute_s).num("comm_s_rank0", cs.comm_s);
       }

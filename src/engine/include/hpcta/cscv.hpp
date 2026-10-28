@@ -39,4 +39,9 @@ std::vector<int> cscv_splits(int S);
 
 CscvOutput cscv_mpi(const CscvInput& in, MPI_Comm comm, int batch);
 
+// Moves strategies so that rank r holds the contiguous id range [r*N/P, (r+1)*N/P) (one
+// MPI_Alltoallv). The sweep balances *time* (dynamic distribution), which leaves ranks with unequal
+// strategy *counts*; the CSCV cost is proportional to the count, so it is rebalanced first.
+CscvInput cscv_rebalance(const CscvInput& in, MPI_Comm comm);
+
 }  // namespace hpcta

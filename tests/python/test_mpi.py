@@ -70,12 +70,12 @@ def test_mpi_sweep_bit_identical(problem, dist):
     assert par.metadata["results_hash"] == ser.metadata["results_hash"]
 
 
-@pytest.mark.parametrize("batch", [1, 7, 100000])
-def test_mpi_cscv_asset_level_matches_numpy(problem, batch):
+@pytest.mark.parametrize("batch,rebalance", [(1, "1"), (7, "0"), (7, "1"), (100000, "1")])
+def test_mpi_cscv_asset_level_matches_numpy(problem, batch, rebalance):
     tmp, d, v, ser = problem
-    out = tmp / f"cscv_asset_{batch}.csv"
-    _mpi(tmp, d, v, "cscv", "--dist", "cyclic", "--cscv", "asset", "--cscv-batch", str(batch),
-         "--cscv-csv", str(out), "--timing-json", str(tmp / f"cscv_{batch}.json"))
+    out = tmp / f"cscv_asset_{batch}_{rebalance}.csv"
+    _mpi(tmp, d, v, "cscv", "--dist", "dynamic", "--cscv", "asset", "--cscv-batch", str(batch),
+         "--cscv-rebalance", rebalance, "--cscv-csv", str(out), "--timing-json", str(tmp / f"cscv_{batch}.json"))
     ref = cscv_from_stats(*asset_level_stats(ser.block_count, ser.block_sum, ser.block_sumsq))
     best, lam, sr_is, sr_oos = _splits(out)
     assert np.array_equal(best, ref.best)

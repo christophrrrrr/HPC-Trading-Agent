@@ -54,6 +54,60 @@ std::vector<int> cscv_splits(int S) {
   return out;
 }
 
+CscvInput cscv_rebalance(const CscvInput& in, MPI_Comm comm) {
+  int P = 1, rank = 0;
+  MPI_Comm_size(comm, &P);
+  MPI_Comm_rank(comm, &rank);
+  const int S = in.S, W = 3 * S;  // one strategy travels as [n(S), s1(S), s2(S)]
+  const int64_t N = in.n_global, NL = static_cast<int64_t>(in.gid.size());
+  auto start = [&](int r) { return static_cast<int64_t>(r) * N / P; };
+  auto owner = [&](int64_t g) {
+    int r = static_cast<int>(std::min<int64_t>(P - 1, g * P / std::max<int64_t>(N, 1)));
+    while (r > 0 && start(r) > g) --r;
+    while (r < P - 1 && start(r + 1) <= g) ++r;
+    return r;
+  };
+  std::vector<int> scount(P, 0), rcount(P), sdisp(P, 0), rdisp(P, 0), dest(NL);
+  for (int64_t i = 0; i < NL; ++i) ++scount[dest[i] = owner(in.gid[i])];
+  MPI_Alltoall(scount.data(), 1, MPI_INT, rcount.data(), 1, MPI_INT, comm);
+  for (int r = 1; r < P; ++r) {
+    sdisp[r] = sdisp[r - 1] + scount[r - 1];
+    rdisp[r] = rdisp[r - 1] + rcount[r - 1];
+  }
+  const int64_t nr = rdisp[P - 1] + rcount[P - 1];
+  std::vector<int64_t> sg(NL), rg(nr);
+  std::vector<double> sv(NL * W), rv(nr * W);
+  std::vector<int> fill(sdisp);
+  for (int64_t i = 0; i < NL; ++i) {
+    const int64_t k = fill[dest[i]]++;
+    sg[k] = in.gid[i];
+    std::copy_n(&in.n[i * S], S, &sv[k * W]);
+    std::copy_n(&in.s1[i * S], S, &sv[k * W + S]);
+    std::copy_n(&in.s2[i * S], S, &sv[k * W + 2 * S]);
+  }
+  MPI_Datatype row;
+  MPI_Type_contiguous(W, MPI_DOUBLE, &row);
+  MPI_Type_commit(&row);
+  MPI_Alltoallv(sg.data(), scount.data(), sdisp.data(), MPI_INT64_T, rg.data(), rcount.data(), rdisp.data(),
+                MPI_INT64_T, comm);
+  MPI_Alltoallv(sv.data(), scount.data(), sdisp.data(), row, rv.data(), rcount.data(), rdisp.data(), row, comm);
+  MPI_Type_free(&row);
+
+  CscvInput out;
+  out.S = S;
+  out.n_global = N;
+  out.gid = std::move(rg);
+  out.n.resize(nr * S);
+  out.s1.resize(nr * S);
+  out.s2.resize(nr * S);
+  for (int64_t i = 0; i < nr; ++i) {
+    std::copy_n(&rv[i * W], S, &out.n[i * S]);
+    std::copy_n(&rv[i * W + S], S, &out.s1[i * S]);
+    std::copy_n(&rv[i * W + 2 * S], S, &out.s2[i * S]);
+  }
+  return out;
+}
+
 CscvOutput cscv_mpi(const CscvInput& in, MPI_Comm comm, int batch) {
   const int S = in.S, H = S / 2;
   const int64_t NL = static_cast<int64_t>(in.gid.size());

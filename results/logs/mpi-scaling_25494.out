@@ -1,0 +1,101 @@
+=== job 25494 (mpi-scaling) on haskell at 2026-10-28T22:59:43Z
+git: 89cfa798eddbf4aea7b66eb1faabe930419cbc43 dirty=0
+slurm: nodes=haskell,julia ntasks=32 cpus/task=2 mem/node=
+cpu: AMD EPYC 9755 128-Core Processor  allowed=32
+CPUAlloc=60 CPULoad=17.55 AllocMem=294912 FreeMem=24754 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+wrote /home/hpca38/hpcta/.scratch/25494/data.h5: T=5040 A=1000 (0.83s)
+wrote /home/hpca38/hpcta/.scratch/25494/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
+1109530ecb719c959c811075d76f7d079fd9fcda3742fce1c42108781a0a0ece  /home/hpca38/hpcta/.scratch/25494/data.h5
+748ac750e5e5132c6b51b10cea59bc22b308a7b9bef1a891b30d60ecce6fa1d7  /home/hpca38/hpcta/.scratch/25494/variants.h5
+haskell: Cpus_allowed_list:	8,264
+julia: Cpus_allowed_list:	0,256
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.371s rank-imbalance=1.018 cscv=asset 31.643s (comm 2.327s, 25740 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.231s rank-imbalance=1.017 cscv=asset 37.797s (comm 8.625s, 25740 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.08s compute=8.300s rank-imbalance=1.021 cscv=asset 9.052s (comm 1.008s, 6436 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.286s rank-imbalance=1.016 cscv=asset 10.140s (comm 2.378s, 6436 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.199s rank-imbalance=1.018 cscv=asset 5.628s (comm 0.785s, 1610 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.388s rank-imbalance=1.020 cscv=asset 5.815s (comm 1.105s, 1610 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.06s compute=8.362s rank-imbalance=1.022 cscv=asset 5.674s (comm 0.672s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.321s rank-imbalance=1.021 cscv=asset 5.687s (comm 0.659s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.316s rank-imbalance=1.022 cscv=asset 6.185s (comm 0.737s, 102 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.370s rank-imbalance=1.017 cscv=asset 6.226s (comm 0.629s, 102 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.06s compute=8.306s rank-imbalance=1.019 cscv=asset 6.616s (comm 0.488s, 26 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.270s rank-imbalance=1.018 cscv=asset 6.583s (comm 0.440s, 26 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.303s rank-imbalance=1.018 cscv=asset 31.229s (comm 2.738s, 25740 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.306s rank-imbalance=1.018 cscv=asset 35.684s (comm 6.802s, 25740 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.368s rank-imbalance=1.020 cscv=asset 8.911s (comm 1.229s, 6436 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.355s rank-imbalance=1.019 cscv=asset 9.993s (comm 2.313s, 6436 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.188s rank-imbalance=1.014 cscv=asset 5.729s (comm 1.037s, 1610 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.06s compute=8.197s rank-imbalance=1.016 cscv=asset 5.913s (comm 1.206s, 1610 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.344s rank-imbalance=1.020 cscv=asset 6.099s (comm 0.722s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.458s rank-imbalance=1.023 cscv=asset 6.134s (comm 0.809s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.363s rank-imbalance=1.020 cscv=asset 6.321s (comm 0.397s, 102 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.388s rank-imbalance=1.022 cscv=asset 6.570s (comm 0.748s, 102 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.396s rank-imbalance=1.020 cscv=asset 6.617s (comm 0.193s, 26 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.400s rank-imbalance=1.017 cscv=asset 6.708s (comm 0.135s, 26 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.405s rank-imbalance=1.023 cscv=asset 32.572s (comm 3.739s, 25740 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.372s rank-imbalance=1.016 cscv=asset 35.898s (comm 7.340s, 25740 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.188s rank-imbalance=1.014 cscv=asset 8.615s (comm 0.664s, 6436 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.256s rank-imbalance=1.024 cscv=asset 11.029s (comm 2.017s, 6436 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.06s compute=8.348s rank-imbalance=1.022 cscv=asset 5.597s (comm 0.306s, 1610 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.378s rank-imbalance=1.020 cscv=asset 6.353s (comm 0.948s, 1610 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.361s rank-imbalance=1.019 cscv=asset 6.211s (comm 0.629s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.316s rank-imbalance=1.018 cscv=asset 6.156s (comm 0.525s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.412s rank-imbalance=1.024 cscv=asset 6.305s (comm 0.664s, 102 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.299s rank-imbalance=1.018 cscv=asset 6.347s (comm 0.337s, 102 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.08s compute=8.405s rank-imbalance=1.021 cscv=asset 6.709s (comm 0.533s, 26 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.07s compute=8.383s rank-imbalance=1.019 cscv=asset 6.701s (comm 0.444s, 26 collectives) pbo=0.2534 hash=675c797bf820f971
+36 MPI runs; median over repetitions; speedups vs the 1 rank x 1 thread run
+  RxT   nodes     dist  batch    net  n   sweep_s  spread  r-imb   cscv_s  comm_s  S_sweep  S_cscv     pbo
+  4x8       2  dynamic      1  tcp20  3     8.371    1.2%  1.018   31.643   4.195      nan     nan  0.2534
+  4x8       2  dynamic      4  tcp20  3     8.300    2.2%  1.020    8.911   1.229      nan     nan  0.2534
+  4x8       2  dynamic     16  tcp20  3     8.199    2.0%  1.018    5.628   0.861      nan     nan  0.2534
+  4x8       2  dynamic     64  tcp20  3     8.361    0.2%  1.020    6.099   0.783      nan     nan  0.2534
+  4x8       2  dynamic    256  tcp20  3     8.363    1.2%  1.022    6.305   0.772      nan     nan  0.2534
+  4x8       2  dynamic   1024  tcp20  3     8.396    1.2%  1.020    6.617   0.717      nan     nan  0.2534
+  4x8       2  dynamic      1    ucx  3     8.306    1.7%  1.017   35.898   9.513      nan     nan  0.2534
+  4x8       2  dynamic      4    ucx  3     8.286    1.2%  1.019   10.140   2.513      nan     nan  0.2534
+  4x8       2  dynamic     16    ucx  3     8.378    2.3%  1.020    5.913   1.206      nan     nan  0.2534
+  4x8       2  dynamic     64    ucx  3     8.321    1.7%  1.021    6.134   0.801      nan     nan  0.2534
+  4x8       2  dynamic    256    ucx  3     8.370    1.1%  1.018    6.347   0.934      nan     nan  0.2534
+  4x8       2  dynamic   1024    ucx  3     8.383    1.5%  1.018    6.701   0.951      nan     nan  0.2534
+results hash and PBO identical across all runs
+done: results/scaling/mpi_cscv_batch/haskell_25494
