@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "release",
+      "description": "Optimised build for the machine you are on",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "HPCTA_MARCH": "native" }
+    },
+    {
+      "name": "scitech",
+      "description": "SciTech compute nodes (AMD EPYC 9745/9755, Zen 5); safe to build on the VM login node",
+      "binaryDir": "${sourceDir}/build/scitech",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "HPCTA_MARCH": "znver4" }
+    },
+    {
+      "name": "debug",
+      "description": "Debug build with sanitizers",
+      "binaryDir": "${sourceDir}/build/debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "HPCTA_MARCH": "", "HPCTA_SANITIZE": "ON" }
+    },
+    {
+      "name": "ci",
+      "description": "Portable build for GitHub Actions",
+      "binaryDir": "${sourceDir}/build/ci",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "HPCTA_MARCH": "x86-64-v2" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "release" },
+    { "name": "scitech", "configurePreset": "scitech" },
+    { "name": "debug", "configurePreset": "debug" },
+    { "name": "ci", "configurePreset": "ci" }
+  ]
+}
