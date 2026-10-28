@@ -26,8 +26,8 @@ find_package(HDF5 REQUIRED COMPONENTS C)
 set(HPCTA_HDF5_LIBS HDF5::HDF5)
 if(HDF5_IS_PARALLEL)
   # A parallel HDF5 build includes mpi.h from hdf5.h.
-  find_package(MPI REQUIRED COMPONENTS C)
-  list(APPEND HPCTA_HDF5_LIBS MPI::MPI_C)
+  find_package(MPI REQUIRED COMPONENTS CXX)
+  list(APPEND HPCTA_HDF5_LIBS MPI::MPI_CXX)
 endif()
 
 # Build provenance compiled into the binary (ASSIGNMENT G5/G6, ENGINE.md §10).
