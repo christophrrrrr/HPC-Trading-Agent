@@ -102,7 +102,7 @@ def check_hashes(runs: list[Run]) -> list[str]:
 
 def write_csv(path: str | Path, configs: list[Config]) -> None:
     with open(path, "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["engine", "threads", "schedule", "V", "reps", "compute_med_s", "compute_min_s",
                     "compute_max_s", "total_med_s", "imbalance_med", "speedup", "efficiency"])
         for c in configs:

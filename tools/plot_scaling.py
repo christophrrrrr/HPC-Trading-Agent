@@ -33,7 +33,7 @@ plt.rcParams.update({
     "font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.spines.top": False,
     "axes.spines.right": False, "legend.frameon": False, "lines.linewidth": 2, "lines.markersize": 5,
-    "savefig.bbox": "tight", "figure.dpi": 150,
+    "savefig.bbox": "tight", "figure.dpi": 150, "axes.axisbelow": True,
 })
 
 
@@ -93,13 +93,15 @@ def schedules(dirs: list[Path], out: Path) -> None:
     """Median compute time per schedule at fixed threads, min–max whiskers; one panel per node."""
     fig, axes = plt.subplots(1, len(dirs), figsize=(3.6 * len(dirs), 3.4), sharey=True, squeeze=False)
     for col, d in enumerate(dirs):
-        cfgs = sorted(aggregate(load_runs(d)), key=lambda c: (c.schedule.split(",")[0], int(c.schedule.split(",")[1])))
+        order = ["static", "dynamic", "guided"]
+        cfgs = sorted(aggregate(load_runs(d)),
+                      key=lambda c: (order.index(c.schedule.split(",")[0]), int(c.schedule.split(",")[1])))
         ax = axes[0, col]
         y = np.arange(len(cfgs))
         med = np.array([c.compute_med for c in cfgs])
         err = np.array([[c.compute_med - c.compute_min for c in cfgs], [c.compute_max - c.compute_med for c in cfgs]])
         kinds = [c.schedule.split(",")[0] for c in cfgs]
-        colors = [SERIES[["static", "dynamic", "guided"].index(k)] for k in kinds]
+        colors = [SERIES[order.index(k)] for k in kinds]
         ax.barh(y, med, height=0.6, color=colors, xerr=err, error_kw=dict(ecolor=INK2, lw=1, capsize=2))
         for yi, c in zip(y, cfgs):
             ax.text(c.compute_max, yi, f"  {c.compute_med:.1f}s  (imb. {c.imbalance_med:.2f})", va="center",
