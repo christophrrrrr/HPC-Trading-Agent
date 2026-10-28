@@ -1,0 +1,221 @@
+=== job 25430 (tests) on haskell at 2026-10-28T16:23:13Z
+git: cd0dcbfa710d7e1ae4d3f4726d75650fa38a434f dirty=0
+slurm: nodes=haskell ntasks=1 cpus/task=2 mem/node=4096
+cpu: AMD EPYC 9755 128-Core Processor  allowed=2
+CPUAlloc=30 CPULoad=5.50 AllocMem=266240 FreeMem=84100 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+Internal ctest changing into directory: /home/hpca38/hpcta/build/scitech
+Test project /home/hpca38/hpcta/build/scitech
+    Start 1: rng_golden
+1/1 Test #1: rng_golden .......................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+============================= test session starts ==============================
+platform linux -- Python 3.11.5, pytest-8.2.2, pluggy-1.5.0 -- /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/Python/3.11.5-GCCcore-13.2.0/bin/python
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase(PosixPath('/home/hpca38/hpcta/.hypothesis/examples'))
+rootdir: /home/hpca38/hpcta
+configfile: pyproject.toml
+plugins: hypothesis-6.90.0, xdist-3.3.1
+collecting ... collected 2 items
+
+tests/python/test_cpp_oracle.py::test_cpp_matches_reference[next_open-baseline] /home/hpca38/hpcta/build/scitech/hpcta_sweep: error while loading shared libraries: libhdf5.so.310: cannot open shared object file: No such file or directory
+FAILED
+tests/python/test_cpp_oracle.py::test_cpp_matches_reference[next_close-tiny] /home/hpca38/hpcta/build/scitech/hpcta_sweep: error while loading shared libraries: libhdf5.so.310: cannot open shared object file: No such file or directory
+FAILED
+
+=================================== FAILURES ===================================
+________________ test_cpp_matches_reference[next_open-baseline] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex0')
+exec_mode = 'next_open', grid = 'baseline'
+
+    @pytest.mark.parametrize("exec_mode,grid", [("next_open", "baseline"), ("next_close", "tiny")])
+    def test_cpp_matches_reference(tmp_path, exec_mode, grid):
+        panel = generate(n_assets=15, n_bars=600, seed=99)
+        variants = load_grid(ROOT / f"configs/grids/{grid}.toml")
+        d, v, out = tmp_path / "d.h5", tmp_path / "v.h5", tmp_path / "r.h5"
+        io.save_dataset(d, panel)
+        io.save_variants(v, variants)
+>       subprocess.run([str(BIN), "--data", str(d), "--variants", str(v), "--out", str(out), "--exec", exec_mode,
+                        "--cost-bps", "7", "--borrow-bps", "30", "--blocks", "10"], check=True)
+
+tests/python/test_cpp_oracle.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['/home/hpca38/hpcta/build/scitech/hpcta_sweep', '--data', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex0/d.h5', '--variants', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex0/v.h5', '--out', ...],)
+kwargs = {}
+process = <Popen: returncode: 127 args: ['/home/hpca38/hpcta/build/scitech/hpcta_sweep...>
+stdout = None, stderr = None, retcode = 127
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/home/hpca38/hpcta/build/scitech/hpcta_sweep', '--data', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex0/d.h5', '--variants', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex0/v.h5', '--out', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex0/r.h5', '--exec', 'next_open', '--cost-bps', '7', '--borrow-bps', '30', '--blocks', '10']' returned non-zero exit status 127.
+
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/Python/3.11.5-GCCcore-13.2.0/lib/python3.11/subprocess.py:571: CalledProcessError
+_________________ test_cpp_matches_reference[next_close-tiny] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex1')
+exec_mode = 'next_close', grid = 'tiny'
+
+    @pytest.mark.parametrize("exec_mode,grid", [("next_open", "baseline"), ("next_close", "tiny")])
+    def test_cpp_matches_reference(tmp_path, exec_mode, grid):
+        panel = generate(n_assets=15, n_bars=600, seed=99)
+        variants = load_grid(ROOT / f"configs/grids/{grid}.toml")
+        d, v, out = tmp_path / "d.h5", tmp_path / "v.h5", tmp_path / "r.h5"
+        io.save_dataset(d, panel)
+        io.save_variants(v, variants)
+>       subprocess.run([str(BIN), "--data", str(d), "--variants", str(v), "--out", str(out), "--exec", exec_mode,
+                        "--cost-bps", "7", "--borrow-bps", "30", "--blocks", "10"], check=True)
+
+tests/python/test_cpp_oracle.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['/home/hpca38/hpcta/build/scitech/hpcta_sweep', '--data', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex1/d.h5', '--variants', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex1/v.h5', '--out', ...],)
+kwargs = {}
+process = <Popen: returncode: 127 args: ['/home/hpca38/hpcta/build/scitech/hpcta_sweep...>
+stdout = None, stderr = None, retcode = 127
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout is given, and the process takes too long, a TimeoutExpired
+        exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/home/hpca38/hpcta/build/scitech/hpcta_sweep', '--data', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex1/d.h5', '--variants', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex1/v.h5', '--out', '/tmp/pytest-of-hpca38/pytest-1/test_cpp_matches_reference_nex1/r.h5', '--exec', 'next_close', '--cost-bps', '7', '--borrow-bps', '30', '--blocks', '10']' returned non-zero exit status 127.
+
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/Python/3.11.5-GCCcore-13.2.0/lib/python3.11/subprocess.py:571: CalledProcessError
+=========================== short test summary info ============================
+FAILED tests/python/test_cpp_oracle.py::test_cpp_matches_reference[next_open-baseline]
+FAILED tests/python/test_cpp_oracle.py::test_cpp_matches_reference[next_close-tiny]
+============================== 2 failed in 5.41s ===============================

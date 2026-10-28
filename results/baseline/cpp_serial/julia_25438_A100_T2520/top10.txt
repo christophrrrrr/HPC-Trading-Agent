@@ -1,0 +1,11 @@
+rank   sharpe   maxDD  variant
+   1    0.733   14.4%  donchian(N=55)/long_short
+   2    0.701   14.5%  ma_cross(F=10,S=50)/long_short
+   3    0.693   14.0%  ma_cross(F=5,S=50)/long_short
+   4    0.659   15.7%  ma_cross(F=10,S=100)/long_short
+   5    0.619   19.9%  ma_cross(F=20,S=100)/long_short
+   6    0.618   16.5%  ma_cross(F=5,S=100)/long_short
+   7    0.613   17.6%  donchian(N=40)/long_short
+   8    0.600   16.5%  tsmom(L=60)/long_short
+   9    0.596   22.8%  ma_cross(F=50,S=100)/long_short
+  10    0.535   21.2%  ma_cross(F=10,S=20)/long_short

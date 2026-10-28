@@ -1,0 +1,13 @@
+{
+  "level": "portfolio",
+  "seconds": 0.4300478338263929,
+  "pbo": 0.1797979797979798,
+  "n_splits": 12870,
+  "n_strategies": 208,
+  "n_blocks": 16,
+  "prob_oos_loss": 0.4114219114219114,
+  "degradation_slope": -0.514114788604883,
+  "median_sr_is": 0.060064470513561605,
+  "median_sr_oos": 0.006666302906813818,
+  "median_lambda": 1.0050862306572863
+}

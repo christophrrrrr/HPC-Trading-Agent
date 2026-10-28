@@ -135,3 +135,18 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   GCC 13 `libstdc++`, so the loader fell back to the EESSI compat layer's older `libstdc++` (GCC 10).
   Fix: CMake now adds `-Wl,-rpath` explicitly for the HDF5 library directories and the compiler's
   `libstdc++` directory.
+
+### 2026-10-28 — Serial C++ engine matches NumPy bit for bit; first C++ baseline            [type: experiment]
+- Tried: tests job 25437 (oracle test) and C++ baseline jobs 25438 (julia), 25439 (haskell) and 25440
+  (julia, 5× larger problem).
+- Result:
+  - **The C++ block statistics are 100% bit-identical to the NumPy reference** under both execution modes.
+  - Serial C++ throughput is **2.1 × 10⁷ bar-updates/s** on both nodes (2.45 s vs 14 s for NumPy).
+    That is only **5.7× faster than NumPy**.
+  - Throughput is unchanged on the 500-asset × 5,040-bar problem: 2.05 × 10⁷ bar-updates/s, 25.5 s.
+- Interpretation: the naive C++ loop scans one (variant, asset) pair at a time. It reads the time-major
+  panel with a stride of A × 8 bytes and recomputes every window (O(L) per bar). NumPy instead streams
+  contiguous rows across all assets. So the language change alone buys little, and memory access and
+  algorithmic cost dominate. These are the targets of the layout and O(1)-window optimizations (E4).
+- Decision: the scaling experiments need a problem of ~5–10 min serial (≈ 15 s at 32 cores). Grid and
+  problem sizes will be set accordingly (D11).

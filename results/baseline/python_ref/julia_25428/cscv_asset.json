@@ -1,0 +1,13 @@
+{
+  "level": "asset",
+  "seconds": 8.853625984862447,
+  "pbo": 0.22323232323232323,
+  "n_splits": 12870,
+  "n_strategies": 20800,
+  "n_blocks": 16,
+  "prob_oos_loss": 0.2247086247086247,
+  "degradation_slope": 0.039184773926144265,
+  "median_sr_is": 0.2808231004811893,
+  "median_sr_oos": 0.07787353083223517,
+  "median_lambda": 3.7913927831249956
+}
