@@ -44,3 +44,24 @@ def test_weak_point_beyond_grid_is_not_scored(tmp_path):
     cfg = {c.threads: c for c in aggregate(load_runs(tmp_path))}
     assert cfg[32].efficiency == 0.8
     assert cfg[64].efficiency != cfg[64].efficiency  # NaN
+
+
+def _write_mpi(d, name, R, T, sweep, cscv, nodes=1, tcp=True):
+    env = {"OMPI_MCA_btl_tcp_if_include": "10.205.20.0/24"} if tcp else {}
+    m = dict(engine="mpi", V=10, results_hash="h", env=env, timings=dict(compute_s=sweep, cscv_s=cscv),
+             omp=dict(threads=T), cscv=dict(batch=64, pbo=0.25),
+             mpi=dict(ranks=R, nodes=nodes, dist="dynamic", rank_imbalance=1.0,
+                      per_rank=[dict(cscv_comm_s=0.1)] * R))
+    (d / name).write_text(json.dumps(m))
+
+
+def test_mpi_summary(tmp_path):
+    from hpcta.scaling import aggregate_mpi, load_mpi_runs
+
+    _write_mpi(tmp_path, "r1t1_rep1.json", 1, 1, 100.0, 20.0)
+    _write_mpi(tmp_path, "r2t2_rep1.json", 2, 2, 25.0, 5.0)
+    _write_mpi(tmp_path, "r2t2u_rep1.json", 2, 2, 50.0, 10.0, tcp=False)
+    cfgs = {(c.key[0], c.key[1], c.key[5]): c for c in aggregate_mpi(load_mpi_runs(tmp_path))}
+    assert cfgs[(2, 2, "tcp20")].sweep_speedup == 4.0 and cfgs[(2, 2, "tcp20")].cscv_speedup == 4.0
+    assert cfgs[(2, 2, "ucx")].sweep_speedup == 2.0
+    assert summarize(tmp_path) == 0

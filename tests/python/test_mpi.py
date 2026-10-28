@@ -50,6 +50,13 @@ def _splits(path):
             np.array([float(r["sr_is"]) for r in rows]), np.array([float(r["sr_oos"]) for r in rows]))
 
 
+def _check_lambdas(lam, ref):
+    """lambda = log(w / (1 - w)): NumPy may use SVML's log on AVX-512 nodes, C++ uses glibc's; they can
+    differ in the last ulp (ENGINE.md §9). The counts behind w, and hence PBO, must agree exactly."""
+    np.testing.assert_allclose(lam, ref.lambdas, rtol=4e-16 * 8, atol=0)
+    assert np.mean(lam <= 0) == ref.pbo
+
+
 @pytest.mark.parametrize("dist", ["block", "cyclic", "dynamic"])
 def test_mpi_sweep_bit_identical(problem, dist):
     tmp, d, v, ser = problem
@@ -73,7 +80,7 @@ def test_mpi_cscv_asset_level_matches_numpy(problem, batch):
     best, lam, sr_is, sr_oos = _splits(out)
     assert np.array_equal(best, ref.best)
     assert np.array_equal(sr_is, ref.sr_is) and np.array_equal(sr_oos, ref.sr_oos)
-    assert np.array_equal(lam, ref.lambdas)
+    _check_lambdas(lam, ref)
 
 
 def test_mpi_cscv_portfolio_level_matches_numpy(problem):
@@ -84,4 +91,4 @@ def test_mpi_cscv_portfolio_level_matches_numpy(problem):
     best, lam, sr_is, sr_oos = _splits(out)
     assert np.array_equal(best, ref.best)
     assert np.array_equal(sr_is, ref.sr_is) and np.array_equal(sr_oos, ref.sr_oos)
-    assert np.array_equal(lam, ref.lambdas)
+    _check_lambdas(lam, ref)

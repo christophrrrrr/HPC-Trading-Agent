@@ -136,6 +136,9 @@ non-excess kurtosis; formulas are in `related-work.md`.
 ## 9. Correctness and tolerance
 - float64 implementations must match the reference within ≤ 1e-12 relative on `/portfolio/returns` and
   the block statistics, with **zero decision flips** on the test datasets.
+- CSCV: the IS-best strategy, its IS/OOS Sharpe ratios and the PBO must match the reference **exactly**
+  (§7 summation order; `sqrt` is correctly rounded everywhere). `λ` may differ by a few ulps, because
+  `log` is not correctly rounded and NumPy may use SVML's AVX-512 `log` while C++ uses glibc's.
 - Lower-precision paths (float32, GPU) report:
   - the **decision agreement rate** (fraction of `(v,a,t)` with the same `w`);
   - the relative error of the block statistics.

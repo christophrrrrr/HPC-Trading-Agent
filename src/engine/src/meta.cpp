@@ -82,7 +82,7 @@ Json common_metadata(const std::string& implementation, int argc, char** argv) {
     std::string kv(*e);
     auto eq = kv.find('=');
     std::string k = kv.substr(0, eq);
-    if (k.rfind("SLURM_", 0) == 0 || k.rfind("OMP_", 0) == 0 || k == "LOADEDMODULES")
+    if (k.rfind("SLURM_", 0) == 0 || k.rfind("OMP_", 0) == 0 || k.rfind("OMPI_MCA_", 0) == 0 || k == "LOADEDMODULES")
       env.str(k, kv.substr(eq + 1));
   }
   Json m;
