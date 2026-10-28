@@ -264,3 +264,41 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
      must be exact (ENGINE.md §9).
 
   Also added `-ffp-contract=off`, so GCC can no longer fuse `a*b+c` differently from NumPy.
+
+### 2026-10-29 — First MPI measurements: the sweep scales, the CSCV inherits the sweep's balance            [type: experiment]
+- Tried: jobs 25491 (julia) and 25492 (haskell): ranks × threads matrix at 32 cores
+  (1×32 … 32×1, dynamic distribution, CSCV at asset level, N = 918,000 strategies, 12,870 splits,
+  batch 64), plus 1×1. Job 25494 (2 nodes) and 25495 (julia): CSCV batch size 1 … 1024.
+- Result:
+  - **1 rank × 1 thread:** sweep 233 s (haskell) / 281 s (julia), CSCV 134 s / 154 s. PBO = 0.2534 in
+    every run, all results hashes identical.
+  - **Sweep at 32 cores:** 29–31× for every ranks × threads split (7.6–7.8 s on haskell). MPI vs OpenMP
+    inside a node makes no difference for this embarrassingly parallel phase.
+  - **CSCV at 32 cores:** only **20.7× (32×1) to 23.5× (2×16)**. With 32 ranks, ranks spent up to 2.4 s
+    inside collectives.
+  - **Batch size:**
+
+    | B | CSCV, 2 nodes | CSCV, 1 node |
+    |---|---|---|
+    | 1 | 31.6 s | 39.9 s |
+    | 16 | **5.6 s** (best) | 6.2 s |
+    | 1024 | 6.6 s | 6.7 s |
+
+    B = 1 is slow mostly because every batch re-reads all strategy statistics from memory (12,870
+    passes); the 2 × 12,870 collectives themselves cost ~4 s with TCP and ~9.5 s with UCX.
+- Diagnosis (per-rank JSON, haskell 32×1): the dynamic sweep balances *time*, so ranks that drew cheap
+  variants hold more of them: **24 to 34 variants per rank**. The CSCV cost is proportional to the
+  number of strategies, so CSCV compute ranged **4.0–6.4 s across ranks**. The "communication" time is
+  mostly fast ranks waiting at the Allreduce for the slowest one.
+- Decision: rebalance strategies by count before the CSCV (`cscv_rebalance`: one `MPI_Alltoallv`; rank r
+  gets the global ids [rN/P, (r+1)N/P)). It is switchable (`--cscv-rebalance 0|1`) and measured on and
+  off in the same jobs (25499/25500). The lesson for the report: a two-phase pipeline needs a different
+  decomposition per phase: time-balanced for the sweep, count-balanced for the CSCV.
+- Side notes:
+  - julia was heavily loaded by other users during 25491 (load ~103, 200 CPUs allocated), hence its
+    slower 1×1 (281 s vs 242 s in Phase 2) and the 13–18% repetition spread. Comparisons stay within one
+    job.
+  - **Job 25493 (2 nodes) crashed in the UCX library:** with the default transport and 16 ranks per node,
+    UCX's shared-memory init failed on haskell (`open(2)` ENOENT) and the ranks segfaulted in `libucs`.
+    With `set -e` that killed the remaining configurations. Failed steps are now logged and skipped, and
+    the UCX comparison stops at 8 ranks. All TCP runs worked.
