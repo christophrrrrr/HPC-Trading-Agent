@@ -1,0 +1,57 @@
+=== job 25448 (omp-scaling) on julia at 2026-10-28T18:28:51Z
+git: 45f7c8083e1f07bb1473c971cb62cfee2ae30a71 dirty=0
+slurm: nodes=julia ntasks=1 cpus/task=64 mem/node=49152
+cpu: AMD EPYC 9745 128-Core Processor  allowed=64
+CPUAlloc=76 CPULoad=1.00 AllocMem=81920 FreeMem=31497 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+Cpus_allowed_list:	4-35,260-291
+allocated: 64 HW threads, sockets:      64 0 
+wrote /tmp/hpcta_25448/data.h5: T=5040 A=1000 (0.71s)
+wrote /tmp/hpcta_25448/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
+1109530ecb719c959c811075d76f7d079fd9fcda3742fce1c42108781a0a0ece  /tmp/hpcta_25448/data.h5
+748ac750e5e5132c6b51b10cea59bc22b308a7b9bef1a891b30d60ecce6fa1d7  /tmp/hpcta_25448/variants.h5
+(not written): engine=omp threads=32 schedule=static,0 V=918 A=1000 T=5040 total=17.597s compute=17.516s imbalance=2.241 bar-updates/s=2.629e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=static,1 V=918 A=1000 T=5040 total=9.197s compute=9.115s imbalance=1.103 bar-updates/s=5.031e+08 hash=78d03ad7ff5b3172 write=0.08s
+(not written): engine=omp threads=32 schedule=static,4 V=918 A=1000 T=5040 total=12.106s compute=12.023s imbalance=1.501 bar-updates/s=3.822e+08 hash=78d03ad7ff5b3172 write=0.08s
+(not written): engine=omp threads=32 schedule=static,16 V=918 A=1000 T=5040 total=18.387s compute=18.306s imbalance=2.345 bar-updates/s=2.516e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=1000 T=5040 total=8.344s compute=8.262s imbalance=1.008 bar-updates/s=5.545e+08 hash=78d03ad7ff5b3172 write=0.08s
+(not written): engine=omp threads=32 schedule=dynamic,4 V=918 A=1000 T=5040 total=9.012s compute=8.929s imbalance=1.108 bar-updates/s=5.134e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,16 V=918 A=1000 T=5040 total=13.679s compute=13.596s imbalance=1.724 bar-updates/s=3.382e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,64 V=918 A=1000 T=5040 total=27.813s compute=27.730s imbalance=3.635 bar-updates/s=1.664e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=guided,1 V=918 A=1000 T=5040 total=9.283s compute=9.201s imbalance=1.144 bar-updates/s=4.984e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=guided,4 V=918 A=1000 T=5040 total=9.462s compute=9.380s imbalance=1.162 bar-updates/s=4.890e+08 hash=78d03ad7ff5b3172 write=0.07s
+(not written): engine=omp threads=32 schedule=static,0 V=918 A=1000 T=5040 total=17.564s compute=17.482s imbalance=2.245 bar-updates/s=2.634e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=static,1 V=918 A=1000 T=5040 total=9.078s compute=8.995s imbalance=1.105 bar-updates/s=5.097e+08 hash=78d03ad7ff5b3172 write=0.08s
+(not written): engine=omp threads=32 schedule=static,4 V=918 A=1000 T=5040 total=11.933s compute=11.851s imbalance=1.492 bar-updates/s=3.877e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=static,16 V=918 A=1000 T=5040 total=18.286s compute=18.204s imbalance=2.337 bar-updates/s=2.530e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=1000 T=5040 total=8.212s compute=8.131s imbalance=1.008 bar-updates/s=5.634e+08 hash=78d03ad7ff5b3172 write=0.02s
+(not written): engine=omp threads=32 schedule=dynamic,4 V=918 A=1000 T=5040 total=9.078s compute=8.997s imbalance=1.110 bar-updates/s=5.097e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,16 V=918 A=1000 T=5040 total=13.729s compute=13.646s imbalance=1.715 bar-updates/s=3.370e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,64 V=918 A=1000 T=5040 total=28.036s compute=27.955s imbalance=3.635 bar-updates/s=1.650e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=guided,1 V=918 A=1000 T=5040 total=9.593s compute=9.511s imbalance=1.193 bar-updates/s=4.823e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=guided,4 V=918 A=1000 T=5040 total=9.330s compute=9.246s imbalance=1.156 bar-updates/s=4.959e+08 hash=78d03ad7ff5b3172 write=0.15s
+(not written): engine=omp threads=32 schedule=static,0 V=918 A=1000 T=5040 total=17.787s compute=17.705s imbalance=2.253 bar-updates/s=2.601e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=static,1 V=918 A=1000 T=5040 total=8.970s compute=8.889s imbalance=1.105 bar-updates/s=5.158e+08 hash=78d03ad7ff5b3172 write=0.08s
+(not written): engine=omp threads=32 schedule=static,4 V=918 A=1000 T=5040 total=11.973s compute=11.891s imbalance=1.491 bar-updates/s=3.864e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=static,16 V=918 A=1000 T=5040 total=18.334s compute=18.252s imbalance=2.332 bar-updates/s=2.524e+08 hash=78d03ad7ff5b3172 write=0.02s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=1000 T=5040 total=8.208s compute=8.126s imbalance=1.008 bar-updates/s=5.637e+08 hash=78d03ad7ff5b3172 write=0.05s
+(not written): engine=omp threads=32 schedule=dynamic,4 V=918 A=1000 T=5040 total=9.159s compute=9.077s imbalance=1.125 bar-updates/s=5.052e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,16 V=918 A=1000 T=5040 total=13.709s compute=13.626s imbalance=1.725 bar-updates/s=3.375e+08 hash=78d03ad7ff5b3172 write=0.06s
+(not written): engine=omp threads=32 schedule=dynamic,64 V=918 A=1000 T=5040 total=27.876s compute=27.794s imbalance=3.637 bar-updates/s=1.660e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=guided,1 V=918 A=1000 T=5040 total=9.263s compute=9.179s imbalance=1.157 bar-updates/s=4.995e+08 hash=78d03ad7ff5b3172 write=0.00s
+(not written): engine=omp threads=32 schedule=guided,4 V=918 A=1000 T=5040 total=9.457s compute=9.375s imbalance=1.158 bar-updates/s=4.892e+08 hash=78d03ad7ff5b3172 write=0.00s
+30 runs on ['julia']; median compute time over repetitions
+engine   p    schedule     V  n  compute_s  spread%  imbal  speedup    eff
+   omp  32   dynamic,1   918  3      8.131     1.7%  1.008      nan   nan%
+   omp  32  dynamic,16   918  3     13.626     0.4%  1.724      nan   nan%
+   omp  32   dynamic,4   918  3      8.997     1.6%  1.110      nan   nan%
+   omp  32  dynamic,64   918  3     27.794     0.8%  3.635      nan   nan%
+   omp  32    guided,1   918  3      9.201     3.6%  1.157      nan   nan%
+   omp  32    guided,4   918  3      9.375     1.4%  1.158      nan   nan%
+   omp  32    static,0   918  3     17.516     1.3%  2.245      nan   nan%
+   omp  32    static,1   918  3      8.995     2.5%  1.105      nan   nan%
+   omp  32   static,16   918  3     18.252     0.6%  2.337      nan   nan%
+   omp  32    static,4   918  3     11.891     1.4%  1.492      nan   nan%
+results hash: all runs with equal V are bit-identical
+done: results/scaling/omp_schedules/julia_25448
