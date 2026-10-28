@@ -21,6 +21,7 @@
 
 #include "hpcta/h5io.hpp"
 #include "hpcta/meta.hpp"
+#include "hpcta/report.hpp"
 #include "hpcta/sweep.hpp"
 
 using namespace hpcta;
@@ -76,39 +77,6 @@ Args parse(int argc, char** argv) {
   return a;
 }
 
-// N variants at indices floor(i * V / N): an evenly strided, representative subset of the grid.
-VariantTable take(const VariantTable& vt, int64_t n) {
-  const int64_t V = vt.size();
-  if (n > V) throw std::invalid_argument("--take " + std::to_string(n) + " exceeds the " + std::to_string(V) + " variants");
-  if (n <= 0 || n == V) return vt;
-  VariantTable out;
-  for (int64_t i = 0; i < n; ++i) {
-    const int64_t v = i * V / n;
-    out.family.push_back(vt.family[v]);
-    out.mode.push_back(vt.mode[v]);
-    out.params.insert(out.params.end(), vt.p(v), vt.p(v) + 4);
-  }
-  return out;
-}
-
-// FNV-1a over the raw bytes of the result arrays, as 64-bit words: equal hashes = bit-identical runs.
-std::string results_hash(const Results& R) {
-  uint64_t h = 1469598103934665603ULL;
-  auto mix = [&](const std::vector<double>& v) {
-    for (double d : v) {
-      uint64_t w;
-      std::memcpy(&w, &d, sizeof w);
-      h = (h ^ w) * 1099511628211ULL;
-    }
-  };
-  mix(R.portfolio);
-  mix(R.bsum);
-  mix(R.bsq);
-  char buf[17];
-  std::snprintf(buf, sizeof buf, "%016llx", static_cast<unsigned long long>(h));
-  return buf;
-}
-
 double secs_since(std::chrono::steady_clock::time_point a) {
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - a).count();
 }
@@ -120,51 +88,27 @@ int main(int argc, char** argv) try {
 
   const auto t_load = std::chrono::steady_clock::now();
   const Panel P = load_panel(a.data);
-  const VariantTable vt = take(load_variants(a.variants), a.take);
+  const VariantTable vt = take_variants(load_variants(a.variants), a.take);
   const double load_s = secs_since(t_load);
 
   SweepTimings tm;
   const Results R = a.engine == "omp" ? run_sweep_omp(P, vt, a.cfg, a.omp, tm) : run_sweep_serial(P, vt, a.cfg, tm);
   const int threads = static_cast<int>(tm.threads.size());
 
-  // Load balance: busy time of the slowest thread relative to the mean (1 = perfect).
+  const Json omp = threads_json(tm.threads, a.engine == "omp");
   double busy_max = 0, busy_sum = 0;
-  std::vector<Json> per_thread;
-  for (size_t i = 0; i < tm.threads.size(); ++i) {
-    const ThreadStat& s = tm.threads[i];
-    busy_max = std::max(busy_max, s.busy_s);
-    busy_sum += s.busy_s;
-    Json j;
-    j.integer("thread", static_cast<long long>(i)).integer("cpu_start", s.cpu_start).integer("cpu_end", s.cpu_end)
-        .integer("variants", s.variants).num("busy_s", s.busy_s);
-    per_thread.push_back(j);
-  }
-  const double busy_mean = busy_sum / std::max(threads, 1);
-  const std::string hash = results_hash(R);
+  for (const ThreadStat& t : tm.threads) busy_max = std::max(busy_max, t.busy_s), busy_sum += t.busy_s;
+  const double imbalance = busy_sum > 0 ? busy_max * tm.threads.size() / busy_sum : 1.0;
+  const std::string hash = hex64(results_hash(R));
 
   const auto t_write = std::chrono::steady_clock::now();
   const bool write = a.out != "none";
-  const double total = tm.setup_s + tm.compute_s + tm.finalize_s;
+  const double total = tm.setup_s + tm.compute_s;
   const double backtests = static_cast<double>(vt.size()) * P.A;
-  Json params, timings, omp;
-  params.str("exec", a.cfg.exec == Exec::NextOpen ? "next_open" : "next_close")
-      .num("cost_bps", a.cfg.cost_bps)
-      .num("borrow_bps_annual", a.cfg.borrow_bps_annual)
-      .integer("n_blocks", a.cfg.n_blocks);
-  timings.num("load_s", load_s).num("setup_s", tm.setup_s).num("compute_s", tm.compute_s)
-      .num("finalize_s", tm.finalize_s).num("total_s", total);
-  if (a.engine == "omp") {
-    omp.integer("threads", threads)
-        .str("schedule", omp_schedule_string())
-        .str("proc_bind", omp_proc_bind_string());
-  } else {
-    omp.integer("threads", 1).str("schedule", "serial").str("proc_bind", "n/a");
-  }
-  omp.num("busy_max_s", busy_max).num("busy_mean_s", busy_mean)
-      .num("imbalance", busy_mean > 0 ? busy_max / busy_mean : 1.0)
-      .array("per_thread", per_thread);
+  Json timings;
+  timings.num("load_s", load_s).num("setup_s", tm.setup_s).num("compute_s", tm.compute_s).num("total_s", total);
   meta.str("engine", a.engine)
-      .object("params", params)
+      .object("params", params_json(a.cfg))
       .str("data", a.data)
       .str("variants", a.variants)
       .integer("take", a.take)
@@ -195,7 +139,7 @@ int main(int argc, char** argv) try {
               "imbalance=%.3f bar-updates/s=%.3e hash=%s write=%.2fs\n",
               write ? a.out.c_str() : "(not written)", a.engine.c_str(), threads,
               a.engine == "omp" ? omp_schedule_string().c_str() : "serial", (long long)vt.size(),
-              (long long)P.A, (long long)P.T, total, tm.compute_s, busy_mean > 0 ? busy_max / busy_mean : 1.0,
+              (long long)P.A, (long long)P.T, total, tm.compute_s, imbalance,
               backtests * static_cast<double>(P.T) / total, hash.c_str(), secs_since(t_write));
   return 0;
 } catch (const std::exception& e) {

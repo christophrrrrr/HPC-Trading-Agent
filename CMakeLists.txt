@@ -13,7 +13,9 @@ endif()
 set(HPCTA_MARCH "native" CACHE STRING "value for -march (empty to omit)")
 option(HPCTA_SANITIZE "build with address/undefined sanitizers" OFF)
 
-add_compile_options(-Wall -Wextra -Wpedantic)
+# No implicit FMA contraction: results must not depend on the compiler's fusing decisions (the
+# engines are compared bit for bit with each other and with NumPy).
+add_compile_options(-Wall -Wextra -Wpedantic -ffp-contract=off)
 if(HPCTA_MARCH)
   add_compile_options(-march=${HPCTA_MARCH})
 endif()
@@ -25,9 +27,12 @@ endif()
 find_package(OpenMP REQUIRED COMPONENTS CXX)
 find_package(HDF5 REQUIRED COMPONENTS C)
 set(HPCTA_HDF5_LIBS HDF5::HDF5)
+find_package(MPI COMPONENTS CXX)
 if(HDF5_IS_PARALLEL)
   # A parallel HDF5 build includes mpi.h from hdf5.h.
-  find_package(MPI REQUIRED COMPONENTS CXX)
+  if(NOT MPI_FOUND)
+    message(FATAL_ERROR "parallel HDF5 needs MPI")
+  endif()
   list(APPEND HPCTA_HDF5_LIBS MPI::MPI_CXX)
 endif()
 
@@ -54,7 +59,7 @@ endforeach()
 
 # Build provenance compiled into the binary (ASSIGNMENT G5/G6, ENGINE.md §10).
 string(TOUPPER "${CMAKE_BUILD_TYPE}" _bt)
-set(HPCTA_CXX_FLAGS_EFFECTIVE "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_bt}} -march=${HPCTA_MARCH}")
+set(HPCTA_CXX_FLAGS_EFFECTIVE "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_bt}} -march=${HPCTA_MARCH} -ffp-contract=off")
 configure_file(src/engine/buildinfo.hpp.in ${CMAKE_BINARY_DIR}/generated/hpcta/buildinfo.hpp @ONLY)
 
 add_library(hpcta_core
@@ -67,6 +72,11 @@ target_link_options(hpcta_core INTERFACE ${HPCTA_RPATH_FLAGS})
 
 add_executable(hpcta_sweep src/engine/apps/hpcta_sweep.cpp)
 target_link_libraries(hpcta_sweep PRIVATE hpcta_core)
+
+if(MPI_FOUND)
+  add_executable(hpcta_mpi src/engine/apps/hpcta_mpi.cpp src/engine/src/cscv_mpi.cpp)
+  target_link_libraries(hpcta_mpi PRIVATE hpcta_core MPI::MPI_CXX)
+endif()
 
 add_executable(hpcta_rng_test src/engine/tests/rng_test.cpp)
 target_include_directories(hpcta_rng_test PRIVATE src/engine/include)
