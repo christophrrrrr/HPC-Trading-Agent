@@ -25,7 +25,10 @@ because the GPUs are busy).
 | Submitted jobs per user | 8 |
 | Wall time | partition limit (cpu 7 d, gpu 3 d, interactive 8 h) |
 
-So the usable scaling range is **1 → 64 cores**, either on one node or split across both (e.g. 2 × 32).
+**Slurm counts hardware threads and allocates whole cores** (`CR_CORE_MEMORY`, `ThreadsPerCore=2`).
+Requesting `--cpus-per-task=1` gives (and bills) one full core = 2 CPUs (verified: jobs 25428/25429,
+`AllocCPUS=2`). So **64 CPUs = 32 physical cores**. The scaling range is 1 → 32 cores, then 64 threads
+with SMT, on one node or split across both (e.g. 2 × 16 cores).
 
 ## Compute nodes (shared with all course groups) — they are *not* identical
 | | **julia** | **haskell** |
@@ -68,8 +71,8 @@ So the usable scaling range is **1 → 64 cores**, either on one node or split a
 - Action: ask support whether `perf` can be enabled (paranoid ≤ 2) on the compute nodes.
 
 ## Implications for the project
-1. **Scaling experiments use 1 → 2 → 4 → 8 → 16 → 32 → 64 cores**, exactly the assignment's example
-   series. For more cores we would need to ask the professor for a temporary QoS raise.
+1. **Scaling experiments use 1 → 2 → 4 → 8 → 16 → 32 cores, then 64 hardware threads (SMT)**, the
+   assignment's example series. For more cores we would need to ask the professor for a temporary QoS raise.
 2. **Placement experiments matter at 64 cores**:
    - all on one socket vs split across both NUMA nodes;
    - packed onto few L3s vs spread;

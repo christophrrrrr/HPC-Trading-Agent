@@ -120,7 +120,7 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
 ## 8. Experiment plan (maps to ASSIGNMENT E1–E4)
 - **E1 Baseline:** NumPy single-core *and* serial C++ (O(L) naive) on a fixed reference problem.
 - **E2 Scaling:**
-  - strong scaling 1→2→4→8→16→32→64 cores (QoS cap), plus SMT;
+  - strong scaling 1→2→4→8→16→32 physical cores (QoS cap = 64 hardware threads), then SMT to 64 threads;
   - julia (Zen 5c) vs haskell (Zen 5); 2-node split 2 × 32 over Ethernet;
   - 1 vs 2 nodes;
   - ranks × threads matrix;
@@ -172,7 +172,7 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
 | D8 | Storage | HDF5 canonical store, time-major layout | PROPOSED (confirm after cluster probe) |
 | D9 | Report | LaTeX in repo, figures generated from results | **DECIDED** |
 | D10 | Team | Christoph alone builds; group may help with the presentation | **DECIDED** |
-| D11 | Problem size | Calibrated from the baseline timing so that 1 core takes ~10–30 min and 64 cores take ~seconds to a minute. Usable: **64 cores + 1 GPU per user** (QoS), on 2 different nodes (Zen 5c / Zen 5), Ethernet between them | OPEN (after baseline) |
+| D11 | Problem size | Calibrated from the baseline timing so that 1 core takes ~10–30 min and 64 cores take ~seconds to a minute. Usable: **32 physical cores (64 HW threads) + 1 GPU per user** (QoS), on 2 different nodes (Zen 5c / Zen 5), Ethernet between them | OPEN (after baseline) |
 | D13 | Intra-node decomposition | Hybrid MPI rank per NUMA domain / L3 group × OpenMP inside, compared with pure OpenMP; placement experiments (1 vs 2 sockets, L3 packing, SMT) | PROPOSED (experiment decides) |
 | D15 | Profiling toolset | No perf/LIKWID (paranoid=4): app timers + STREAM-based roofline + Valgrind cachegrind/callgrind + OSU + gprof + Nsight (GPU); perf only if support enables it | **DECIDED** |
 | D14 | GPU precision | float32 kernels (workstation GPUs have weak FP64); fp64 vs fp32 as a sensitivity experiment | **DECIDED** |

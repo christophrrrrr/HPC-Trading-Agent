@@ -29,7 +29,7 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 | P2 | S&P 500 daily data (implicitly yfinance) | Tiered data: synthetic + Binance 1m + survivorship-free equities (yfinance for development only) | Free sources only cover stocks that exist today (survivorship bias). One small dataset can't show I/O or memory scaling | 2026-10-28 |
 | P3 | One adaptive agent (walk-forward best selection) | Agent ladder L0 best-in-sample → L1 top-k → L2 Hedge/EG → L3 ML (stretch), each scored by PBO/DSR | Compares selection methods instead of reporting a single result. Ensembles are the realistic route to live trading | 2026-10-28 |
 | P4 | Optimizations: O(1) rolling + dynamic load balancing | Same two, plus CSCV per-block sufficient statistics, memory layout/SIMD and GPU offload | The research showed that CSCV costs O(N·T) per split when done naively. Sufficient statistics cut this to O(N·S) | 2026-10-28 |
-| P5 | "1 to 128 cores, one versus two nodes" | 1 → 64 cores (QoS cap), on 1 node or split 2 × 32; placement (socket/L3/SMT) and Zen 5 vs Zen 5c experiments; hybrid MPI × OpenMP | The real cluster has 2 large but *different* nodes (EPYC 9745 vs 9755); student QoS = 64 CPUs + 1 GPU per user. First assumed 256+ cores, then corrected, see entries | 2026-10-28 |
+| P5 | "1 to 128 cores, one versus two nodes" | 1 → 32 physical cores + SMT to 64 threads (QoS cap), on 1 node or split 2 × 32; placement (socket/L3/SMT) and Zen 5 vs Zen 5c experiments; hybrid MPI × OpenMP | The real cluster has 2 large but *different* nodes (EPYC 9745 vs 9755); student QoS = 64 CPUs + 1 GPU per user. First assumed 256+ cores, then corrected, see entries | 2026-10-28 |
 | P6 | CUDA as the only additional technology | CUDA (Ada + Blackwell GPUs) **and** OpenACC via `nvhpc/25.7` | The cluster provides NVHPC, so an OpenACC port of the same kernel is cheap and gives a direct programming-model comparison | 2026-10-28 |
 
 ---
@@ -110,3 +110,23 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   **2.25 × 10⁶ bar-updates/s** (20,800 backtests × 2,520 bars in 23 s; 92% of the time is signal
   computation). Portfolio CSCV over 208 strategies takes 0.8 s. Asset-level CSCV over 20,800 strategies
   takes 45 s, which makes it a real HPC workload at 10⁶+ strategies.
+
+### 2026-10-28 — First Slurm jobs: NumPy baseline (E1) and the real core limit            [type: experiment]
+- Tried: `slurm/ref_baseline.sbatch` on julia (job 25428) and haskell (job 25429): fixed problem of
+  208 variants × 100 assets × 2,520 bars, 1 CPU, 3 repetitions each.
+- Result: NumPy reference at **3.75 × 10⁶ bar-updates/s on julia (Zen 5c)** and **3.97 × 10⁶ on haskell
+  (Zen 5)**, about 14 s per sweep, spread < 1% across repetitions. Portfolio results are bit-identical to
+  the local Windows run (reproducibility check passed).
+- Surprise: `sacct` shows `AllocCPUS=2` for `--cpus-per-task=1`. Slurm allocates whole cores (2 hardware
+  threads) and bills both, so the 64-CPU QoS limit means **32 physical cores**.
+- Decision: the scaling series is 1 → 32 physical cores + an SMT run at 64 threads. Thread counts in job
+  scripts are set per core, and `--hint` / `--threads-per-core` is used deliberately.
+
+### 2026-10-28 — Binaries built on the login node do not run on compute nodes            [type: failure]
+- Tried: built the C++ engine on `rust` (the login VM) and ran the tests on haskell (job 25430).
+- Result: exit 127, `libhdf5.so.310: cannot open shared object file` and `GLIBCXX_3.4.32 not found`.
+  EESSI selects a software stack per CPU micro-architecture: `x86_64/generic` on the login VM,
+  `x86_64/amd/zen4` on julia/haskell. EESSI links through RPATH, not LD_LIBRARY_PATH, so the binary pointed
+  at generic-stack paths that the zen4 environment doesn't provide.
+- Decision: always build inside a Slurm job on a compute node (`slurm/build.sbatch`). Dependent jobs use
+  `--dependency=afterok`. One build serves both nodes (same zen4 stack).

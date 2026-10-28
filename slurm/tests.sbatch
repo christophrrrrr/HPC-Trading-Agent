@@ -1,7 +1,7 @@
 #!/bin/bash -l
 # Full test suite on a compute node: C++ RNG golden test + Python tests incl. the C++ oracle.
-# Build first (login node is fine):  source env/scitech/modules.sh && cmake --preset scitech && cmake --build build/scitech -j4
-# Submit from the repository root:   sbatch slurm/tests.sbatch
+# Build first on a compute node:     sbatch slurm/build.sbatch
+# Submit from the repository root:   sbatch --dependency=afterok:<build job> slurm/tests.sbatch
 #SBATCH --job-name=tests
 #SBATCH --output=results/logs/%x_%j.out
 #SBATCH --time=00:15:00
