@@ -1,0 +1,41 @@
+# Build
+build/
+cmake-build-*/
+*.o
+*.so
+*.a
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Data: never commit vendor data (download scripts + manifests only)
+data/raw/
+data/processed/
+*.h5
+*.hdf5
+*.parquet
+*.zip
+
+# Stray Slurm output in the repo root (job logs we keep live in results/)
+/slurm-*.out
+/probe_node_*.out
+
+# LaTeX build artefacts
+docs/**/*.aux
+docs/**/*.log
+docs/**/*.out
+docs/**/*.synctex.gz
+docs/**/*.fdb_latexmk
+docs/**/*.fls
+docs/**/*.toc
+docs/**/*.bbl
+docs/**/*.blg
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

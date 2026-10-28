@@ -1,0 +1,67 @@
+# ROADMAP
+
+> Draft v1 (2026-10-28). The deadline is not yet known. The plan assumes **~6 weeks** and front-loads
+> everything that earns HPC marks. Each phase has an exit check, so we always know whether we're done.
+> IDs in brackets refer to [`ASSIGNMENT.md`](ASSIGNMENT.md).
+
+## Phase 0 — Foundations (days 1–3)
+- [ ] Cluster access works; probe outputs saved to `env/scitech/` (unblocks D8, D11)
+- [ ] Repo scaffold: `src/ env/ slurm/ data/ results/ docs/ tests/`, README, .gitignore, licence
+- [ ] Local dev environment (WSL2: gcc, CMake, OpenMPI, HDF5, Python venv)
+- [ ] CMake project with presets (`dev`, `release`, `scitech`); CI on GitHub Actions
+- [ ] Run-metadata module (JSON: git SHA, modules, flags, Slurm env, seed, dataset hash)
+
+**Exit:** a "hello" C++ binary built on SciTech via module env, run with `sbatch`, writes metadata. [R3, G3–G6]
+
+## Phase 1 — Data + baseline (→ Milestone 2)
+- [ ] Synthetic generator (seeded, configurable T × A) → HDF5
+- [ ] Binance 1m downloader (checksums, manifest) + converter → HDF5; daily/hourly resampling
+- [ ] Equities via yfinance (dev) + fja05680 constituents; buy or obtain the rigorous source later
+- [ ] **NumPy reference engine** (naive, single core): 2–3 strategy families, cost model, metrics
+- [ ] **Serial C++ engine**, same families, naive O(L) rolling
+- [ ] Tests: C++ == NumPy oracle; NumPy cross-checked with vectorbt
+- [ ] Baseline Slurm job + timing on a fixed reference problem
+
+**Exit:** E1 baseline numbers in `results/`; both engines agree. [R1, R2, E1, M1]
+
+## Phase 2 — OpenMP (→ Milestone 3)
+- [ ] Parallelise over variants; `schedule(static|dynamic|guided, chunk)` selectable at runtime
+- [ ] Thread scaling 1→all cores, 3 repetitions each; speedup/efficiency plots script
+- [ ] Load-imbalance evidence: per-thread busy time with naive O(L) rolling
+
+**Exit:** strong-scaling curve + schedule sensitivity on one node. [R4, R6, E2, E3]
+
+## Phase 3 — MPI + CSCV (→ Milestone 4)
+- [ ] MPI decomposition of the sweep (static blocks → dynamic master/worker)
+- [ ] Per-block sufficient statistics output; parallel HDF5 write
+- [ ] Distributed CSCV/PBO (Allreduce MAXLOC per split) + DSR; validated against R `pbo` / pypbo
+- [ ] Hybrid ranks × threads matrix; 1 vs 2 nodes; compute vs communication timers
+
+**Exit:** two-node runs, initial measurement set, PBO numbers on synthetic + one real dataset. [R4, R7, M3]
+
+## Phase 4 — Profile + optimize (→ Milestone 5)
+- [ ] `perf stat` / LIKWID / roofline on the sweep kernel; identify the bottleneck with evidence [P1–P3]
+- [ ] Opt 1: O(1) rolling windows (before/after)
+- [ ] Opt 2: dynamic load balancing (before/after)
+- [ ] Opt 3: CSCV sufficient-statistics (O(N·T) → O(N·S)) (before/after)
+- [ ] Opt 4: layout / SIMD / float32 (before/after)
+- [ ] CUDA kernel + Nsight; CPU vs GPU incl. transfer time [R5]
+- [ ] (if NVHPC) OpenACC port of the same kernel [R5]
+
+**Exit:** before/after table for each optimization; bottleneck section evidence collected. [E4]
+
+## Phase 5 — Science: strategies, agents, real data
+- [ ] Full v1 strategy library + overlays; big sweeps on Binance + equities
+- [ ] Agents L0 → L1 → L2 (Hedge/EG); walk-forward with purge/embargo; PBO/DSR of each agent
+- [ ] Stretch: L3 PyTorch meta-learner on GPU; pairs trading; Reality Check/SPA bootstrap
+
+**Exit:** a defensible scientific result: how overfit naive selection is vs ensembles.
+
+## Phase 6 — Communicate (last ~10 days, started early)
+- [ ] `REPRODUCE.md` tested from a clean clone on the cluster; release tag `v1.0` [G11–G13]
+- [ ] LaTeX report (5–7 pp) with the technology matrix [A6]
+- [ ] EuroHPC scale-up plan for MN5 GPP/ACC (node-hours derived from measured scaling) [A7]
+- [ ] 5 slides [A8]; final PDF `Group06_Part2_Final_Report.pdf` [A9]
+
+## Writing as we go
+Each phase ends by adding its paragraph and figure(s) to `docs/report/` while the details are fresh.
