@@ -112,7 +112,7 @@ int main(int argc, char** argv) try {
       .str("data", a.data)
       .str("variants", a.variants)
       .integer("take", a.take)
-      .integer("T", P.T).integer("A", P.A).integer("V", vt.size())
+      .integer("T", P.T).integer("A", P.A).integer("V", vt.size()).num("periods_per_year", P.periods_per_year)
       .num("backtests", backtests)
       .object("timings", timings)
       .object("omp", omp)

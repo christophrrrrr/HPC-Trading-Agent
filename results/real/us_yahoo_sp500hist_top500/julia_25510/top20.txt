@@ -1,0 +1,21 @@
+rank   sharpe   maxDD  variant
+   1    0.782   21.5%  tsmom(L=160)/long_only
+   2    0.782   18.5%  ma_cross(F=10,S=130)/long_only
+   3    0.782   18.3%  donchian(N=120)/long_only
+   4    0.779   18.3%  ma_cross(F=10,S=140)/long_only
+   5    0.777   21.3%  tsmom(L=155)/long_only
+   6    0.776   19.4%  ma_cross(F=10,S=120)/long_only
+   7    0.775   18.4%  ma_cross(F=10,S=170)/long_only
+   8    0.774   19.4%  ma_cross(F=15,S=130)/long_only
+   9    0.774   19.8%  donchian(N=110)/long_only
+  10    0.773   18.1%  ma_cross(F=10,S=150)/long_only
+  11    0.772   18.5%  ma_cross(F=10,S=180)/long_only
+  12    0.772   21.2%  tsmom(L=165)/long_only
+  13    0.771   17.8%  ma_cross(F=15,S=140)/long_only
+  14    0.770   19.1%  ma_cross(F=10,S=200)/long_only
+  15    0.769   19.3%  donchian(N=140)/long_only
+  16    0.768   19.2%  donchian(N=100)/long_only
+  17    0.768   18.7%  donchian(N=130)/long_only
+  18    0.768   20.2%  ma_cross(F=15,S=120)/long_only
+  19    0.767   18.5%  ma_cross(F=10,S=160)/long_only
+  20    0.766   19.0%  donchian(N=150)/long_only

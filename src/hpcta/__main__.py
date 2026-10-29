@@ -83,15 +83,26 @@ def cmd_summary(a) -> None:
     from .metrics import max_drawdown, sharpe
     from .strategies import describe
 
+    from .metrics import deflated_sharpe
+
     r = io.load_results(a.results)
-    ppy = a.periods_per_year
-    sr = sharpe(r.portfolio_returns, ppy)
+    ppy = a.periods_per_year or float(r.metadata.get("periods_per_year", 252.0))
+    M = r.portfolio_returns
+    sr = sharpe(M, ppy)
     order = np.argsort(-sr)[: a.top]
-    mdd = max_drawdown(r.portfolio_returns)
-    print(f"{'rank':>4}  {'sharpe':>7}  {'maxDD':>6}  variant")
+    mdd = max_drawdown(M)
+    # Deflated Sharpe: the V variants are the trials (an upper bound on the independent trials, so
+    # conservative); var_sr is the variance of the per-period Sharpe ratios across all variants.
+    sr_pp = sharpe(M, 1.0)
+    var_sr = float(np.var(sr_pp, ddof=1))
+    print(f"{len(sr)} variants, {M.shape[1]} bars, {ppy:g} bars/year; DSR with N = {len(sr)} trials, "
+          f"Var[SR] = {var_sr:.3g} (per bar)")
+    print(f"{'rank':>4}  {'sharpe':>7}  {'maxDD':>6}  {'DSR':>5}  variant")
     for i, v in enumerate(order, 1):
         vt = r.variants
-        print(f"{i:>4}  {sr[v]:7.3f}  {mdd[v]:6.1%}  {describe(int(vt.family[v]), vt.params[v], int(vt.mode[v]))}")
+        dsr = deflated_sharpe(M[v], len(sr), var_sr)["dsr"]
+        print(f"{i:>4}  {sr[v]:7.3f}  {mdd[v]:6.1%}  {dsr:5.3f}  "
+              f"{describe(int(vt.family[v]), vt.params[v], int(vt.mode[v]))}")
 
 
 def cmd_data_fetch(a) -> None:
@@ -207,7 +218,7 @@ def main(argv=None) -> None:
     g = sub.add_parser("summary", help="top variants by Sharpe")
     g.add_argument("--results", required=True)
     g.add_argument("--top", type=int, default=15)
-    g.add_argument("--periods-per-year", type=float, default=252.0)
+    g.add_argument("--periods-per-year", type=float, default=0.0, help="0 = from the run metadata (fallback 252)")
     g.set_defaults(fn=cmd_summary)
 
     g = sub.add_parser("data-fetch", help="download raw bars into a local raw store (data/raw/...)")

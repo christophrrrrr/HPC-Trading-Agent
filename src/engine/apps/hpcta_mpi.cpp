@@ -410,7 +410,7 @@ int main(int argc, char** argv) {
       meta.str("engine", "mpi")
           .object("params", params_json(a.cfg))
           .str("data", a.data).str("variants", a.variants).integer("take", a.take)
-          .integer("T", T).integer("A", A).integer("V", V)
+          .integer("T", T).integer("A", A).integer("V", V).num("periods_per_year", P.periods_per_year)
           .num("backtests", backtests)
           .object("timings", timings).object("mpi", mpi).object("omp", omp)
           .num("bar_updates_per_s", backtests * static_cast<double>(T) / compute)
