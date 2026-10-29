@@ -13,6 +13,12 @@ import numpy as np
 from . import io, runmeta
 
 
+def _meta(implementation: str, a: argparse.Namespace, **inputs: str) -> dict:
+    """Provenance for a JSON written by a CLI command: git SHA, versions, command, arguments, input hashes."""
+    params = {k: v for k, v in vars(a).items() if k != "fn"}
+    return {**runmeta.collect(implementation, params, inputs), "finished": runmeta.now_utc()}
+
+
 def cmd_gen_synthetic(a) -> None:
     from .synthetic import SyntheticParams, generate
 
@@ -76,7 +82,7 @@ def cmd_cscv(a) -> None:
     print(json.dumps(out, indent=2))
     if a.json:
         with open(a.json, "w") as f:
-            json.dump(out, f, indent=2)
+            json.dump({**out, "meta": _meta("python-cscv", a, results=a.results)}, f, indent=2, default=str)
 
 
 def cmd_summary(a) -> None:
@@ -187,7 +193,7 @@ def cmd_compare(a) -> None:
     out["pbo_portfolio"] = dict(a=pa.pbo, b=pb.pbo, same_best=float(np.mean(pa.best == pb.best)))
     print(json.dumps(out, indent=2))
     if a.json:
-        Path(a.json).write_text(json.dumps(out, indent=2))
+        Path(a.json).write_text(json.dumps({**out, "meta": _meta("python-compare", a)}, indent=2, default=str))
 
 
 def cmd_export_bundle(a) -> None:
@@ -248,7 +254,8 @@ def cmd_agents(a) -> None:
                  for k in ("vs_equal", "vs_buy_hold") if (t := row.get(k))]
         print(f"{row['agent']:>9}  " + "   ".join(cells))
     if a.json:
-        Path(a.json).write_text(json.dumps(out, indent=1))
+        inputs = dict(results=a.results, **({"data": a.data} if a.data else {}))
+        Path(a.json).write_text(json.dumps({**out, "meta": _meta("python-agents", a, **inputs)}, indent=1, default=str))
 
 
 def cmd_scaling_summary(a) -> None:
