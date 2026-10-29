@@ -22,7 +22,9 @@ cd "$SLURM_SUBMIT_DIR"
 # (x86-64-v3) copy of the sweep; the memory access pattern does not depend on the vector width.
 module purge
 export EESSI_SOFTWARE_SUBDIR_OVERRIDE=x86_64/amd/zen2
+set +u  # the EESSI init scripts read unset variables
 source /cvmfs/software.eessi.io/versions/2023.06/init/bash
+set -u
 module unuse /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all 2>/dev/null || true
 source env/scitech/modules.sh
 source slurm/lib.sh
