@@ -5,7 +5,7 @@
 //
 // Same algorithm and bundle format as the CUDA engine (src/engine/cuda/hpcta_cuda.cu), expressed with
 // directives only, which changes how the portfolio sum over assets is done:
-//   phase 1: `parallel loop collapse(2)` over (variant, asset) of a chunk of variants; each iteration
+//   phase 1: `parallel loop gang vector collapse(2)` over (variant, asset) of a chunk of variants; each iteration
 //            scans time with O(1) windows and writes its per-bar return to a time-major buffer
 //            ret[v][t][a] (coalesced: neighbouring iterations are neighbouring assets) plus its block stats;
 //   phase 2: `parallel loop gang` over (variant, bar) with a `loop vector reduction(+)` over assets.
@@ -99,8 +99,11 @@ Times run(int T, int A, int V, int S, int offset, int blen, double cost_d, doubl
   const auto k0 = clk::now();
   for (int v0 = 0; v0 < V; v0 += chunk) {
     const int nv = std::min(chunk, V - v0);
-#pragma acc parallel loop collapse(2) present(close, x, mask, first, last, family, mode, params, bsum, bsq) \
-    deviceptr(ret)
+// gang vector: one thread per (variant, asset), consecutive threads on consecutive assets (coalesced).
+    // Without `vector` here nvc++ gives each (variant, asset) a whole gang and vectorises the short
+    // window refresh loops instead, leaving the time loop on one thread per gang (job 25537: 5.4 s).
+#pragma acc parallel loop gang vector collapse(2) vector_length(128) \
+    present(close, x, mask, first, last, family, mode, params, bsum, bsq) deviceptr(ret)
     for (int vv = 0; vv < nv; ++vv) {
       for (int a = 0; a < A; ++a) {
         const int v = v0 + vv;
@@ -113,11 +116,13 @@ Times run(int T, int A, int V, int S, int offset, int blen, double cost_d, doubl
         else if (fam == ZSCORE_MR) wu = L0 - 1;
         const long long f = first[a], l = last[a], t0 = f + wu;
         R bs[kMaxBlocks], bq[kMaxBlocks];
+#pragma acc loop seq
         for (int s = 0; s < S; ++s) bs[s] = bq[s] = R(0);
         R s1 = 0, s2 = 0, g = 0, lo_ = 0, K = 0;
         long long r1 = t0, r2 = t0;
         int state = 0;
         R w1 = 0, w2 = 0, w3 = 0;
+#pragma acc loop seq
         for (int t = 0; t < T; ++t) {
           if (t >= t0 && t <= l) {
             const R ct = close[static_cast<size_t>(t) * A + a];
@@ -127,6 +132,7 @@ Times run(int T, int A, int V, int S, int offset, int blen, double cost_d, doubl
             } else if (fam == MA_CROSS) {
               if (t == r1) {
                 s1 = 0;
+#pragma acc loop seq
                 for (long long k = t - L0 + 1; k <= t; ++k) s1 += close[k * A + a];
                 r1 = t + L0;
               } else {
@@ -134,6 +140,7 @@ Times run(int T, int A, int V, int S, int offset, int blen, double cost_d, doubl
               }
               if (t == r2) {
                 s2 = 0;
+#pragma acc loop seq
                 for (long long k = t - L1 + 1; k <= t; ++k) s2 += close[k * A + a];
                 r2 = t + L1;
               } else {
@@ -144,6 +151,7 @@ Times run(int T, int A, int V, int S, int offset, int blen, double cost_d, doubl
                           ? 0 : (d > R(0)) - (d < R(0));
             } else if (fam == DONCHIAN) {
               R hi = close[static_cast<size_t>(t - L0) * A + a], lo = hi;
+#pragma acc loop seq
               for (long long k = t - L0 + 1; k < t; ++k) {
                 const R ck = close[k * A + a];
                 hi = ck > hi ? ck : hi;
@@ -154,10 +162,12 @@ Times run(int T, int A, int V, int S, int offset, int blen, double cost_d, doubl
               const R dL = R(L0);
               if (t == r1) {
                 R s = 0;
+#pragma acc loop seq
                 for (long long k = t - L0 + 1; k <= t; ++k) s += close[k * A + a];
                 K = s / dL;
                 s1 = 0;
                 s2 = 0;
+#pragma acc loop seq
                 for (long long k = t - L0 + 1; k <= t; ++k) {
                   const R d = close[k * A + a] - K;
                   s1 += d;
@@ -179,6 +189,7 @@ Times run(int T, int A, int V, int S, int offset, int blen, double cost_d, doubl
               if (t == r1) {
                 g = 0;
                 lo_ = 0;
+#pragma acc loop seq
                 for (long long k = t - L0 + 1; k <= t; ++k) {
                   const R d = close[k * A + a] - close[(k - 1) * A + a];
                   g += d > R(0) ? d : R(0);
@@ -215,6 +226,7 @@ Times run(int T, int A, int V, int S, int offset, int blen, double cost_d, doubl
           w1 = w;
         }
         const size_t base = (static_cast<size_t>(v) * A + a) * S;
+#pragma acc loop seq
         for (int s = 0; s < S; ++s) {
           bsum[base + s] = static_cast<double>(bs[s]);
           bsq[base + s] = static_cast<double>(bq[s]);

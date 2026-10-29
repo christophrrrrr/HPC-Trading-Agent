@@ -14,7 +14,7 @@
 #SBATCH --time=01:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=16
+#SBATCH --cpus-per-task=32
 #SBATCH --mem=48G
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
@@ -42,6 +42,9 @@ python -m hpcta export-bundle --data "$SH/data.h5" --variants "$SH/variants.h5" 
 # CPU reference (naive kernel, all CPUs of this job) for the agreement check.
 OMP_PLACES=cores OMP_PROC_BIND=close build/scitech/hpcta_sweep --data "$SH/data.h5" --variants "$SH/variants.h5" \
   --kernel naive --threads "$SLURM_CPUS_PER_TASK" --out "$SH/cpu_naive.h5" --timing-json "$OUT/cpu_naive_p${SLURM_CPUS_PER_TASK}.json"
+# The fastest CPU kernel on the same node: the fair CPU-vs-GPU comparison.
+OMP_PLACES=cores OMP_PROC_BIND=close build/scitech/hpcta_sweep --data "$SH/data.h5" --variants "$SH/variants.h5" \
+  --kernel fast --threads "$SLURM_CPUS_PER_TASK" --out none --timing-json "$OUT/cpu_fast_p${SLURM_CPUS_PER_TASK}.json"
 
 module load hpc-course-cuda/12.8.1
 cuda-exec nvidia-smi --query-gpu=name,compute_cap,memory.total,clocks.max.sm,power.limit --format=csv | tee "$OUT/gpu.csv"
@@ -68,12 +71,17 @@ if [ "${OPENACC:-1}" = 1 ]; then
     > "$OUT/acc_build.txt" 2>&1 || { echo "OpenACC build failed"; tail -20 "$OUT/acc_build.txt"; }
   if [ -x "$SH/hpcta_acc" ]; then
     for prec in float double; do
-      run="$SH/acc_${prec}"
-      mkdir -p "$run"
-      ( module purge; module load nvhpc/25.7
-        "$SH/hpcta_acc" --bundle "$SH/bundle" --out "$run" --precision "$prec" --reps "$REPS" ) || echo "OpenACC $prec failed"
+      # chunk = variants per launch (threads = chunk x A); the results do not depend on it
+      for chunk in ${ACC_CHUNKS:-64 256}; do
+        run="$SH/acc_${prec}_c${chunk}"
+        mkdir -p "$run"
+        ( module purge; module load nvhpc/25.7
+          "$SH/hpcta_acc" --bundle "$SH/bundle" --out "$run" --precision "$prec" --chunk "$chunk" --reps "$REPS" ) \
+          || echo "OpenACC $prec chunk $chunk failed"
+        if [ -f "$run/run.json" ]; then cp "$run/run.json" "$OUT/openacc_${prec}_c${chunk}.json"; fi
+      done
+      run=$(ls -d "$SH"/acc_${prec}_c* | head -1)
       [ -f "$run/run.json" ] || continue
-      cp "$run/run.json" "$OUT/openacc_${prec}.json"
       python -m hpcta import-bundle --bundle "$SH/bundle" --run "$run" --variants "$SH/variants.h5" \
         --data "$SH/data.h5" --out "$SH/acc_${prec}.h5"
       python -m hpcta compare "$SH/cpu_naive.h5" "$SH/acc_${prec}.h5" --json "$OUT/agreement_openacc_${prec}.json"
