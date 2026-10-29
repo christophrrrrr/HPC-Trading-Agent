@@ -213,11 +213,23 @@ def cmd_agents(a) -> None:
     daily = ppy <= 400
     wf = WalkForward(lookback=a.lookback or (504 if daily else 24 * 90),
                      step=a.step or (63 if daily else 24 * 7), embargo=a.embargo, switch_cost=a.switch_bps * 1e-4)
-    out = evaluate(r.portfolio_returns, ppy, wf, ks=tuple(a.k), etas=tuple(a.eta), blocks=a.blocks)
+    bench = None
+    if a.data:
+        from .backtest import buy_and_hold
+
+        par = r.metadata.get("params")
+        par = par if isinstance(par, dict) else r.metadata
+        bench = buy_and_hold(io.load_dataset(a.data), exec_mode=par.get("exec", "next_open"),
+                             cost_bps=float(par.get("cost_bps", 5.0)))
+    out = evaluate(r.portfolio_returns, ppy, wf, ks=tuple(a.k), etas=tuple(a.eta), blocks=a.blocks, benchmark=bench)
     O = out.pop("oos")
+    names = [row["agent"] for row in out["agents"]]
+    if bench is not None:
+        O = np.vstack([O, out.pop("benchmark_oos")])
+        names.append("buy_hold")
     # equity curves (log), sampled once per rebalance, for plotting
     logeq = np.cumsum(np.log1p(O), axis=1)[:, :: wf.step]
-    out["equity_log_sampled"] = {row["agent"]: [round(float(x), 6) for x in eq] for row, eq in zip(out["agents"], logeq)}
+    out["equity_log_sampled"] = {n: [round(float(x), 6) for x in eq] for n, eq in zip(names, logeq)}
     print(f"walk-forward: lookback {wf.lookback}, step {wf.step}, embargo {wf.embargo}, switch cost "
           f"{wf.switch_cost * 1e4:g} bp; {out['walk_forward']['test_bars']} "
           f"OOS bars; PBO across {len(out['agents'])} agent configurations = {out['pbo_across_agents']:.3f}")
@@ -225,6 +237,10 @@ def cmd_agents(a) -> None:
     for row in out["agents"]:
         print(f"{row['agent']:>9} {row['oos_sharpe']:7.3f} {row['oos_total_return']:8.1%} {row['oos_max_drawdown']:6.1%} "
               f"{row['dsr']:5.3f} {row['chosen_is_sharpe']:13.3f} {row['turnover_per_rebalance']:8.3f}")
+    if bench is not None:
+        b = out["benchmark"]
+        print(f"{'buy_hold':>9} {b['oos_sharpe']:7.3f} {b['oos_total_return']:8.1%} {b['oos_max_drawdown']:6.1%}"
+              "   (benchmark: equal weight long the universe; not a trial)")
     if a.json:
         Path(a.json).write_text(json.dumps(out, indent=1))
 
@@ -329,6 +345,7 @@ def main(argv=None) -> None:
 
     g = sub.add_parser("agents", help="walk-forward selection agents on a sweep's portfolio returns")
     g.add_argument("--results", required=True)
+    g.add_argument("--data", help="the sweep's dataset: adds the buy-and-hold benchmark of the universe")
     g.add_argument("--json")
     g.add_argument("--lookback", type=int, default=0, help="training bars (0 = 2 years daily / 90 days hourly)")
     g.add_argument("--step", type=int, default=0, help="rebalance bars (0 = quarterly daily / weekly hourly)")

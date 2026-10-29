@@ -140,8 +140,10 @@ def hedge(M, wf, eta: float, first=0) -> AgentResult:
 
 
 def evaluate(M: np.ndarray, periods_per_year: float, wf: WalkForward, *, ks=(5, 20, 50), etas=(0.003, 0.01, 0.03),
-             blocks: int = 16, first: int = 0) -> dict:
-    """Run every agent configuration; score OOS performance, DSR and the PBO across configurations."""
+             blocks: int = 16, first: int = 0, benchmark: np.ndarray | None = None) -> dict:
+    """Run every agent configuration; score OOS performance, DSR and the PBO across configurations.
+    `benchmark` (e.g. buy-and-hold of the universe, [T]) is scored on the same OOS bars but is not a
+    trial: it enters neither the DSR's N nor the PBO."""
     agents = [best(M, wf, first), equal(M, wf, first)]
     agents += [topk(M, wf, k, first) for k in ks if k < M.shape[0]]
     agents += [hedge(M, wf, eta, first) for eta in etas]
@@ -157,8 +159,14 @@ def evaluate(M: np.ndarray, periods_per_year: float, wf: WalkForward, *, ks=(5, 
                          dsr=float(dsr), chosen_is_sharpe=float(a.chosen_is_sharpe * np.sqrt(periods_per_year)),
                          turnover_per_rebalance=a.weights_turnover, **a.extra))
     pbo = cscv_series(O, blocks).pbo if O.shape[1] >= 2 * blocks else float("nan")
-    return dict(walk_forward=dict(lookback=wf.lookback, step=wf.step, embargo=wf.embargo, switch_cost=wf.switch_cost,
-                                  first_test_bar=int(start),
-                                  test_bars=int(O.shape[1])),
-                periods_per_year=periods_per_year, n_variants=int(M.shape[0]), agents=rows,
-                pbo_across_agents=pbo, oos=O)
+    out = dict(walk_forward=dict(lookback=wf.lookback, step=wf.step, embargo=wf.embargo, switch_cost=wf.switch_cost,
+                                 first_test_bar=int(start),
+                                 test_bars=int(O.shape[1])),
+               periods_per_year=periods_per_year, n_variants=int(M.shape[0]), agents=rows,
+               pbo_across_agents=pbo, oos=O)
+    if benchmark is not None:
+        b = np.asarray(benchmark, dtype=np.float64)[start:]
+        out["benchmark"] = dict(agent="buy_hold", oos_sharpe=float(sharpe(b[None, :], 1.0)[0] * np.sqrt(periods_per_year)),
+                                oos_total_return=float(np.prod(1 + b) - 1), oos_max_drawdown=float(max_drawdown(b)))
+        out["benchmark_oos"] = b
+    return out

@@ -43,6 +43,18 @@ def strategy_returns(w: np.ndarray, x: np.ndarray, cost: float, borrow: float) -
     return w2 * x - cost * np.abs(w2 - w3) - borrow * np.maximum(-w2, 0.0)
 
 
+def buy_and_hold(panel: Panel, *, exec_mode: str = "next_open", cost_bps: float = 5.0) -> np.ndarray:
+    """The benchmark: long every member of the universe, with the strategies' lag, entry/exit costs and
+    portfolio denominator, i.e. the equal-weight market a variant that is always long would earn."""
+    x = execution_returns(panel, exec_mode)
+    w = held_positions(np.ones(panel.close.shape, dtype=np.int8), LONG_ONLY, panel.mask, panel.last)
+    r = strategy_returns(w, x, cost_bps * 1e-4, 0.0)
+    U = panel.mask.sum(axis=1).astype(np.float64)
+    denom = np.ones(panel.T)
+    denom[2:] = np.maximum(1.0, U[:-2])
+    return r.sum(axis=1) / denom
+
+
 def block_edges(T: int, S: int) -> np.ndarray:
     if S < 2 or S % 2:
         raise ValueError("S must be an even number >= 2")

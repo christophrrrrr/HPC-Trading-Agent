@@ -51,3 +51,31 @@ def test_switching_costs_are_charged():
     eq0 = equal(M, WalkForward(lookback=200, step=50, embargo=5, switch_cost=0.0))
     eq1 = equal(M, WalkForward(lookback=200, step=50, embargo=5, switch_cost=0.01))
     assert np.allclose(eq0.oos, eq1.oos, equal_nan=True)  # constant weights never pay
+
+
+def test_benchmark_is_scored_but_not_a_trial():
+    M = _market(V=30, T=1200)
+    wf = WalkForward(lookback=200, step=50, embargo=2)
+    a = evaluate(M, 252, wf, ks=(3,), etas=(1.0,), blocks=8)
+    b = evaluate(M, 252, wf, ks=(3,), etas=(1.0,), blocks=8, benchmark=M.mean(axis=0))
+    assert b["pbo_across_agents"] == a["pbo_across_agents"]
+    assert [r["dsr"] for r in b["agents"]] == [r["dsr"] for r in a["agents"]]
+    start = b["walk_forward"]["first_test_bar"]
+    assert np.array_equal(b["benchmark_oos"], M.mean(axis=0)[start:])
+    assert np.isfinite(b["benchmark"]["oos_sharpe"])
+
+
+def test_buy_and_hold_is_the_lagged_equal_weight_market():
+    from hpcta.backtest import buy_and_hold, execution_returns
+    from hpcta.synthetic import generate
+
+    p = generate(6, 300, seed=3)
+    bh = buy_and_hold(p, cost_bps=0.0)
+    x = execution_returns(p, "next_open")
+    t = np.arange(p.T)[:, None]
+    held = np.zeros_like(x)
+    held[2:] = (p.mask[:-2] != 0) & (t[:-2] < p.last[None, :])
+    U = p.mask.sum(axis=1).astype(float)
+    denom = np.ones(p.T)
+    denom[2:] = np.maximum(1.0, U[:-2])
+    assert np.allclose(bh, (held * x).sum(axis=1) / denom)
