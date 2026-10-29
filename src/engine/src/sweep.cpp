@@ -86,6 +86,18 @@ Prepared prepare(const Panel& P, const RunConfig& cfg) {
     const int64_t lo = P.first[a] + 1, hi = std::min(P.last[a] + 2, T - 1);
     for (int64_t t = std::max(lo, pp.offset); t <= hi; ++t) pp.bcount[a * S + (t - pp.offset) / pp.blen] += 1;
   }
+  pp.kernel = cfg.kernel;
+  if (cfg.kernel != Kernel::Naive) {  // one transpose per process: every (variant, asset) scan is contiguous
+    pp.closeT.resize(A * T);
+    pp.xT.resize(A * T);
+    pp.maskT.resize(A * T);
+    for (int64_t t = 0; t < T; ++t)
+      for (int64_t a = 0; a < A; ++a) {
+        pp.closeT[a * T + t] = P.close[t * A + a];
+        pp.xT[a * T + t] = pp.x[t * A + a];
+        pp.maskT[a * T + t] = P.mask[t * A + a];
+      }
+  }
   return pp;
 }
 
@@ -95,23 +107,46 @@ void backtest_variant(const Panel& P, const VariantTable& vt, const Prepared& pp
   const int32_t fam = vt.family[v], mode = vt.mode[v];
   const double* prm = vt.p(v);
   const int64_t wu = warmup(fam, prm);
+  const bool asset_major = pp.kernel != Kernel::Naive;
+  thread_local std::vector<int8_t> st;
+  st.resize(T);
   std::fill(port, port + T, 0.0);
   std::fill(bs_all, bs_all + A * S, 0.0);
   std::fill(bq_all, bq_all + A * S, 0.0);
   for (int64_t a = 0; a < A; ++a) {
     const int64_t first = P.first[a], last = P.last[a];
+    // 1. target states
+    if (pp.kernel == Kernel::Fast) {
+      fast_states(&pp.closeT[a * T], T, first, last, fam, prm, st.data());
+    } else {
+      int8_t state = 0;
+      if (asset_major) {
+        const double* c = &pp.closeT[a * T];
+        const auto acc = [c](int64_t k) { return c[k]; };
+        for (int64_t t = 0; t < T; ++t) {
+          const bool valid = (t - first >= wu) && (t <= last);
+          st[t] = state = valid ? next_state_c(acc, t, fam, prm, state) : 0;
+        }
+      } else {
+        for (int64_t t = 0; t < T; ++t) {
+          const bool valid = (t - first >= wu) && (t <= last);
+          st[t] = state = valid ? next_state(P, a, t, fam, prm, state) : 0;
+        }
+      }
+    }
+    // 2. positions, returns, block statistics
     double* bs = bs_all + a * S;
     double* bq = bq_all + a * S;
-    int8_t state = 0;
+    const double* xa = asset_major ? &pp.xT[a * T] : &pp.x[a];
+    const uint8_t* ma = asset_major ? &pp.maskT[a * T] : &P.mask[a];
+    const int64_t step = asset_major ? 1 : A;
     double w1 = 0.0, w2 = 0.0, w3 = 0.0;  // w[t-1], w[t-2], w[t-3]
     for (int64_t t = 0; t < T; ++t) {
-      const bool valid = (t - first >= wu) && (t <= last);
-      state = valid ? next_state(P, a, t, fam, prm, state) : 0;
-      double w = static_cast<double>(state);
+      double w = static_cast<double>(st[t]);
       if (mode == LONG_ONLY) w = std::max(w, 0.0);
-      if (!P.mask[t * A + a] || t >= last) w = 0.0;
+      if (!ma[t * step] || t >= last) w = 0.0;
 
-      const double r = w2 * pp.x[t * A + a] - pp.cost * std::fabs(w2 - w3) - pp.borrow * std::max(-w2, 0.0);
+      const double r = w2 * xa[t * step] - pp.cost * std::fabs(w2 - w3) - pp.borrow * std::max(-w2, 0.0);
       port[t] += r;
       if (t >= pp.offset) {
         const int64_t s = (t - pp.offset) / pp.blen;

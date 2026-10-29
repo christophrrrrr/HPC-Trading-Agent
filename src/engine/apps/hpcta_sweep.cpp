@@ -1,7 +1,7 @@
 // hpcta_sweep: run a backtest sweep on a dataset + variant table and write the results file.
 //
 //   hpcta_sweep --data D.h5 --variants V.h5 --out R.h5|none [--exec next_open|next_close]
-//               [--cost-bps 5] [--borrow-bps 25] [--blocks 16] [--timing-json T.json]
+//               [--cost-bps 5] [--borrow-bps 25] [--blocks 16] [--timing-json T.json] [--kernel naive|transposed|fast]
 //               [--engine serial|omp] [--threads N] [--schedule static|dynamic|guided[,chunk]]
 //               [--take N] [--variant-times V.csv]
 //
@@ -31,7 +31,7 @@ const char* kUsage =
     "usage: hpcta_sweep --data D.h5 --variants V.h5 --out R.h5|none [--exec next_open|next_close]\n"
     "                   [--cost-bps 5] [--borrow-bps 25] [--blocks 16] [--timing-json T.json]\n"
     "                   [--engine serial|omp] [--threads N] [--schedule static|dynamic|guided[,chunk]]\n"
-    "                   [--take N] [--variant-times V.csv]";
+    "                   [--take N] [--variant-times V.csv] [--kernel naive|transposed|fast]";
 
 struct Args {
   std::string data, variants, out, timing_json, variant_times, engine = "omp";
@@ -56,6 +56,7 @@ Args parse(int argc, char** argv) {
     else if (k == "--cost-bps") a.cfg.cost_bps = std::stod(val());
     else if (k == "--borrow-bps") a.cfg.borrow_bps_annual = std::stod(val());
     else if (k == "--blocks") a.cfg.n_blocks = std::stoi(val());
+    else if (k == "--kernel") a.cfg.kernel = parse_kernel(val());
     else if (k == "--threads") a.omp.threads = std::stoi(val());
     else if (k == "--schedule") a.omp.schedule = val();
     else if (k == "--take") a.take = std::stoll(val());

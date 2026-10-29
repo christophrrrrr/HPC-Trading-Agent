@@ -15,6 +15,10 @@ struct Prepared {
   std::vector<int64_t> bcount;  // [A, S] returns per (asset, block)
   double cost = 0, borrow = 0;
   int64_t offset = 0, blen = 0, S = 0;
+  Kernel kernel = Kernel::Naive;
+  // Asset-major copies [A, T] for the Transposed and Fast kernels (empty for Naive).
+  std::vector<double> closeT, xT;
+  std::vector<uint8_t> maskT;
 };
 
 Prepared prepare(const Panel& P, const RunConfig& cfg);

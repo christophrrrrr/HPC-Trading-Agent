@@ -97,3 +97,27 @@ def test_take_is_strided_subset(small_problem):
     assert np.array_equal(sub.variants.family, full.variants.family[idx])
     assert np.array_equal(sub.block_sum, full.block_sum[idx])
     assert np.array_equal(sub.portfolio_returns, full.portfolio_returns[idx])
+
+
+def test_transposed_kernel_bit_identical(small_problem):
+    """Asset-major layout, same arithmetic: identical bits."""
+    tmp, d, v = small_problem
+    ser = _run(tmp, d, v, "k_naive", "--engine", "serial", "--kernel", "naive")
+    tr = _run(tmp, d, v, "k_transposed", "--threads", "3", "--kernel", "transposed")
+    for name in ("portfolio_returns", "block_sum", "block_sumsq"):
+        assert np.array_equal(getattr(ser, name), getattr(tr, name)), name
+    assert tr.metadata["params"]["kernel"] == "transposed"
+
+
+def test_fast_kernel_agrees_with_naive(small_problem):
+    """O(1) windows: not bit-identical, but decisions may only differ at rounding-level ties."""
+    tmp, d, v = small_problem
+    ser = _run(tmp, d, v, "k_naive2", "--engine", "serial", "--kernel", "naive")
+    fast = _run(tmp, d, v, "k_fast", "--threads", "3", "--kernel", "fast")
+    a, b = ser.block_sum, fast.block_sum
+    rel = np.abs(a - b) / np.maximum(np.abs(a), 1e-12)
+    exact = np.mean(a == b)
+    off = np.mean(rel > 1e-9)  # a flipped decision changes a block sum by far more than rounding
+    print(f"fast vs naive: {exact:.4%} block sums bit-identical, {off:.4%} differ by > 1e-9 relative")
+    assert off <= 1e-3
+    np.testing.assert_allclose(fast.portfolio_returns, ser.portfolio_returns, rtol=1e-6, atol=1e-9)

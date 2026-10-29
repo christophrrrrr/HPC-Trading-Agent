@@ -11,6 +11,13 @@ enum Family : int32_t { TSMOM = 0, MA_CROSS = 1, DONCHIAN = 2, ZSCORE_MR = 3, RS
 enum Mode : int32_t { LONG_SHORT = 0, LONG_ONLY = 1 };
 enum class Exec { NextOpen, NextClose };
 
+// Strategy kernel (Phase 4 optimizations, ENGINE.md §9):
+//   Naive      - reference: time-major panel (stride A), every window recomputed (O(L) per bar)
+//   Transposed - same arithmetic on asset-major copies (contiguous scans): bit-identical to Naive
+//   Fast       - asset-major + O(1) rolling windows (compensated running sums, exact refresh every
+//                L bars, monotonic deques for max/min): not bit-identical; checked by agreement rate
+enum class Kernel { Naive, Transposed, Fast };
+
 // Time-major [T, A] panel: element (t, a) lives at index t * A + a.
 struct Panel {
   int64_t T = 0, A = 0;
@@ -35,6 +42,7 @@ struct RunConfig {
   double cost_bps = 5.0;
   double borrow_bps_annual = 25.0;
   int n_blocks = 16;
+  Kernel kernel = Kernel::Naive;
 };
 
 struct Results {

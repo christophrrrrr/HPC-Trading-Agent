@@ -4,6 +4,7 @@
 //        [--dist block|cyclic|dynamic] [--chunk 1] [--threads t] [--schedule dynamic,1] [--take N]
 //        [--cscv none|asset|portfolio] [--cscv-batch 64] [--cscv-rebalance 1|0] [--cscv-csv C.csv]
 //        [--out R.h5|none] [--timing-json T.json] [--exec ...] [--cost-bps ...] [--borrow-bps ...] [--blocks 16]
+//        [--kernel naive|transposed|fast]
 //
 // Variants are distributed over ranks:
 //   block   - contiguous ranges (static; inherits the family-major cost imbalance of the grid)
@@ -44,7 +45,8 @@ const char* kUsage =
     "usage: srun --mpi=pmix -n R hpcta_mpi --data D.h5 --variants V.h5 [--dist block|cyclic|dynamic]\n"
     "       [--chunk 1] [--threads t] [--schedule dynamic,1] [--take N] [--cscv none|asset|portfolio]\n"
     "       [--cscv-batch 64] [--cscv-rebalance 1|0] [--cscv-csv C.csv] [--out R.h5|none] [--timing-json T.json]\n"
-    "       [--exec next_open|next_close] [--cost-bps 5] [--borrow-bps 25] [--blocks 16]";
+    "       [--exec next_open|next_close] [--cost-bps 5] [--borrow-bps 25] [--blocks 16]\n"
+    "       [--kernel naive|transposed|fast]";
 
 struct Args {
   std::string data, variants, out = "none", timing_json, cscv = "asset", cscv_csv, dist = "dynamic";
@@ -80,6 +82,7 @@ Args parse(int argc, char** argv) {
     else if (k == "--cost-bps") a.cfg.cost_bps = std::stod(val());
     else if (k == "--borrow-bps") a.cfg.borrow_bps_annual = std::stod(val());
     else if (k == "--blocks") a.cfg.n_blocks = std::stoi(val());
+    else if (k == "--kernel") a.cfg.kernel = parse_kernel(val());
     else if (k == "--exec") {
       std::string e = val();
       if (e == "next_open") a.cfg.exec = Exec::NextOpen;

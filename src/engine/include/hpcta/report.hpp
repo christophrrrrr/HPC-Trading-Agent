@@ -2,6 +2,8 @@
 // Run-metadata fragments shared by the hpcta_sweep and hpcta_mpi apps.
 
 #include <algorithm>
+#include <stdexcept>
+#include <string>
 
 #include "hpcta/meta.hpp"
 #include "hpcta/sweep.hpp"
@@ -9,12 +11,24 @@
 
 namespace hpcta {
 
+inline const char* kernel_name(Kernel k) {
+  return k == Kernel::Naive ? "naive" : (k == Kernel::Transposed ? "transposed" : "fast");
+}
+
+inline Kernel parse_kernel(const std::string& s) {
+  if (s == "naive") return Kernel::Naive;
+  if (s == "transposed") return Kernel::Transposed;
+  if (s == "fast") return Kernel::Fast;
+  throw std::invalid_argument("--kernel must be naive, transposed or fast");
+}
+
 inline Json params_json(const RunConfig& cfg) {
   Json p;
   p.str("exec", cfg.exec == Exec::NextOpen ? "next_open" : "next_close")
       .num("cost_bps", cfg.cost_bps)
       .num("borrow_bps_annual", cfg.borrow_bps_annual)
-      .integer("n_blocks", cfg.n_blocks);
+      .integer("n_blocks", cfg.n_blocks)
+      .str("kernel", kernel_name(cfg.kernel));
   return p;
 }
 
