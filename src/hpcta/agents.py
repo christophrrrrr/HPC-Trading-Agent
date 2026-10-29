@@ -11,8 +11,10 @@ t_k − embargo. Its out-of-sample (OOS) return is the weighted sum over the tes
               returns, w_v ∝ exp(η · Σ r_v) (regret-bounded online learning; η scaled by the typical
               per-bar return size so one value works for daily and hourly data).
 
-Limitations (documented): switching between variants is assumed free (each variant's own trading costs
-are in M, but the agent's re-weighting is not charged); weights apply to whole variant portfolios.
+Switching costs: each variant's own trading costs are already in M; the agent's re-weighting is charged
+`switch_cost` (default 5 bp) per unit of L1 weight change, i.e. as if the switched capital were fully
+closed and reopened (conservative). Hedge re-weights every bar and pays every bar. Weights apply to whole
+variant portfolios, held at constant proportions between rebalances.
 
 Every configuration (agent × parameter) is a trial, so the comparison itself is checked for overfitting:
 the Deflated Sharpe uses the number of configurations, and CSCV/PBO is run across the configurations'
@@ -34,6 +36,7 @@ class WalkForward:
     lookback: int = 504   # training window (bars)
     step: int = 63        # test window / rebalance interval (bars)
     embargo: int = 5      # bars dropped between training and decision (leakage guard)
+    switch_cost: float = 5e-4  # charged per unit of L1 weight change (fraction of capital)
 
     def decisions(self, T: int, first: int = 0) -> list[int]:
         start = first + self.lookback + self.embargo
@@ -69,6 +72,8 @@ def _apply(M: np.ndarray, wf: WalkForward, weigh, first: int = 0) -> tuple[np.nd
         w = weigh(s)
         end = dec[k + 1] if k + 1 < len(dec) else T - 1
         oos[t + 1:end + 1] = w @ M[:, t + 1:end + 1]
+        if prev is not None:
+            oos[t + 1] -= wf.switch_cost * float(np.abs(w - prev).sum())
         sel = (w > 0) & np.isfinite(s)  # variants that never trade have no Sharpe
         if sel.any():
             is_sr.append(float(np.average(s[sel], weights=w[sel])))
@@ -124,7 +129,9 @@ def hedge(M, wf, eta: float, first=0) -> AgentResult:
         w /= w.sum()
         oos[t] = w @ M[:, t]
         if prev is not None:
-            turn += float(np.abs(w - prev).sum())
+            dw = float(np.abs(w - prev).sum())
+            oos[t] -= wf.switch_cost * dw
+            turn += dw
         prev = w
         j = t - wf.embargo  # the newest return the agent may use for bar t+1
         if j >= first:
@@ -150,7 +157,8 @@ def evaluate(M: np.ndarray, periods_per_year: float, wf: WalkForward, *, ks=(5, 
                          dsr=float(dsr), chosen_is_sharpe=float(a.chosen_is_sharpe * np.sqrt(periods_per_year)),
                          turnover_per_rebalance=a.weights_turnover, **a.extra))
     pbo = cscv_series(O, blocks).pbo if O.shape[1] >= 2 * blocks else float("nan")
-    return dict(walk_forward=dict(lookback=wf.lookback, step=wf.step, embargo=wf.embargo, first_test_bar=int(start),
+    return dict(walk_forward=dict(lookback=wf.lookback, step=wf.step, embargo=wf.embargo, switch_cost=wf.switch_cost,
+                                  first_test_bar=int(start),
                                   test_bars=int(O.shape[1])),
                 periods_per_year=periods_per_year, n_variants=int(M.shape[0]), agents=rows,
                 pbo_across_agents=pbo, oos=O)

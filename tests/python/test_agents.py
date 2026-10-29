@@ -41,3 +41,13 @@ def test_evaluate_reports_all_configurations():
     assert out["oos"].shape[0] == len(names)
     eq = next(r for r in out["agents"] if r["agent"] == "equal")
     assert eq["turnover_per_rebalance"] == 0.0
+
+
+def test_switching_costs_are_charged():
+    M = _market()
+    free = best(M, WalkForward(lookback=200, step=50, embargo=5, switch_cost=0.0))
+    paid = best(M, WalkForward(lookback=200, step=50, embargo=5, switch_cost=0.01))
+    assert np.nansum(paid.oos) < np.nansum(free.oos)
+    eq0 = equal(M, WalkForward(lookback=200, step=50, embargo=5, switch_cost=0.0))
+    eq1 = equal(M, WalkForward(lookback=200, step=50, embargo=5, switch_cost=0.01))
+    assert np.allclose(eq0.oos, eq1.oos, equal_nan=True)  # constant weights never pay

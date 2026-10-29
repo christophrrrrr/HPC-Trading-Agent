@@ -212,13 +212,14 @@ def cmd_agents(a) -> None:
     ppy = a.periods_per_year or float(r.metadata.get("periods_per_year", 252.0))
     daily = ppy <= 400
     wf = WalkForward(lookback=a.lookback or (504 if daily else 24 * 90),
-                     step=a.step or (63 if daily else 24 * 7), embargo=a.embargo)
+                     step=a.step or (63 if daily else 24 * 7), embargo=a.embargo, switch_cost=a.switch_bps * 1e-4)
     out = evaluate(r.portfolio_returns, ppy, wf, ks=tuple(a.k), etas=tuple(a.eta), blocks=a.blocks)
     O = out.pop("oos")
     # equity curves (log), sampled once per rebalance, for plotting
     logeq = np.cumsum(np.log1p(O), axis=1)[:, :: wf.step]
     out["equity_log_sampled"] = {row["agent"]: [round(float(x), 6) for x in eq] for row, eq in zip(out["agents"], logeq)}
-    print(f"walk-forward: lookback {wf.lookback}, step {wf.step}, embargo {wf.embargo}; {out['walk_forward']['test_bars']} "
+    print(f"walk-forward: lookback {wf.lookback}, step {wf.step}, embargo {wf.embargo}, switch cost "
+          f"{wf.switch_cost * 1e4:g} bp; {out['walk_forward']['test_bars']} "
           f"OOS bars; PBO across {len(out['agents'])} agent configurations = {out['pbo_across_agents']:.3f}")
     print(f"{'agent':>9} {'OOS SR':>7} {'total':>8} {'maxDD':>6} {'DSR':>5} {'IS SR of pick':>13} {'turnover':>8}")
     for row in out["agents"]:
@@ -332,6 +333,7 @@ def main(argv=None) -> None:
     g.add_argument("--lookback", type=int, default=0, help="training bars (0 = 2 years daily / 90 days hourly)")
     g.add_argument("--step", type=int, default=0, help="rebalance bars (0 = quarterly daily / weekly hourly)")
     g.add_argument("--embargo", type=int, default=5)
+    g.add_argument("--switch-bps", type=float, default=5.0, help="cost per unit of L1 weight change (bp)")
     g.add_argument("--k", type=int, nargs="+", default=[5, 20, 50])
     g.add_argument("--eta", type=float, nargs="+", default=[0.003, 0.01, 0.03])
     g.add_argument("--blocks", type=int, default=16)
