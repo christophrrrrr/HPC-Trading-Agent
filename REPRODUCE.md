@@ -34,7 +34,7 @@ in `tools/`.
 | NumPy reference, 1 core | `sbatch -w julia slurm/ref_baseline.sbatch` | 25428 (julia), 25429 (haskell) |
 | Serial C++ | `sbatch -w julia slurm/cpp_baseline.sbatch` | 25438, 25439, 25440 |
 
-## 2. OpenMP (E2/E3, Figs. 1 and 4)
+## 2. OpenMP (E2/E3, Figs. 1 and 5)
 
 The problem is synthetic: `configs/grids/scaling.toml` (918 variants) × 1,000 assets × 5,040 bars, seed 42.
 It is generated inside each job; the SHA-256 is in `inputs.sha256`.
@@ -73,11 +73,15 @@ python tools/plot_mpi.py --hybrid results/scaling/mpi_1node_rb/julia_25500 resul
   --batch results/scaling/mpi_cscv_batch/haskell_25494 results/scaling/mpi_cscv_batch/julia_25495 --out docs/figures
 ```
 
-## 4. Optimizations and bottleneck (Figs. 3 and 4, Table 2)
+## 4. Optimizations and bottleneck (Figs. 4 and 5, Table 3)
 
 ```bash
 sbatch -w julia slurm/kernel_bench.sbatch           # STREAM + naive/transposed/fast kernels: 25517
 python tools/plot_optimizations.py --kernels results/optimization/kernels/julia_25517 --out docs/figures
+sbatch -w julia slurm/cachegrind.sbatch             # simulated caches per kernel (AVX2 stack): CACHEGRIND_JOB
+TAG=noise THREADS=32 SCHEDULES=dynamic,1 SERIAL=1 REPS=3 \
+  sbatch --export=ALL --array=1-5%1 -w julia --time=01:00:00 slurm/omp_scaling.sbatch   # run-to-run noise: NOISE_JOBS
+python tools/plot_extra.py --only time_breakdown    # time breakdown (Fig. 4 bottom; uses 25500 and 25570)
 ```
 
 CSCV sufficient statistics vs brute force (Python): the snippet in the journal entry of 2026-10-29.
@@ -100,10 +104,23 @@ python -m hpcta data-build --raw data/raw/binance_1h --kind crypto --top 0 --sta
   --name crypto10_binance_1h --out data/processed/crypto10_binance_1h.h5 --report data/manifests/crypto10_binance_1h.json
 tools/upload_dataset.sh data/processed/us_yahoo_sp500hist_top500.h5      # the job deletes it afterwards
 # on the cluster
-DATASET=us_yahoo_sp500hist_top500 KERNEL=fast sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch   # 25523; agents + buy-and-hold: 25558
-DATASET=crypto10_binance_1h KERNEL=fast sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch         # 25524; agents + buy-and-hold: 25559
+# sweep, CSCV (asset + portfolio), agents with bootstrap tests, robustness (Table 5): 25694 / 25695
+# (earlier runs of the same script: 25523/25524, 25558/25559, 25570/25571, before the Hedge fix and robustness)
+DATASET=us_yahoo_sp500hist_top500 KERNEL=fast KEEP=1 sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch
+DATASET=crypto10_binance_1h KERNEL=fast KEEP=1 sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch
+# costs 0-20 bp and CSCV blocks S = 8-20 (Fig. A2); deletes the uploaded datasets: 25707
+DATASETS="us_yahoo_sp500hist_top500 crypto10_binance_1h" sbatch --export=ALL -w julia --mem=64G slurm/sensitivity.sbatch
 DATASET=... KERNELS="naive fast" REPS=1 STREAM=0 sbatch --export=ALL -w julia slurm/kernel_bench.sbatch       # agreement: 25525, 25526
+# figures and the survivorship check (on the PC)
+python tools/plot_agents.py --stocks results/real/us_yahoo_sp500hist_top500/julia_25694/agents.json \
+  --crypto results/real/crypto10_binance_1h/julia_25695/agents.json --out docs/figures            # Fig. A3
+python tools/plot_extra.py --only agents_significance cscv_diagnostics universe_coverage          # Figs. A4, A5, A6
+python tools/plot_sensitivity.py --job 25707 --out docs/figures                                    # Fig. A2
+python tools/survivorship_check.py                                                                 # Fig. A6 right
 ```
+
+The robustness command can also run on its own on a results file:
+`python -m hpcta robustness --results results.h5 --data data.h5 --asset --json robustness.json`.
 
 Yahoo data changes over time (late corrections, delistings), so a re-download can differ slightly. The
 committed manifest records what we used.
@@ -114,4 +131,9 @@ committed manifest records what we used.
 sbatch -p gpu --gres=gpu:1 -w julia slurm/gpu_bench.sbatch     # RTX PRO 6000 Blackwell: 25556 (Table 2)
 sbatch -p gpu --gres=gpu:1 -w haskell slurm/gpu_bench.sbatch   # RTX 6000 Ada: 25537 (OpenACC before the mapping fix), 25557
 # both build the CUDA and OpenACC engines inside their toolchains and compare with the CPU reference
+sbatch -p gpu --gres=gpu:1 -w julia slurm/gpu_profile.sbatch   # problem sizes (Fig. 3) + Nsight Compute attempt: 25573
+sbatch -p gpu --gres=gpu:1 -w haskell slurm/gpu_nsys.sbatch    # Nsight Systems timeline: NSYS_JOB
+python tools/plot_extra.py --only gpu_comparison gpu_sizes     # Figs. A1 and 3
 ```
+
+Nsight Compute stops with `ERR_NVGPUCTRPERM` on SciTech (GPU counters are restricted to administrators).

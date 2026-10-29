@@ -575,3 +575,34 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
     Visually checked through LibreOffice; a PDF copy is committed.
 - Lesson: data labels on a log-scale bar chart are placed differently by PowerPoint and LibreOffice.
   Putting the values into the category labels is renderer-proof.
+
+### 2026-10-30 — Independent review, robustness checks, HPC-first report            [type: experiment]
+- Context: four independent reviews (numbers vs result files, strict examiner, methodology against the
+  papers, public-release audit) before submission.
+- Findings that changed results:
+  - The asset-level PBO of 0.80 is mostly a small-sample artefact. In 34% of the splits the in-sample
+    winner's stock is not in the universe out of sample, and its in-sample Sharpe (median 5.5) rests on a
+    few bars. Restricted to stocks that are members for at least 25 / 50 / 90% of every block, the PBO is
+    0.21 / 0.31 / 0.29 (25694). New `python -m hpcta robustness`.
+  - Portfolio-level PBO under a no-skill null (demeaned, block-bootstrapped returns): mean 0.39 (stocks)
+    and 0.49 (crypto), 90% bands 0.00–0.88 and 0.11–0.85. The 918 variants behave like 3–4 independent
+    bets (participation ratio of the correlation spectrum), so a single PBO is noisy. Crypto's 0.05 is
+    below the band; stocks' 0.13 is not distinguishable from no skill.
+  - The Deflated Sharpe Ratio depends on the trial count and variance: 0.11–0.99 for the best stock
+    variant. White's Reality Check and Hansen's SPA (new; tested for size and power) settle it: the
+    strategies beat cash (p ≤ 0.01), none beats buy-and-hold of the universe, in mean or volatility-matched.
+  - Hedge's learning-rate scale used the median |return| of the whole sample: a small look-ahead. Fixed
+    (first training window only) and tested. Stocks barely change; on crypto Hedge η = 0.003 now reaches
+    0.97 and beats equal weight by +0.48 (p = 0.002, survives Holm), tying with buy-and-hold (0.91).
+  - Sensitivity rerun (25707): same conclusions; the S = 20 CSCV took 51.7 s (47.6 s in 25613), a 9%
+    difference between jobs.
+- Failure → fix: cachegrind died with SIGILL twice. First our znver4 build (AVX-512), then EESSI's zen4
+  HDF5, which initialises with AVX-512 stores. Valgrind cannot decode AVX-512; the job now switches EESSI
+  to its zen2 (AVX2) stack and builds an x86-64-v3 copy of the sweep.
+- Report: HPC-first. Methodology (timers, efficiency, Karp–Flatt: serial fraction 0.2–0.5%, Amdahl
+  predicts the measured 29×), GPU problem sizes and the time breakdown in the body, "what failed and
+  pivots", the science section shrunk to a table and two paragraphs, the EuroHPC plan derived from the
+  measured rates (353 → 400 GPP and 72 → 80 ACC node-hours; scaling studies dominate). About 20 numbers
+  corrected (e.g. GPU transfer share 25–27%, OpenACC ratio only for the float32 kernel, the GPU kernel is
+  FP32-bound: the Ada/Blackwell time ratio 1.36 matches their FP32 peak ratio 1.32).
+- Repo: MIT licence, HTTPS clone URL, cluster access details removed, helper scripts take `$HPCTA_SSH`.
