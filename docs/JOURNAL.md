@@ -525,3 +525,22 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   liquidity-based selection and daily vs quarterly rebalancing. Corrected, buy-and-hold (~0.61) ties with
   equal weight and Hedge. EODHD would turn the bound into an exact number, but it can't change the
   conclusions.
+
+### 2026-10-29 — Sensitivity: costs decide the agents, S moves the PBO, CSCV cost is linear            [type: experiment]
+- Tried: `slurm/sensitivity.sbatch` (job 25613), on both real panels:
+  - transaction costs 0/5/10/20 bp at S = 16, measuring asset/portfolio PBO, best variant and agents;
+  - CSCV blocks S = 8/12/16/20 at 5 bp, i.e. 70 to 184,756 splits.
+- Result:
+  - Stocks asset-level PBO is flat in costs (0.80–0.81). Portfolio PBO falls from 0.14 to 0.06: costs
+    remove the noisy high-turnover winners.
+  - The best variant's DSR falls from 0.16 (0 bp) to 0.00 (20 bp).
+  - PBO depends on S: stocks asset level is 0.70 / 0.61 / 0.80 / 0.74 for S = 8/12/16/20. The portfolio
+    level is stable at 0.13–0.14.
+  - CSCV time is exactly linear in the number of splits: 3.27 s for 12,870 and 47.6 s for 184,756, i.e.
+    2.3·10⁹ strategy-splits/s on 32 cores. Communication is 6%.
+  - Agents vs costs, stocks: at 0 bp, equal weight (0.82) and Hedge (0.79) beat buy-and-hold (0.72). At
+    20 bp, equal weight drops to 0.18, while Hedge keeps 0.53.
+  - Agents vs costs, crypto: equal weight collapses (−0.75 at 10 bp, −3.24 at 20 bp; hourly strategies
+    turn over a lot), while Hedge keeps 0.70–0.88.
+- Interpretation: Hedge is the cost-robust agent, because it concentrates on low-turnover variants. The
+  PBO is a statistic with its own variance across S, so a single PBO should be quoted with its S.
