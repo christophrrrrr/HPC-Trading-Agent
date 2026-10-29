@@ -1,0 +1,257 @@
+=== job 25502 (mpi-scaling) on haskell at 2026-10-28T23:55:43Z
+git: 6bec3a9b59b7ac18eb9cb55d2502b243a5c56921 dirty=0
+slurm: nodes=haskell,julia ntasks=32 cpus/task=2 mem/node=
+cpu: AMD EPYC 9755 128-Core Processor  allowed=32
+CPUAlloc=124 CPULoad=54.22 AllocMem=344064 FreeMem=24131 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+wrote /home/hpca38/hpcta/.scratch/25502/data.h5: T=5040 A=1000 (1.04s)
+wrote /home/hpca38/hpcta/.scratch/25502/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
+1109530ecb719c959c811075d76f7d079fd9fcda3742fce1c42108781a0a0ece  /home/hpca38/hpcta/.scratch/25502/data.h5
+748ac750e5e5132c6b51b10cea59bc22b308a7b9bef1a891b30d60ecce6fa1d7  /home/hpca38/hpcta/.scratch/25502/variants.h5
+julia: Cpus_allowed_list:	0,256
+haskell: Cpus_allowed_list:	8,264
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+mpi: ranks=2 nodes=2 threads=16 dist=dynamic V=918 A=1000 T=5040 load=0.06s compute=7.996s rank-imbalance=1.003 cscv=asset 10.486s (comm 0.603s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+mpi: ranks=2 nodes=2 threads=16 dist=block V=918 A=1000 T=5040 load=0.06s compute=8.067s rank-imbalance=1.007 cscv=asset 5.976s (comm 0.556s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+mpi: ranks=2 nodes=2 threads=16 dist=cyclic V=918 A=1000 T=5040 load=0.06s compute=8.027s rank-imbalance=1.011 cscv=asset 10.389s (comm 0.516s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.06s compute=7.949s rank-imbalance=1.004 cscv=asset 9.742s (comm 0.599s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=block V=918 A=1000 T=5040 load=0.06s compute=10.447s rank-imbalance=1.335 cscv=asset 5.598s (comm 0.685s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=cyclic V=918 A=1000 T=5040 load=0.06s compute=7.975s rank-imbalance=1.020 cscv=asset 10.078s (comm 0.687s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 2). Job step may never run.
+mpi: ranks=8 nodes=2 threads=4 dist=dynamic V=918 A=1000 T=5040 load=0.08s compute=8.027s rank-imbalance=1.010 cscv=asset 9.568s (comm 1.116s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 2). Job step may never run.
+[haskell:28703:0:28703] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+[haskell:28704:0:28704] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+==== backtrace (tid:  28703) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x751d440c9bd4]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29da9) [0x751d440c9da9]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29f5a) [0x751d440c9f5a]
+=================================
+[haskell:28703] *** Process received signal ***
+[haskell:28703] Signal: Segmentation fault (11)
+[haskell:28703] Signal code:  (-6)
+[haskell:28703] Failing at address: 0xf42ef0000701f
+==== backtrace (tid:  28704) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x7f0cc4050bd4]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29da9) [0x7f0cc4050da9]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29f5a) [0x7f0cc4050f5a]
+=================================
+[haskell:28704] *** Process received signal ***
+[haskell:28704] Signal: Segmentation fault (11)
+[haskell:28704] Signal code:  (-6)
+[haskell:28704] Failing at address: 0xf42ef00007020
+[haskell:28704] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x7f0cc5067560]
+[haskell:28704] *** End of error message ***
+[haskell:28703] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x751d46267560]
+[haskell:28703] *** End of error message ***
+--------------------------------------------------------------------------
+A system call failed during sm BTL initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  System call: open(2)
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during sm BTL initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  System call: open(2)
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  haskell
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  haskell
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+WARNING: Open MPI failed to TCP connect to a peer MPI process.  This
+should not happen.
+
+Your Open MPI job may now hang or fail.
+
+  Local host: haskell
+  PID:        28701
+  Message:    connect() to 10.205.10.23:1027 failed
+  Error:      Operation now in progress (115)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+WARNING: Open MPI failed to TCP connect to a peer MPI process.  This
+should not happen.
+
+Your Open MPI job may now hang or fail.
+
+  Local host: haskell
+  PID:        28702
+  Message:    connect() to 10.205.10.23:1031 failed
+  Error:      Operation now in progress (115)
+--------------------------------------------------------------------------
+srun: error: haskell: tasks 2-3: Segmentation fault
+slurmstepd-haskell: error:  mpi/pmix_v5: _errhandler: haskell [0]: pmixp_client_v2.c:211: Error handler invoked: status = -61, source = [slurm.pmix.25502.8:3]
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-haskell: error: *** STEP 25502.8 ON haskell CANCELLED AT 2026-10-29T00:58:08 ***
+srun: error: julia: tasks 4-7: Killed
+srun: error: haskell: tasks 0-1: Killed
+STEP FAILED: r8t4_block_b64_ucx_rb1 rep 1 (exit 139)
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 2). Job step may never run.
+mpi: ranks=8 nodes=2 threads=4 dist=cyclic V=918 A=1000 T=5040 load=0.08s compute=8.156s rank-imbalance=1.024 cscv=asset 9.810s (comm 1.005s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+mpi: ranks=2 nodes=2 threads=16 dist=dynamic V=918 A=1000 T=5040 load=0.06s compute=7.959s rank-imbalance=1.003 cscv=asset 10.238s (comm 0.507s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+mpi: ranks=2 nodes=2 threads=16 dist=block V=918 A=1000 T=5040 load=0.06s compute=8.142s rank-imbalance=1.013 cscv=asset 6.258s (comm 0.456s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+mpi: ranks=2 nodes=2 threads=16 dist=cyclic V=918 A=1000 T=5040 load=0.08s compute=7.907s rank-imbalance=1.002 cscv=asset 10.441s (comm 0.547s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.08s compute=7.964s rank-imbalance=1.004 cscv=asset 10.347s (comm 0.817s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=block V=918 A=1000 T=5040 load=0.06s compute=10.735s rank-imbalance=1.351 cscv=asset 5.552s (comm 0.688s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=cyclic V=918 A=1000 T=5040 load=0.08s compute=8.033s rank-imbalance=1.018 cscv=asset 10.058s (comm 0.681s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 2). Job step may never run.
+mpi: ranks=8 nodes=2 threads=4 dist=dynamic V=918 A=1000 T=5040 load=0.08s compute=8.021s rank-imbalance=1.012 cscv=asset 9.702s (comm 0.811s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 2). Job step may never run.
+mpi: ranks=8 nodes=2 threads=4 dist=block V=918 A=1000 T=5040 load=0.07s compute=11.606s rank-imbalance=1.503 cscv=asset 5.723s (comm 0.957s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 2). Job step may never run.
+mpi: ranks=8 nodes=2 threads=4 dist=cyclic V=918 A=1000 T=5040 load=0.08s compute=8.283s rank-imbalance=1.039 cscv=asset 10.164s (comm 1.087s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+mpi: ranks=2 nodes=2 threads=16 dist=dynamic V=918 A=1000 T=5040 load=0.06s compute=7.986s rank-imbalance=1.006 cscv=asset 10.134s (comm 0.379s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+mpi: ranks=2 nodes=2 threads=16 dist=block V=918 A=1000 T=5040 load=0.06s compute=8.191s rank-imbalance=1.016 cscv=asset 5.944s (comm 0.524s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+mpi: ranks=2 nodes=2 threads=16 dist=cyclic V=918 A=1000 T=5040 load=0.08s compute=8.047s rank-imbalance=1.009 cscv=asset 10.379s (comm 0.561s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=dynamic V=918 A=1000 T=5040 load=0.08s compute=7.942s rank-imbalance=1.006 cscv=asset 9.822s (comm 0.719s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=block V=918 A=1000 T=5040 load=0.07s compute=10.383s rank-imbalance=1.334 cscv=asset 5.605s (comm 0.729s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 2). Job step may never run.
+mpi: ranks=4 nodes=2 threads=8 dist=cyclic V=918 A=1000 T=5040 load=0.07s compute=8.011s rank-imbalance=1.006 cscv=asset 9.707s (comm 0.694s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 2). Job step may never run.
+[haskell:33628:0:33628] Caught signal 11 (Segmentation fault: address not mapped to object at address (nil))
+==== backtrace (tid:  33628) ====
+ 0  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(ucs_handle_error+0x2b4) [0x7e474d240bd4]
+ 1  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29da9) [0x7e474d240da9]
+ 2  /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/UCX/1.15.0-GCCcore-13.2.0/lib64/libucs.so.0(+0x29f5a) [0x7e474d240f5a]
+=================================
+[haskell:33628] *** Process received signal ***
+[haskell:33628] Signal: Segmentation fault (11)
+[haskell:33628] Signal code:  (-6)
+[haskell:33628] Failing at address: 0xf42ef0000835c
+[haskell:33628] [ 0] /cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/lib64/libc.so.6(+0x38560)[0x7e474f867560]
+[haskell:33628] *** End of error message ***
+--------------------------------------------------------------------------
+A system call failed during sm BTL initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  System call: open(2)
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during sm BTL initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  System call: open(2)
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during sm BTL initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  System call: open(2)
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  haskell
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  haskell
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+A system call failed during shared memory initialization that should
+not have.  It is likely that your MPI job will now either abort or
+experience performance degradation.
+
+  Local host:  haskell
+  System call: open(2) 
+  Error:       No such file or directory (errno 2)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+WARNING: Open MPI failed to TCP connect to a peer MPI process.  This
+should not happen.
+
+Your Open MPI job may now hang or fail.
+
+  Local host: haskell
+  PID:        33627
+  Message:    connect() to 10.205.10.23:1031 failed
+  Error:      Operation now in progress (115)
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+WARNING: Open MPI failed to TCP connect to a peer MPI process.  This
+should not happen.
+
+Your Open MPI job may now hang or fail.
+
+  Local host: haskell
+  PID:        33630
+  Message:    connect() to 10.205.10.23:1031 failed
+  Error:      Operation now in progress (115)
+--------------------------------------------------------------------------
+srun: error: haskell: task 1: Segmentation fault
+slurmstepd-haskell: error:  mpi/pmix_v5: _errhandler: haskell [0]: pmixp_client_v2.c:211: Error handler invoked: status = -61, source = [slurm.pmix.25502.25:1]
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-haskell: error: *** STEP 25502.25 ON haskell CANCELLED AT 2026-10-29T01:03:33 ***
+srun: error: julia: tasks 4-7: Killed
+srun: error: haskell: tasks 0,2-3: Killed
+STEP FAILED: r8t4_dynamic_b64_ucx_rb1 rep 3 (exit 139)
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 2). Job step may never run.
+mpi: ranks=8 nodes=2 threads=4 dist=block V=918 A=1000 T=5040 load=0.07s compute=11.583s rank-imbalance=1.493 cscv=asset 5.556s (comm 0.672s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 2). Job step may never run.
+mpi: ranks=8 nodes=2 threads=4 dist=cyclic V=918 A=1000 T=5040 load=0.07s compute=8.041s rank-imbalance=1.014 cscv=asset 9.919s (comm 0.978s, 404 collectives) pbo=0.2534 hash=675c797bf820f971
+25 MPI runs; median over repetitions; speedups vs the 1 rank x 1 thread run
+  RxT   nodes     dist  batch    net rb  n   sweep_s  spread  r-imb   cscv_s  comm_s  S_sweep  S_cscv     pbo
+  8x4       2    block     64    ucx  1  2    11.594    0.2%  1.498    5.639   0.880      nan     nan  0.2534
+  4x8       2    block     64    ucx  1  3    10.447    3.4%  1.335    5.598   0.692      nan     nan  0.2534
+  2x16      2    block     64    ucx  1  3     8.142    1.5%  1.013    5.976   0.783      nan     nan  0.2534
+  8x4       2   cyclic     64    ucx  1  3     8.156    3.0%  1.024    9.919   1.073      nan     nan  0.2534
+  4x8       2   cyclic     64    ucx  1  3     8.011    0.7%  1.018   10.058   1.078      nan     nan  0.2534
+  2x16      2   cyclic     64    ucx  1  3     8.027    1.7%  1.009   10.389   0.880      nan     nan  0.2534
+  8x4       2  dynamic     64    ucx  1  2     8.024    0.1%  1.011    9.635   1.096      nan     nan  0.2534
+  4x8       2  dynamic     64    ucx  1  3     7.949    0.3%  1.004    9.822   0.730      nan     nan  0.2534
+  2x16      2  dynamic     64    ucx  1  3     7.986    0.5%  1.003   10.238   0.764      nan     nan  0.2534
+results hash and PBO identical across all runs
+done: results/scaling/mpi_2node_ucx/haskell_25502

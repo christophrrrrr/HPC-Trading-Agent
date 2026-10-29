@@ -41,7 +41,7 @@ def host(d: Path) -> str:
     return d.name.split("_")[0]
 
 
-def bars(ax, groups, labels, values, errs, colors, fmt="{:.1f}"):
+def bars(ax, groups, labels, values, errs, colors, fmt="{:.1f}", annotate=True):
     """Grouped horizontal-free vertical bars with a 2px gap; values labelled on top."""
     n = len(labels)
     width = 0.8 / n
@@ -51,60 +51,68 @@ def bars(ax, groups, labels, values, errs, colors, fmt="{:.1f}"):
         ax.bar(pos, val, width=width * 0.92, color=colors[i], label=lab, yerr=err,
                error_kw=dict(ecolor=INK2, lw=1, capsize=2))
         for p, v in zip(pos, val):
-            if np.isfinite(v):
+            if annotate and np.isfinite(v):
                 ax.text(p, v, fmt.format(v), ha="center", va="bottom", fontsize=6.5, color=INK)
     ax.set_xticks(x, groups)
     ax.grid(axis="x", visible=False)
 
 
 def hybrid(dirs: list[Path], out: Path) -> None:
-    """Ranks x threads at 32 cores on one node: sweep and CSCV time, one bar per node type."""
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.0))
-    data = {}
-    for d in dirs:
-        cfgs = [c for c in aggregate_mpi(load_mpi_runs(d)) if c.cores == 32 and c.key[2] == 1]
-        data[host(d)] = sorted(cfgs, key=lambda c: c.key[0])
-    hosts = list(data)
-    groups = [f"{c.key[0]}×{c.key[1]}" for c in data[hosts[0]]]
-    for ax, what, title in ((axes[0], "sweep", "backtest sweep"), (axes[1], "cscv", "CSCV / PBO (asset level)")):
-        vals, errs = [], []
-        for h in hosts:
-            cs = data[h]
-            if what == "sweep":
-                vals.append([c.sweep_med for c in cs])
-                errs.append([[c.sweep_med - c.sweep_min for c in cs], [c.sweep_max - c.sweep_med for c in cs]])
-            else:
-                vals.append([c.cscv_med for c in cs])
-                errs.append(None)
-        bars(ax, groups, hosts, vals, errs, SERIES)
-        ax.set_title(f"{title}, 32 cores", color=INK, loc="left")
-        ax.set_xlabel("MPI ranks × OpenMP threads")
-    axes[0].set_ylabel("time [s] (median of reps)")
-    axes[0].legend(loc="upper left")
+    """Ranks x threads at 32 cores on one node: sweep time per node type, and CSCV time with and
+    without the strategy rebalance (jobs run both settings, interleaved)."""
+    fig, axes = plt.subplots(1, 2, figsize=(8.8, 3.1), gridspec_kw=dict(width_ratios=[1.2, 1.5]))
+    cfgs = {host(d): [c for c in aggregate_mpi(load_mpi_runs(d)) if c.cores == 32 and c.key[2] == 1] for d in dirs}
+    hosts = list(cfgs)
+    shapes = sorted({(c.key[0], c.key[1]) for cs in cfgs.values() for c in cs})
+    groups = [f"{R}×{T}" for R, T in shapes]
+
+    def pick(h, R, T, rb):
+        m = [c for c in cfgs[h] if (c.key[0], c.key[1], c.key[6]) == (R, T, rb)]
+        return m[0] if m else None
+
+    vals = [[pick(h, R, T, True).sweep_med for R, T in shapes] for h in hosts]
+    bars(axes[0], groups, hosts, vals, [None] * len(hosts), SERIES)
+    axes[0].set_title("backtest sweep", color=INK, loc="left")
+    axes[0].set_ylabel("time [s] (median of 3 reps)")
+
+    labels, vals, colors = [], [], []
+    for i, h in enumerate(hosts):
+        for rb in (False, True):
+            labels.append(f"{h}, {'rebalanced' if rb else 'as swept'}")
+            vals.append([pick(h, R, T, rb).cscv_med for R, T in shapes])
+            colors.append(SERIES[i] if rb else SERIES[i] + "70")
+    bars(axes[1], groups, labels, vals, [None] * len(labels), colors, annotate=False)
+    axes[1].set_title("CSCV / PBO, 918k strategies × 12,870 splits", color=INK, loc="left")
+    for ax in axes:
+        ax.set_xlabel("MPI ranks × OpenMP threads (32 cores, 1 node)")
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), fontsize=7, ncol=2)
     save(fig, out, "mpi_hybrid_matrix")
 
 
 def twonode(dirs: list[Path], out: Path) -> None:
-    """2 nodes (16 + 16 cores): sweep time per distribution and transport, per ranks x threads."""
-    cfgs = [c for d in dirs for c in aggregate_mpi(load_mpi_runs(d))]
+    """2 nodes (16 + 16 cores): sweep and CSCV time per work distribution and network transport."""
+    cfgs = [c for d in dirs for c in aggregate_mpi(load_mpi_runs(d)) if c.key[2] == 2]
     shapes = sorted({(c.key[0], c.key[1]) for c in cfgs})
     combos = [(dist, tr) for tr in ("tcp20", "ucx") for dist in ("block", "cyclic", "dynamic")
               if any(c.key[3] == dist and c.key[5] == tr for c in cfgs)]
-    fig, ax = plt.subplots(figsize=(7.4, 3.0))
-    vals = []
-    for dist, tr in combos:
-        row = []
-        for R, T in shapes:
-            m = [c for c in cfgs if (c.key[0], c.key[1], c.key[3], c.key[5]) == (R, T, dist, tr)]
-            row.append(m[0].sweep_med if m else np.nan)
-        vals.append(row)
-    colors = [SERIES[i % 3] if tr == "tcp20" else SERIES[i % 3] + "88" for i, (_, tr) in enumerate(combos)]
-    bars(ax, [f"{R}×{T}" for R, T in shapes], [f"{d}, {'TCP 10.205.20' if t == 'tcp20' else 'UCX default'}"
-                                               for d, t in combos], vals, [None] * len(combos), colors)
-    ax.set_ylabel("sweep time [s]")
-    ax.set_xlabel("MPI ranks × OpenMP threads (half the ranks on julia, half on haskell)")
-    ax.set_title("2 nodes, 32 cores: work distribution and network transport", color=INK, loc="left")
-    ax.legend(ncol=2, fontsize=7, loc="upper left")
+    fig, axes = plt.subplots(1, 2, figsize=(8.0, 3.2), sharey=True)
+    for ax, what, title in ((axes[0], "sweep", "backtest sweep"), (axes[1], "cscv", "CSCV incl. rebalance")):
+        vals = []
+        for dist, tr in combos:
+            row = []
+            for R, T in shapes:
+                m = [c for c in cfgs if (c.key[0], c.key[1], c.key[3], c.key[5]) == (R, T, dist, tr)]
+                row.append((m[0].sweep_med if what == "sweep" else m[0].cscv_med) if m else np.nan)
+            vals.append(row)
+        colors = [SERIES[["block", "cyclic", "dynamic"].index(d)] + ("" if t == "tcp20" else "70") for d, t in combos]
+        labels = [f"{d}, {'TCP 10.205.20' if t == 'tcp20' else 'UCX default'}" for d, t in combos]
+        bars(ax, [f"{R}×{T}" for R, T in shapes], labels, vals, [None] * len(combos), colors, annotate=False)
+        ax.set_title(f"{title}", color=INK, loc="left")
+    axes[0].set_ylabel("time [s] (median of reps)")
+    for ax in axes:
+        ax.set_xlabel("MPI ranks × OpenMP threads (16 + 16 cores)")
+    handles, labs = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labs, ncol=3, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, 0.0))
     save(fig, out, "mpi_two_node")
 
 
@@ -124,6 +132,8 @@ def batch(dirs: list[Path], out: Path) -> None:
             i += 1
     ax.set_xscale("log", base=2)
     ax.set_yscale("log")
+    ticks = [1, 4, 16, 64, 256, 1024]
+    ax.set_xticks(ticks, [str(t) for t in ticks])
     ax.set_xlabel("CSCV splits per collective (batch size B)")
     ax.set_ylabel("time in collectives [s] (max over ranks)")
     ax.set_title("CSCV communication: 2·⌈12,870 / B⌉ allreduces", color=INK, loc="left")

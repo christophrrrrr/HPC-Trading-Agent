@@ -299,7 +299,7 @@ int main(int argc, char** argv) {
       }
       MPI_Barrier(MPI_COMM_WORLD);
       const auto k0 = clk::now();
-      if (a.cscv_rebalance) in = cscv_rebalance(in, MPI_COMM_WORLD);
+      if (a.cscv_rebalance && size > 1) in = cscv_rebalance(in, MPI_COMM_WORLD);  // no-op for 1 rank
       const auto k1 = clk::now();
       cs = cscv_mpi(in, MPI_COMM_WORLD, a.cscv_batch);
       cscv_wall = secs(k0, clk::now());
