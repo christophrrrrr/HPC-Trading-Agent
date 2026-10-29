@@ -4,6 +4,7 @@
 #   2. compile hpcta_cuda inside the course CUDA container for this node's GPU (cuda-exec nvcc -arch=native)
 #   3. run float32 (block sizes 64/128/256) and float64, 3 repetitions each
 #   4. import the outputs and compare with the naive CPU reference (decision agreement, PBO)
+#   5. the same with the OpenACC port (NVHPC nvc++ -acc)
 # Submit from the repository root (after slurm/build.sbatch, which builds the CPU reference):
 #   sbatch -p gpu --gres=gpu:1 -w haskell slurm/gpu_bench.sbatch          # RTX 6000 Ada (sm_89)
 #   sbatch -p gpu --gres=gpu:1 -w julia   slurm/gpu_bench.sbatch          # RTX PRO 6000 Blackwell (sm_120)
@@ -59,4 +60,24 @@ for prec in float double; do
     --data "$SH/data.h5" --out "$SH/cuda_${prec}.h5"
   python -m hpcta compare "$SH/cpu_naive.h5" "$SH/cuda_${prec}.h5" --json "$OUT/agreement_${prec}.json"
 done
+
+# OpenACC port (NVHPC; in a subshell because the module puts /usr/bin ahead of the EESSI compat layer).
+if [ "${OPENACC:-1}" = 1 ]; then
+  ( module purge; module load nvhpc/25.7
+    nvc++ -O3 -std=c++17 -acc -gpu=ccnative -Mnofma -Minfo=accel src/engine/openacc/hpcta_acc.cpp -o "$SH/hpcta_acc" ) \
+    > "$OUT/acc_build.txt" 2>&1 || { echo "OpenACC build failed"; tail -20 "$OUT/acc_build.txt"; }
+  if [ -x "$SH/hpcta_acc" ]; then
+    for prec in float double; do
+      run="$SH/acc_${prec}"
+      mkdir -p "$run"
+      ( module purge; module load nvhpc/25.7
+        "$SH/hpcta_acc" --bundle "$SH/bundle" --out "$run" --precision "$prec" --reps "$REPS" ) || echo "OpenACC $prec failed"
+      [ -f "$run/run.json" ] || continue
+      cp "$run/run.json" "$OUT/openacc_${prec}.json"
+      python -m hpcta import-bundle --bundle "$SH/bundle" --run "$run" --variants "$SH/variants.h5" \
+        --data "$SH/data.h5" --out "$SH/acc_${prec}.h5"
+      python -m hpcta compare "$SH/cpu_naive.h5" "$SH/acc_${prec}.h5" --json "$OUT/agreement_openacc_${prec}.json"
+    done
+  fi
+fi
 echo "done: $OUT"
