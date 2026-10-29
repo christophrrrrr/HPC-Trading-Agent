@@ -38,7 +38,8 @@ for bit against a NumPy reference, runs with OpenMP, MPI (hybrid, on one or two 
 OpenACC). On 32 cores the sweep reaches 29--31\x\ over the serial engine; algorithmic and layout
 optimizations add another 4.5\x, giving 130\x\ over the naive serial baseline. A distributed CSCV over
 918{,}000 candidate strategies and 12{,}870 splits takes 5\,s instead of 134\,s. On 26 years of US
-stocks, picking the best single stock\,\x\,strategy in-sample is overfit 80\% of the time.
+stocks, picking the best single stock\,\x\,strategy in-sample is overfit 80\% of the time, and
+walk-forward agents that select less (equal weight, online Hedge) beat the best-backtest rule out of sample.
 \end{abstract}
 
 % ------------------------------------------------------------------------------------------------
@@ -237,13 +238,29 @@ Parallel HDF5 & no & no & results are 0.3\,GB, gather + serial write is enough \
 
 % ------------------------------------------------------------------------------------------------
 \section{Scientific result}
-On the real panels (918 variants), PBO at the \emph{portfolio} level is 0.13 for stocks and 0.05 for
-crypto, but at the \emph{asset} level---choosing the best single stock\,\x\,strategy, the way many
-backtests are presented---it is \textbf{0.80}: the IS winner lands below the OOS median 80\% of the time.
-The best stock strategy (Sharpe 0.78, long-only trend filter) has a Deflated Sharpe of 0.11 and the best
-crypto strategy (Sharpe 1.46) one of 0.00: after accounting for 918 trials neither is significant.
-The equity data is survivorship-biased (35\% of historical S\&P\,500 tickers missing), which a
-survivorship-free source would fix.
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{agents.pdf}
+\caption{Walk-forward selection agents on the real panels (training 2 years / 90 days, rebalance
+quarterly / weekly, 5-bar embargo). Left: OOS Sharpe per agent configuration; the orange tick is the
+in-sample Sharpe of what the agent picked. Right: OOS equity of the main agents.}
+\label{fig:agents}
+\end{figure}
+On the real panels (918 variants) CSCV gives a PBO of 0.13 (stocks) and 0.05 (crypto) at the
+\emph{portfolio} level, but \textbf{0.80} at the \emph{asset} level: choosing the best single
+stock\,\x\,strategy, the way many backtests are presented, lands below the OOS median 80\% of the time.
+The best variants (Sharpe 0.78 for stocks, 1.46 for crypto) have Deflated Sharpe Ratios of 0.11 and 0.00:
+after 918 trials neither is significant.
+
+Walk-forward agents turn this into a selection question (Fig.~\ref{fig:agents}). On stocks the ranking
+is monotone in how aggressively an agent selects: the trailing best backtest (in-sample Sharpe 1.53)
+earns 0.37 out of sample, top-5/20/50 earn 0.42/0.53/0.57, equal weight over all variants 0.66 with the
+smallest drawdown (13\%), and online Hedge 0.53--0.69. Which agent configuration is best is itself a coin
+flip (PBO across the 8 configurations: 0.52). On crypto the best backtest collapses from 3.74 in-sample
+to 0.15 (\(-25\%\) total) while Hedge reaches 0.52--0.92, and here the choice among agents is robust
+(PBO 0.11). Switching costs between variants are not charged, and the equity universe is
+survivorship-biased (35\% of historical S\&P\,500 tickers missing), so absolute numbers are optimistic;
+the \emph{ordering}---selection hurts, averaging and regret-bounded online weighting help---is the result.
 
 % ------------------------------------------------------------------------------------------------
 \section{Conclusions}
@@ -256,7 +273,7 @@ slower path); a pipeline with two phases needs two decompositions; bit-reproduci
 summation order (NumPy's changes between versions), no FMA contraction, and tolerance for transcendental
 functions; free market data reuses tickers. \textbf{Limitations}: two shared nodes, Ethernet only, no
 hardware counters, survivorship-biased equities. \textbf{Next steps}: GPU measurements, survivorship-free
-equities, selection agents (top-$k$, online ensembles) scored by PBO/DSR, MareNostrum\,5.
+equities, switching costs for the agents, a learned (L3) agent, MareNostrum\,5.
 
 \paragraph{Reproducibility.} Code, configuration, Slurm scripts, raw timing JSONs and logs are in the
 repository; \texttt{REPRODUCE.md} lists the command (and our Slurm job ID) behind every figure and table. CI builds all CPU

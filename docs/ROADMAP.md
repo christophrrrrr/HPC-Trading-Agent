@@ -52,7 +52,7 @@
 
 ## Phase 5 — Science: strategies, agents, real data
 - [ ] Full v1 strategy library + overlays; big sweeps on Binance + equities
-- [ ] Agents L0 → L1 → L2 (Hedge/EG); walk-forward with purge/embargo; PBO/DSR of each agent
+- [x] Agents L0 → L1 → L2 (Hedge); walk-forward with embargo; DSR per agent + PBO across agents (jobs 25538/25539)
 - [ ] Stretch: L3 PyTorch meta-learner on GPU; pairs trading; Reality Check/SPA bootstrap
 
 **Exit:** a defensible scientific result: how overfit naive selection is vs ensembles.

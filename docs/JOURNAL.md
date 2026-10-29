@@ -422,3 +422,34 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   was added to the spec and all implementations (ENGINE.md §5). After it: crypto 99.73% identical,
   PBO identical, the same best strategy in all 12,870 splits (job 25526). Python ↔ C++ stay bit-identical
   (job 25522).
+
+### 2026-10-29 — Selection agents: selecting less beats selecting the best            [type: experiment]
+- Tried: walk-forward agents on the sweep's portfolio returns (`src/hpcta/agents.py`, jobs 25538 stocks,
+  25539 crypto):
+  - L0: the trailing best Sharpe;
+  - L1: equal weight on the top-k (k = 5, 20, 50), plus equal weight over all 918 variants;
+  - L2: Hedge (multiplicative weights over variants, updated every bar).
+
+  Training windows are 2 years (stocks) / 90 days (crypto), rebalancing is quarterly / weekly, with a
+  5-bar embargo. Each configuration counts as a trial (DSR with N = 8, and a PBO across the
+  configurations' OOS series).
+- Failure → fix: the first η grid (0.5–8) saturated Hedge: weight turnover of ~6.7 per rebalance, and
+  identical results for every η. The textbook rate η = √(8 ln N / T) maps to ≈ 0.01 in our units (η per
+  typical |return|), so the grid became {0.003, 0.01, 0.03}.
+- Result:
+
+  | agent | stocks OOS SR (IS SR of pick) | crypto OOS SR (IS SR of pick) |
+  |---|---|---|
+  | best (L0) | 0.37 (1.53) | 0.15 (3.74), −25% total |
+  | top 5 / 20 / 50 | 0.42 / 0.53 / 0.57 | 0.31 / 0.24 / 0.20 |
+  | equal weight | 0.66, max DD 13% | 0.49 |
+  | Hedge η = 0.003 / 0.01 / 0.03 | 0.69 / 0.64 / 0.53 | 0.92 / 0.52 / 0.59 |
+  | PBO across the 8 configurations | 0.52 | 0.11 |
+
+- Interpretation: on stocks, OOS performance falls monotonically with selection intensity. The best
+  backtest keeps a quarter of its in-sample Sharpe; averaging and regret-bounded online weighting do best.
+  Which agent is best is a coin flip (PBO 0.52), so no agent "wins" reliably. On crypto Hedge is
+  consistently ahead (PBO 0.11). Caveats: switching costs between variants are not charged, and the
+  equities are survivorship-biased. The ordering, not the level, is the finding. This matches the
+  hypothesis in VISION §3.
+- Next: charge switching costs, test on survivorship-free data, and an L3 (learned) agent as a stretch.
