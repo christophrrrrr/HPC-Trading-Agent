@@ -10,84 +10,70 @@ If a checklist item and the original text disagree, the original text is correct
 
 ## Part A — Compliance checklist
 
-Status: `[ ]` open · `[~]` in progress · `[x]` done. Add the evidence (a file path or job ID) next to each item when you tick it.
+Status: `[ ]` open · `[~]` in progress · `[x]` done. Each ticked item names its evidence (file or Slurm job).
+Audited 2026-10-29.
 
 ### A1. Core requirements (§1, §2, §4B)
-- [ ] **R1** Build or adapt a realistic computational application
-- [ ] **R2** Establish a serial / single-resource **baseline**
-- [ ] **R3** Run **all significant workloads through Slurm** (`sbatch` / `srun`). Nothing heavy runs on the login node
-- [ ] **R4** Make meaningful use of **at least two HPC approaches** (MPI, OpenMP, CUDA, OpenACC, HPC libraries/frameworks)
-- [ ] **R5** Experiment with **at least one additional HPC technology** that is *not* part of the main implementation. A negative result is fine if we explain what we tried, what happened and why
-- [ ] **R6** Demonstrate parallel execution
-- [ ] **R7** Run on **more than one compute node** when appropriate for the technology
-- [ ] **R8** Demonstrate reproducible execution
-- [ ] **R9** Application runs correctly on the **SciTech cluster**
+- [x] **R1** Realistic application: backtest sweep + CSCV/PBO + walk-forward agents on real US stocks and crypto (`src/`, report §1–2)
+- [x] **R2** Serial baseline: NumPy reference (25428/25429) and serial C++ (25438–25440); `results/baseline/`
+- [x] **R3** Everything heavy through Slurm: `slurm/*.sbatch`, 67 jobs in `results/slurm/sacct.csv`; builds run on compute nodes (`slurm/build.sbatch`)
+- [x] **R4** Two+ HPC approaches: OpenMP + MPI (hybrid) in the final engine, CUDA on the GPU (report §3, tech matrix)
+- [x] **R5** Additional technologies: OpenACC (works, 2.6× slower than CUDA), UCX (rejected: 50× slower path), Python/Numba (pivot P1) — report §8, journal
+- [x] **R6** Parallel execution: OpenMP/MPI scaling (25449/25450, 25491/25492), GPU (25537, 25556)
+- [x] **R7** More than one node: two-node MPI runs (25501, 25502), report Fig. 2
+- [x] **R8** Reproducible execution: provenance in every JSON, `REPRODUCE.md`, order-independent results hashes, `slurm/repro_check.sbatch`
+- [x] **R9** Runs correctly on SciTech: cluster test jobs (25522, 25577: 19 + 78 tests pass)
 
 ### A2. Experiments (§4C)
-- [ ] **E1 Baseline**: measure the initial implementation (e.g. 1 core / 1 thread / 1 rank / unoptimized)
-- [ ] **E2 Scaling**: vary resources (cores, threads, ranks, ranks × threads, 1 vs 2 nodes, CPU vs GPU, problem size…). Pick configurations that *explain* the behaviour
-- [ ] **E3 Sensitivity**: vary **at least one** important application or system parameter
-- [ ] **E4 Optimization**: at least one *meaningful* change, with a **before vs after** comparison
+- [x] **E1 Baseline**: 1 core / unoptimised: naive serial 242.5 s (25517), Python reference (25428)
+- [x] **E2 Scaling**: threads 1–64 (strong + weak), ranks × threads, 1 vs 2 nodes, CPU vs GPU, block sizes, problem size (`slurm/gpu_profile.sbatch`, pending GPU)
+- [x] **E3 Sensitivity**: OpenMP schedules (25448/25451), CSCV batch size, transport, rebalance; application: costs 0–20 bp and CSCV blocks S = 8–20 (25613, `docs/figures/sensitivity.pdf`)
+- [x] **E4 Optimization**: before/after table in report §7 (dynamic scheduling, layout, O(1) windows, CSCV sufficient statistics, rebalance, transport, OpenACC mapping)
 
 ### A3. Metrics (§5)
-- [ ] **M1** Wall-clock execution time
-- [ ] **M2** Speedup
-- [ ] **M3** Parallel efficiency (where appropriate)
-- [ ] **M4** Resource configuration recorded for every run
-- [ ] **M5** Extra metrics where useful (throughput, memory, bandwidth, comm time, I/O time, CPU↔GPU transfer, app-specific rates such as backtests/s)
-- [ ] **M6** Use Slurm tooling (`squeue`, `sacct`, `scontrol`, `sstat`) where useful
+- [x] **M1** Wall-clock time: every run JSON (`timings`)
+- [x] **M2** Speedup: `scaling.csv` files, Figs. 1–2, optimisation ladder
+- [x] **M3** Parallel efficiency: strong/weak scaling (Fig. 1), rank imbalance
+- [x] **M4** Resource configuration per run: Slurm variables, CPU set, modules in each JSON and log header
+- [x] **M5** Extra metrics: bar-updates/s, strategy-splits/s, STREAM bandwidth, comm time, CPU↔GPU transfer, per-thread busy time, peak RSS (`results/slurm/summary.txt`)
+- [x] **M6** Slurm tooling: `scontrol` in every job header, `sacct` accounting (`tools/slurm_accounting.sh`), `squeue`
 
 ### A4. Profiling & bottleneck (§6)
-- [ ] **P1** Use at least one profiling / performance-analysis tool (perf, LIKWID, PAPI, Nsight, nvidia-smi, timers, MPI timers…)
-- [ ] **P2** Identify **at least one important bottleneck**
-- [ ] **P3** Present the **evidence** for the conclusion
+- [x] **P1** Tools: application/MPI timers, per-thread busy time, STREAM, `-Minfo=accel`, `ptxas -v`, nvidia-smi; Nsight Compute job written (`slurm/gpu_profile.sbatch`, waiting for a GPU). perf/LIKWID blocked (`perf_event_paranoid=4`)
+- [x] **P2** Bottlenecks: load imbalance, algorithmic window cost (compute-bound), network path, CSCV dominating after the kernel optimisation
+- [x] **P3** Evidence: Figs. 3–4 (variant costs, roofline, thread busy time), `docs/figures/time_breakdown.pdf`, probe jobs
 
 ### A5. Repository (§4A, §8)
-- [ ] **G1** Structure: `src/ env/ slurm/ data/ results/ docs/ README.md`
-- [ ] **G2** Source code
-- [ ] **G3** Compilation / build instructions
-- [ ] **G4** Slurm scripts
-- [ ] **G5** Software / module versions
-- [ ] **G6** Compiler flags
-- [ ] **G7** Dependencies
-- [ ] **G8** Small reproducible input data, plus scripts to obtain the large data (no large datasets in the repo)
-- [ ] **G9** Scripts used to generate results (CSV, plots)
-- [ ] **G10** Relevant job logs
-- [ ] **G11** `REPRODUCE.md` with the exact commands to reproduce the main experiments
-- [ ] **G12** For every reported result, record: Git commit/tag, compiler, flags, libraries, module versions, Python/package versions, random seeds, Slurm resource request, dataset/input, exact command line, important env vars
-- [ ] **G13** Another group can reproduce our main result
-- [ ] **G14** Repository is **accessible to the instructor** (repo is currently private, so add the instructor as a collaborator or make it public)
-- [ ] **G15** Final presentation slides committed to the repo
+- [x] **G1** Structure: `src/ env/ slurm/ data/ results/ docs/ README.md` (+ `configs/ tools/ tests/`)
+- [x] **G2** Source code: `src/engine` (C++/CUDA/OpenACC), `src/hpcta` (Python)
+- [x] **G3** Build instructions: `README.md`, `REPRODUCE.md` §0, `CMakePresets.json`
+- [x] **G4** Slurm scripts: `slurm/`
+- [x] **G5** Module versions: `env/scitech/modules.sh`, `LOADEDMODULES` in every JSON
+- [x] **G6** Compiler flags: `cxx_flags` in every JSON, `CMakeLists.txt`, GPU build lines in `slurm/gpu_bench.sbatch`
+- [x] **G7** Dependencies: `pyproject.toml`, `env/`
+- [x] **G8** Small reproducible input (seeded synthetic market, hashes in `inputs.sha256`) + scripts for large data (`python -m hpcta data-fetch/data-build`, manifests in `data/manifests/`)
+- [x] **G9** Result-generating scripts: `tools/plot_*.py`, `python -m hpcta scaling-summary`
+- [x] **G10** Job logs: `results/logs/`
+- [x] **G11** `REPRODUCE.md` with commands and our job IDs
+- [x] **G12** Provenance per result: C++ JSONs (git SHA, compiler, flags, HDF5, env, Slurm, command, results hash); Python JSONs (`meta`: git SHA, Python/NumPy/h5py, command, input hashes)
+- [x] **G13** Another group can reproduce: verified from a fresh clone (25576–25578: REPRODUCED)
+- [ ] **G14** Instructor access: make the repository public at submission
+- [~] **G15** Slides committed (`docs/slides/`); visual check pending (LibreOffice)
 
 ### A6. Technical report (§3, §9) — 5–7 pages incl. figures
-- [ ] 1. Problem and motivation
-- [ ] 2. Application architecture
-- [ ] 3. HPC implementation (technologies, parallelization strategy, Slurm execution)
-- [ ] 4. Experimental methodology (hardware, configurations, datasets, measurement procedure)
-- [ ] 5. Results (times, speedup, efficiency, scaling plots)
-- [ ] 6. Bottleneck analysis
-- [ ] 7. Optimization (before/after)
-- [ ] 8. Technology exploration, **including the technology matrix table** (Technology · Tested · Used in final · Main observation)
-- [ ] 9. Conclusions (findings, limitations, lessons learned, next steps)
-- [ ] Reproducibility section (repo link, source, config, Slurm scripts, instructions). Required by the Q2 submission list
-- [ ] **Interpret the graphs** instead of only showing them
+- [x] 1–9 all sections present (`docs/report/main.tex`, 7 pages + EuroHPC page + references)
+- [x] Technology matrix table (§8)
+- [x] Reproducibility section (§10)
+- [x] Graphs interpreted in the text
+- [~] Open: GPU profiling and problem-size results (job 25573), Ada OpenACC after the fix (25557)
 
 ### A7. EuroHPC scale-up plan (§10) — 1–2 pages
-- [ ] Why a larger system helps
-- [ ] Target EuroHPC system type
-- [ ] CPU and/or GPU requirements
-- [ ] Approximate number of nodes
-- [ ] Memory requirements
-- [ ] Expected run duration
-- [ ] Number of experiments
-- [ ] Software requirements
-- [ ] Expected scaling challenges
-- [ ] Support needed
-- [ ] Estimated compute request (e.g. `8 nodes × 2 h × 20 runs = 320 node-hours`), **justified with evidence from our experiments**
+- [x] Why, target system (MN5 GPP + ACC), CPU/GPU requirements, nodes, memory, duration, number of experiments, software, scaling challenges, support
+- [x] Compute request justified by measured throughput: 800 GPP + 80 ACC node-hours
 
 ### A8. Presentation (§11)
-- [ ] ~5 slides, 5 minutes: problem & app · HPC architecture & tech · performance/scaling · bottleneck & optimization · lessons + EuroHPC
-- [ ] Focus on results and interpretation, not implementation details
+- [x] 1 title + 5 slides in the suggested order, results-focused, speaker notes (`docs/slides/`)
+- [~] Visual QA and PDF copy (needs LibreOffice)
 
 ### A9. Submissions
 | Part | File | Answer-field text | Status |
@@ -96,18 +82,18 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done. Add the evidence (a file 
 | Part 2 Final | `Group06_Part2_Final_Report.pdf` (report + EuroHPC plan + appendices, one PDF) | "Part 2 PDF attached." | ⬜ |
 
 ### A9b. Professor's verbal guidance (not in the written brief)
-- [ ] **X1** The main focus of the grade is the **HPC part**, not the agent's trading results (feedback on the proposal)
-- [ ] **X2** Document **what worked, what didn't, and how we changed and pivoted** → [`JOURNAL.md`](JOURNAL.md), summarised in report §8–9
+- [x] **X1** Grade focus is the HPC part: report §3–8 carry the HPC work; the science is one section
+- [x] **X2** What worked, what didn't, pivots: [`JOURNAL.md`](JOURNAL.md), summarised in report §8–10
 
 ### A10. Milestones (§16) — dates come from Blackboard
 | # | Milestone | Date | Status |
 |---|---|---|---|
 | M1 | Project idea + ~200-word description | before Session 11 | ✅ |
-| M2 | Working baseline, running through Slurm | TBD | ⬜ |
-| M3 | Parallel version (≥1 HPC technology) | TBD | ⬜ |
-| M4 | Second HPC approach + initial measurements | TBD | ⬜ |
-| M5 | Scaling, profiling and optimization | TBD | ⬜ |
-| Final | Repo + report + EuroHPC plan + slides | TBD | ⬜ |
+| M2 | Working baseline, running through Slurm | — | ✅ |
+| M3 | Parallel version (≥1 HPC technology) | — | ✅ |
+| M4 | Second HPC approach + initial measurements | — | ✅ |
+| M5 | Scaling, profiling and optimization | — | ✅ (GPU profiling pending) |
+| Final | Repo + report + EuroHPC plan + slides | TBD | ⬜ final PDF, public repo |
 
 ---
 
