@@ -96,8 +96,8 @@ python -m hpcta data-build --raw data/raw/binance_1h --kind crypto --top 0 --sta
   --name crypto10_binance_1h --out data/processed/crypto10_binance_1h.h5 --report data/manifests/crypto10_binance_1h.json
 tools/upload_dataset.sh data/processed/us_yahoo_sp500hist_top500.h5      # the job deletes it afterwards
 # on the cluster
-DATASET=us_yahoo_sp500hist_top500 KERNEL=fast sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch   # 25523
-DATASET=crypto10_binance_1h KERNEL=fast sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch         # 25524
+DATASET=us_yahoo_sp500hist_top500 KERNEL=fast sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch   # 25523; agents + buy-and-hold: 25558
+DATASET=crypto10_binance_1h KERNEL=fast sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch         # 25524; agents + buy-and-hold: 25559
 DATASET=... KERNELS="naive fast" REPS=1 STREAM=0 sbatch --export=ALL -w julia slurm/kernel_bench.sbatch       # agreement: 25525, 25526
 ```
 
@@ -107,5 +107,7 @@ committed manifest records what we used.
 ## 6. GPU (CUDA, OpenACC)
 
 ```bash
-sbatch -p gpu --gres=gpu:1 slurm/gpu_bench.sbatch   # builds both engines inside the GPU toolchains, compares with the CPU reference
+sbatch -p gpu --gres=gpu:1 -w julia slurm/gpu_bench.sbatch     # RTX PRO 6000 Blackwell: 25556 (Table 2)
+sbatch -p gpu --gres=gpu:1 -w haskell slurm/gpu_bench.sbatch   # RTX 6000 Ada: 25537 (OpenACC before the mapping fix), 25557
+# both build the CUDA and OpenACC engines inside their toolchains and compare with the CPU reference
 ```

@@ -457,3 +457,45 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   bar). Stocks: best 0.33, top 5/20/50 0.39/0.50/0.55, equal 0.66, Hedge 0.68/0.62/0.50, PBO across
   agents 0.42. Crypto: best 0.09 (−41% total), equal 0.49, Hedge 0.88/0.45/0.53, PBO 0.10. Same
   ordering, so the conclusion is robust to switching costs.
+
+### 2026-10-29 — GPUs: CUDA 24× the CPU; an OpenACC loop-mapping trap            [type: experiment]
+- Tried: the standalone CUDA and OpenACC engines on both GPU types (job 25537, RTX 6000 Ada; job 25556,
+  RTX PRO 6000 Blackwell), against the naive and O(1) CPU kernels on the same node. Synthetic problem:
+  918 × 1,000 × 5,040.
+- Result:
+  - CUDA float32 takes 0.056 s for the kernel plus 0.021 s for transfers. That is 24× the 32-core O(1)
+    CPU engine (1.86 s) and 3,100× the naive serial engine.
+  - CUDA float64 takes 0.55 s. It is 10× slower because FP64 runs at 1/64 rate on these workstation GPUs.
+  - Block sizes 64/128/256 perform the same. The kernel uses 56–64 registers with no spills.
+  - Float64 block statistics are bit-identical to the CPU. Portfolio returns differ by ≤ 4e-10 relative
+    (summation order).
+  - Float32 changes 86% of the block statistics: decisions near thresholds flip. Yet the PBO is
+    identical (0.348), and the IS-best strategy is the same in 99.9% of the splits.
+- Failure → fix: OpenACC first took 5.4 s, 70× slower than CUDA. `-Minfo=accel` showed why: `parallel
+  loop collapse(2)` mapped (variant, asset) to gangs only, and nvc++ vectorised the short
+  window-refresh loops inside. So each pair got a 128-thread block whose time loop ran on one thread. The
+  fix was `gang vector collapse(2)` plus `loop seq` on every inner loop: 0.148 s on Blackwell, 2.6× CUDA.
+  A larger chunk (256 variants per launch instead of 64) gave another 1.45×, by filling the GPU.
+- Interpretation: on these GPUs, single precision is the right choice for measuring overfitting. Even with
+  directives, you have to read the compiler's mapping report.
+- Next: the Ada rerun with the fixed mapping (25557), and a multi-GPU sweep on MareNostrum 5 (plan).
+
+### 2026-10-29 — Buy-and-hold benchmark; comparison with the literature            [type: analysis]
+- Tried: `buy_and_hold()` holds every universe member long, with the strategies' lag, costs and
+  denominator. It is scored on the agents' OOS bars and is not a trial (jobs 25558/25559).
+- Result: buy-and-hold has OOS Sharpe 0.72 on stocks (the best agent, Hedge, has 0.68) and 0.91 on
+  crypto (Hedge 0.88; its drawdown is 63% vs 81%). **No agent beats buy-and-hold.**
+- Comparison:
+  - The best backtest's haircut is 1.53 → 0.33 (−78%). Suhonen et al. (2017) report a median −73% from
+    backtest to live (−80% for equity strategies) across 215 bank strategies.
+  - McLean & Pontiff (2016) report −26% OOS for published anomalies; ours is larger, as expected for
+    the maximum over 918 unfiltered trials.
+  - Agrees with Sullivan, Timmermann & White (1999) and Bajgrowicz & Scaillet (2012): technical rules
+    lose to buy-and-hold after costs, and the future best rule cannot be picked ex ante.
+  - Equal weight beating selection is the strategy-level version of DeMiguel et al. (2009).
+  - Wiecki et al. (2016) found that IS Sharpe barely predicts OOS (R² < 0.025).
+  - Hudson & Urquhart (2021) found crypto rules profitable, except for Bitcoin OOS. We find no reliably
+    selectable rule.
+- Interpretation: the engine reproduces the published picture, with PBO/DSR numbers on one reproducible
+  grid. The survivorship bias flatters buy-and-hold most, so the comparison is optimistic for the market,
+  not for the strategies.

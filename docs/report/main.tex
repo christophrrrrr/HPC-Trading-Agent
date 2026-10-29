@@ -21,7 +21,8 @@
 
 \title{\textbf{How Overfit Is Your Backtest?}\\[2pt]
 \large Parallel strategy sweeps and Probability-of-Backtest-Overfitting at scale}
-\author{Group 06 --- Christoph Rintz \todo{other members}\\
+\author{Group 06 --- Hernán Chacón Villaverde, Jad El Aawar, Adrià Fijo Garriga,\\
+Alex Antonio Garcia Perdriau, Nicolás González Erales, Christoph Rintz\\[2pt]
 \small Repository: \url{https://github.com/christophrrrrr/HPC-Trading-Agent}}
 \date{\today}
 
@@ -36,10 +37,12 @@ crypto panels and measures how overfit the selection is, using Combinatorially S
 Cross-Validation (CSCV) and the Probability of Backtest Overfitting (PBO). A C++20 engine, validated bit
 for bit against a NumPy reference, runs with OpenMP, MPI (hybrid, on one or two nodes) and on GPUs (CUDA,
 OpenACC). On 32 cores the sweep reaches 29--31\x\ over the serial engine; algorithmic and layout
-optimizations add another 4.5\x, giving 130\x\ over the naive serial baseline. A distributed CSCV over
+optimizations add another 4.5\x, giving 130\x\ over the naive serial baseline. One GPU (CUDA, float32)
+is another 24\x\ faster including transfers, with an identical PBO. A distributed CSCV over
 918{,}000 candidate strategies and 12{,}870 splits takes 5\,s instead of 134\,s. On 26 years of US
-stocks, picking the best single stock\,\x\,strategy in-sample is overfit 80\% of the time, and
-walk-forward agents that select less (equal weight, online Hedge) beat the best-backtest rule out of sample.
+stocks, picking the best single stock\,\x\,strategy in-sample is overfit 80\% of the time;
+walk-forward agents that select less (equal weight, online Hedge) beat the best-backtest rule out of
+sample, but none beats buy-and-hold of the universe, in line with the literature on technical trading.
 \end{abstract}
 
 % ------------------------------------------------------------------------------------------------
@@ -162,6 +165,33 @@ block distribution is 2.4\x\ slower at 32 ranks (rank imbalance 2.48). The distr
 16--32 ranks. The CSCV batch size trades communication against memory: $B=1$ costs 25{,}740
 collectives and 31.6\,s, $B=16$--$64$ is optimal (5.6\,s).
 
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Sweep, 918 variants \x\ 1{,}000 assets \x\ 5{,}040 bars & \textbf{RTX PRO 6000 Blackwell} & \textbf{RTX 6000 Ada} \\
+\midrule
+CPU, O(1) kernel, 32 cores (julia) & \multicolumn{2}{c}{1.86\,s} \\
+CUDA float32 & 0.056 + 0.021\,s & 0.076 + 0.026\,s \\
+CUDA float64 & 0.552 + 0.059\,s & 0.589 + 0.064\,s \\
+OpenACC float32 & 0.148 + 0.011\,s & 5.41\,s$^{a}$ \\
+OpenACC float64 & 0.655 + 0.015\,s & 19.4\,s$^{a}$ \\
+\bottomrule
+\end{tabular}
+\caption{GPU sweep: kernel + host/device transfer time, median of 3. $^{a}$Before the loop-mapping fix
+(Sec.~\ref{sec:opt}).}
+\label{tab:gpu}
+\end{table}
+\paragraph{GPU (Table~\ref{tab:gpu}).} Including transfers, CUDA float32 runs the sweep in 0.077\,s:
+\textbf{24\x\ the optimized CPU engine on 32 cores} and 3{,}100\x\ the naive serial engine. Float64 is
+10\x\ slower because these workstation GPUs execute FP64 at 1/64 of the FP32 rate, leaving 3\x\ over
+the CPU. The kernel needs 56--64 registers without spills, and block sizes 64--256 perform the same.
+Float64 reproduces the CPU's block statistics bit for bit (portfolio returns within $4\cdot10^{-10}$,
+from the summation order). Float32 flips decisions near thresholds and changes 86\% of the block
+statistics, yet the PBO is identical (0.348) and the IS-best strategy is the same in 99.9\% of the
+splits: for measuring overfitting, single precision is enough. The OpenACC port, directives only, ends
+up 2.6\x\ slower than hand-written CUDA.
+
 % ------------------------------------------------------------------------------------------------
 \section{Bottleneck analysis}
 \begin{figure}[!htb]
@@ -203,6 +233,7 @@ O(1) windows & compensated running sums, exact refresh, monotonic deques (1 core
 CSCV sufficient stats & O($N\cdot S$) instead of O($N\cdot T$) per split (Python, $N=200$) & 54.5\,s & 0.81\,s \\
 CSCV rebalance & \texttt{MPI\_Alltoallv} by strategy count (32 ranks, julia) & 6.84\,s & 6.01\,s \\
 MPI transport & ob1/TCP on the fast subnet instead of default UCX (2 nodes, 4 MB) & 23\,MB/s & 1{,}171\,MB/s \\
+OpenACC mapping & \texttt{gang vector} over (variant, asset), inner loops \texttt{seq} (float32) & 5.41\,s & \todo{Ada rerun} \\
 \bottomrule
 \end{tabularx}
 \caption{Optimizations with before/after measurements. Combined: 1.86\,s on 32 cores, \textbf{130\x\
@@ -226,8 +257,8 @@ specification.
 OpenMP & yes & yes & 29--31\x\ on 32 cores; schedule choice matters 2.15\x \\
 MPI (hybrid) & yes & yes & equal to OpenMP inside a node; needed for 2 nodes and the distributed CSCV \\
 UCX transport & yes & no & picked a slow network path (23\,MB/s) and crashed at 16 ranks/node \\
-CUDA & yes & \todo{} & \todo{GPU results; all three GPUs occupied by other jobs so far} \\
-OpenACC (NVHPC) & yes & \todo{} & same algorithm with directives, no atomics \todo{results} \\
+CUDA & yes & yes & 24\x\ the 32-core CPU in float32 incl.\ transfers; FP64 only 3\x\ on these GPUs \\
+OpenACC (NVHPC) & yes & no & directives only, no atomics; 2.6\x\ slower than CUDA once the compiler's loop mapping was corrected \\
 Python/Numba & design & no & little control over scheduling; replaced by C++ (pivot P1) \\
 perf / LIKWID & no & no & unavailable (\texttt{perf\_event\_paranoid=4}); STREAM + timers instead \\
 Parallel HDF5 & no & no & results are 0.3\,GB, gather + serial write is enough \\
@@ -243,7 +274,8 @@ Parallel HDF5 & no & no & results are 0.3\,GB, gather + serial write is enough \
 \includegraphics[width=\linewidth]{agents.pdf}
 \caption{Walk-forward selection agents on the real panels (training 2 years / 90 days, rebalance
 quarterly / weekly, 5-bar embargo, 5\,bp per unit of weight change). Left: OOS Sharpe per agent configuration; the orange tick is the
-in-sample Sharpe of what the agent picked. Right: OOS equity of the main agents.}
+in-sample Sharpe of what the agent picked; dashed: buy-and-hold of the universe. Right: OOS equity of
+the main agents.}
 \label{fig:agents}
 \end{figure}
 On the real panels (918 variants) CSCV gives a PBO of 0.13 (stocks) and 0.05 (crypto) at the
@@ -259,9 +291,24 @@ smallest drawdown (13\%), and online Hedge 0.50--0.68. Which agent configuration
 coin flip (PBO across the 8 configurations: 0.42). On crypto the best backtest collapses from 3.74
 in-sample to 0.09 (\(-41\%\) total) while Hedge reaches 0.45--0.88, and here the choice among agents is
 robust (PBO 0.10). Re-weighting is charged 5\,bp per unit of weight change; without it the ordering is
-identical. The equity universe is survivorship-biased (35\% of historical S\&P\,500 tickers missing), so
-absolute numbers are optimistic;
-the \emph{ordering}---selection hurts, averaging and regret-bounded online weighting help---is the result.
+identical. \textbf{No agent beats buy-and-hold} of the same universe (equal weight, same lag and costs):
+0.72 on stocks and 0.91 on crypto; Hedge comes closest (0.68 / 0.88), with a smaller crypto drawdown
+(63\% vs 81\%). The equity universe is survivorship-biased (35\% of historical S\&P\,500 tickers
+missing), which flatters buy-and-hold most, so absolute numbers are optimistic; the \emph{ordering}---selection
+hurts, averaging and regret-bounded online weighting help---is the result.
+
+\paragraph{Comparison with the literature.} The best backtest's haircut from in-sample to OOS
+(1.53\,$\to$\,0.33, $-78\%$) matches the median 73\% Sharpe decline that Suhonen et al.\ (2017) found
+between backtests and live results of 215 bank-sponsored strategies (80\% for equity strategies). It is
+far larger than the 26\% OOS decay of published anomalies (McLean and Pontiff, 2016), as expected for
+the maximum over 918 unfiltered trials. That the future best rule cannot be picked ex ante, and that
+technical rules on US equities do not beat buy-and-hold after costs, agrees with Sullivan et al.\ (1999)
+and Bajgrowicz and Scaillet (2012). That $1/N$ over strategies beats selecting among them mirrors
+DeMiguel et al.\ (2009) for asset allocation, and the weak link between in-sample and OOS Sharpe matches
+Wiecki et al.\ (2016), who found $R^2<0.025$ over 888 live algorithms. For crypto, Hudson and Urquhart
+(2021) report profitable rules in every class but no OOS predictability for Bitcoin. We likewise find
+no reliably selectable rule: the best backtest collapses, and only diversified agents approach
+buy-and-hold. Our PBO and DSR values put numbers on these findings for a single, reproducible grid.
 
 % ------------------------------------------------------------------------------------------------
 \section{Conclusions}
@@ -273,12 +320,36 @@ through load balance and the choice of network path. \textbf{Lessons} (documente
 slower path); a pipeline with two phases needs two decompositions; bit-reproducibility needs a fixed
 summation order (NumPy's changes between versions), no FMA contraction, and tolerance for transcendental
 functions; free market data reuses tickers. \textbf{Limitations}: two shared nodes, Ethernet only, no
-hardware counters, survivorship-biased equities. \textbf{Next steps}: GPU measurements, survivorship-free
-equities, a learned (L3) agent, MareNostrum\,5.
+hardware counters, survivorship-biased equities. \textbf{Next steps}: survivorship-free
+equities, a learned (L3) agent, multi-GPU sweeps, MareNostrum\,5.
 
 \paragraph{Reproducibility.} Code, configuration, Slurm scripts, raw timing JSONs and logs are in the
 repository; \texttt{REPRODUCE.md} lists the command (and our Slurm job ID) behind every figure and table. CI builds all CPU
 engines and runs the oracle and MPI tests on every push.
+
+{\small
+\paragraph{References.}
+\begin{itemize}[label={}, leftmargin=1em, itemindent=-1em]
+\item Bailey, D.\,H., Borwein, J., López de Prado, M., Zhu, Q.\,J. (2017). The probability of backtest
+  overfitting. \emph{J.\ Computational Finance} 20(4).
+\item Bailey, D.\,H., López de Prado, M. (2014). The deflated Sharpe ratio. \emph{J.\ Portfolio Management} 40(5).
+\item Bajgrowicz, P., Scaillet, O. (2012). Technical trading revisited: false discoveries, persistence
+  tests, and transaction costs. \emph{J.\ Financial Economics} 106(3), 473--491.
+\item DeMiguel, V., Garlappi, L., Uppal, R. (2009). Optimal versus naive diversification: how
+  inefficient is the 1/N portfolio strategy? \emph{Review of Financial Studies} 22(5), 1915--1953.
+\item Freund, Y., Schapire, R.\,E. (1997). A decision-theoretic generalization of on-line learning and
+  an application to boosting. \emph{J.\ Computer and System Sciences} 55(1), 119--139.
+\item Hudson, R., Urquhart, A. (2021). Technical trading and cryptocurrencies. \emph{Annals of
+  Operations Research} 297, 191--220.
+\item McLean, R.\,D., Pontiff, J. (2016). Does academic research destroy stock return predictability?
+  \emph{J.\ Finance} 71(1), 5--32.
+\item Suhonen, A., Lennkh, M., Perez, F. (2017). Quantifying backtest overfitting in alternative beta
+  strategies. \emph{J.\ Portfolio Management} 43(2), 90--104.
+\item Sullivan, R., Timmermann, A., White, H. (1999). Data-snooping, technical trading rule
+  performance, and the bootstrap. \emph{J.\ Finance} 54(5), 1647--1691.
+\item Wiecki, T., Campbell, A., Lent, J., Stauth, J. (2016). All that glitters is not gold: comparing
+  backtest and out-of-sample performance on a large cohort of trading algorithms. SSRN 2745220.
+\end{itemize}}
 
 % ------------------------------------------------------------------------------------------------
 \newpage
@@ -297,7 +368,8 @@ already on SciTech.
 
 \paragraph{Estimate from our measurements.} The O(1) kernel sustains $2.5\cdot10^9$ bar updates/s on
 32 cores ($7.7\cdot10^7$ per core), i.e.\ $\approx8.6\cdot10^9$/s per 112-core node; the distributed
-CSCV processes $2.4\cdot10^9$ strategy-splits/s on 32 cores.
+CSCV processes $2.4\cdot10^9$ strategy-splits/s on 32 cores. One RTX PRO 6000 runs the float32
+sweep at $8.3\cdot10^{10}$ bar updates/s.
 \begin{itemize}
 \item Intraday sweep: $10^4$ variants \x\ $1.2\cdot10^9$ bars $=1.2\cdot10^{13}$ bar updates
   $\Rightarrow\approx 1{,}400$ node-seconds $\approx 0.4$ node-hours per configuration.
@@ -305,9 +377,13 @@ CSCV processes $2.4\cdot10^9$ strategy-splits/s on 32 cores.
   $\Rightarrow\approx 12$ node-seconds per configuration (memory: $N\cdot B\cdot 8$\,B per batch, a few GB).
 \item Study: 4 data sets \x\ 5 cost levels \x\ 2 execution modes \x\ 4 block counts \x\ 3
   repetitions = 480 configurations; walk-forward agents add $\approx$100 rolling windows on the daily sets.
+\item GPU sweep: assuming an H100 at least matches our measured GPU rate, a 4-GPU ACC node does the
+  intraday sweep in $\approx$36\,s instead of 1{,}400 GPP node-seconds. The H100 executes FP64 at half
+  the FP32 rate (1/64 on our GPUs), so float64 sweeps would cost only $\approx$2\x.
 \end{itemize}
-Requested: \textbf{16 GPP nodes \x\ 1\,h \x\ 50 jobs = 800 node-hours}, plus \textbf{4 ACC nodes \x\
-2\,h \x\ 20 jobs = 160 node-hours} for the GPU comparison \todo{refine with GPU throughput}.
+Requested: \textbf{16 GPP nodes \x\ 1\,h \x\ 50 jobs = 800 node-hours} (CSCV, agents, MPI scaling
+studies), plus \textbf{4 ACC nodes \x\ 1\,h \x\ 20 jobs = 80 node-hours}: all 480 sweep configurations
+in float32 and float64 ($\approx$16 node-hours) and multi-GPU scaling runs.
 \paragraph{Scaling challenges.} The sweep is embarrassingly parallel with a 26\x\ cost spread (dynamic
 distribution required, demonstrated); the CSCV needs $2\lceil J/B\rceil$ allreduces and one all-to-all
 rebalance, which on NDR200 (latency $\sim$1\,\textmu s, 25\,GB/s) is far cheaper than on our Ethernet;

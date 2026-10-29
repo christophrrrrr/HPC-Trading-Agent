@@ -44,15 +44,16 @@
 - [x] Opt 1: O(1) rolling windows (before/after): 4.5× serial, 130× vs naive serial at 32 cores (job 25517)
 - [x] Opt 2: dynamic load balancing (before/after): 2.15× at 32 threads (job 25448); MPI dynamic vs block 2.4× (job 25501); CSCV rebalance −10–12%
 - [x] Opt 3: CSCV sufficient-statistics (O(N·T) → O(N·S)) (before/after): 33–67× in Python, identical PBO
-- [~] Opt 4: layout (asset-major) done: eff. 91% → 96% at 32 cores; float32 on the GPU (D14)
-- [~] CUDA kernel written (standalone, raw bundles); waiting for a free GPU (all 3 occupied by other users) [R5]
-- [~] OpenACC port written (NVHPC 25.7 available); runs in the same GPU job [R5]
+- [x] Opt 4: layout (asset-major): eff. 91% → 96% at 32 cores; float32 on the GPU (D14): same PBO, 10× faster than float64
+- [x] CUDA: 0.077 s incl. transfers on the RTX PRO 6000 (24× the 32-core CPU), Ada 0.10 s; PBO identical (jobs 25537, 25556) [R5]
+- [x] OpenACC: 5.4 s → 0.148 s after fixing the loop mapping (gang → gang vector); 2.6× CUDA (jobs 25537, 25556) [R5]
 
 **Exit:** before/after table for each optimization; bottleneck section evidence collected. [E4]
 
 ## Phase 5 — Science: strategies, agents, real data
 - [ ] Full v1 strategy library + overlays; big sweeps on Binance + equities
 - [x] Agents L0 → L1 → L2 (Hedge); walk-forward with embargo; DSR per agent + PBO across agents (jobs 25538/25539)
+- [x] Switching costs + buy-and-hold benchmark (jobs 25558/25559): no agent beats buy-and-hold; compared with the literature in the report
 - [ ] Stretch: L3 PyTorch meta-learner on GPU; pairs trading; Reality Check/SPA bootstrap
 
 **Exit:** a defensible scientific result: how overfit naive selection is vs ensembles.

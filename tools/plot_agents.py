@@ -1,7 +1,7 @@
 """Figure for the selection agents (report section "Scientific result").
 
-    python tools/plot_agents.py --stocks results/real/us_yahoo_sp500hist_top500/julia_25538/agents.json \
-        --crypto results/real/crypto10_binance_1h/julia_25539/agents.json --out docs/figures
+    python tools/plot_agents.py --stocks results/real/us_yahoo_sp500hist_top500/julia_25558/agents.json \
+        --crypto results/real/crypto10_binance_1h/julia_25559/agents.json --out docs/figures
 
 Per data set: OOS Sharpe of every agent configuration with the in-sample Sharpe of what it picked
 (the degradation), and the OOS equity curves of the main agents.
@@ -44,12 +44,15 @@ def panel(ax_bar, ax_eq, res: dict, title: str) -> None:
                    label="in-sample Sharpe of the pick")
     for i in has:
         ax_bar.plot([oos[i], is_[i]], [y[i], y[i]], color=SERIES[1], lw=0.8, alpha=0.6)
+    if "benchmark" in res:  # buy-and-hold of the universe: a reference line, not an agent
+        bh = res["benchmark"]["oos_sharpe"]
+        ax_bar.axvline(bh, color=INK, lw=1.0, ls="--", label=f"buy & hold {bh:.2f}")
     ax_bar.set_yticks(y, names)
     ax_bar.invert_yaxis()
     ax_bar.axvline(0, color=INK2, lw=0.8)
     ax_bar.grid(axis="y", visible=False)
     ax_bar.set_xlabel("annualised Sharpe")
-    ax_bar.set_title(f"{title}: OOS Sharpe (PBO across agents {res['pbo_across_agents']:.2f})", color=INK, loc="left",
+    ax_bar.set_title(f"{title}\nOOS Sharpe (PBO across agents {res['pbo_across_agents']:.2f})", color=INK, loc="left",
                      fontsize=9)
     ax_bar.legend(loc="lower right", fontsize=7)
 
@@ -62,10 +65,13 @@ def panel(ax_bar, ax_eq, res: dict, title: str) -> None:
         e = np.array(eq[n])
         x = np.arange(len(e)) * step / ppy
         ax_eq.plot(x, np.exp(e), color=[SERIES[1], SERIES[0], INK2, SERIES[2]][i], lw=1.6, label=LABEL[n])
+    if "buy_hold" in eq:
+        e = np.array(eq["buy_hold"])
+        ax_eq.plot(np.arange(len(e)) * step / ppy, np.exp(e), color=INK, lw=1.2, ls="--", label="buy & hold (universe)")
     ax_eq.set_yscale("log")
     ax_eq.set_xlabel("years since the first out-of-sample bar")
     ax_eq.set_ylabel("growth of 1 (log)")
-    ax_eq.set_title(f"{title}: out-of-sample equity", color=INK, loc="left", fontsize=9)
+    ax_eq.set_title(f"{title}\nout-of-sample equity", color=INK, loc="left", fontsize=9)
     ax_eq.legend(fontsize=7)
 
 
@@ -75,7 +81,7 @@ def main() -> None:
     ap.add_argument("--crypto", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=Path("docs/figures"))
     a = ap.parse_args()
-    fig, axes = plt.subplots(2, 2, figsize=(8.4, 6.0), gridspec_kw=dict(width_ratios=[1, 1.25]))
+    fig, axes = plt.subplots(2, 2, figsize=(8.4, 6.4), gridspec_kw=dict(width_ratios=[1, 1.25]))
     panel(axes[0, 0], axes[0, 1], json.loads(a.stocks.read_text()), "US stocks (daily)")
     panel(axes[1, 0], axes[1, 1], json.loads(a.crypto.read_text()), "Crypto (hourly)")
     fig.tight_layout()
