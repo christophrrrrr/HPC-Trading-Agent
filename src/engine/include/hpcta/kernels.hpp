@@ -37,6 +37,17 @@ inline int64_t warmup(int32_t family, const double* p) {
 
 inline int8_t sgn(double x) { return static_cast<int8_t>((x > 0.0) - (x < 0.0)); }
 
+// Relative tie tolerance (ENGINE.md §5, strategies.TIE_EPS): an MA difference or a z-score standard
+// deviation within kTieEps of the price level is rounding noise (flat / tick-quantised prices).
+inline constexpr double kTieEps = 1e-10;
+
+inline int8_t ma_signal(double fast, double slow) {
+  const double d = fast - slow;
+  return std::fabs(d) <= kTieEps * std::fabs(slow) ? 0 : sgn(d);
+}
+
+inline double zscore(double c, double m, double sd) { return sd > kTieEps * std::fabs(m) ? (c - m) / sd : 0.0; }
+
 // State transitions shared by both kernels (given the indicator values).
 inline int8_t zscore_step(double z, double k_in, double k_out, int8_t state) {
   if (state == 0) return z > k_in ? -1 : (z < -k_in ? 1 : 0);
@@ -64,7 +75,7 @@ inline int8_t next_state_c(const C& c, int64_t t, int32_t family, const double* 
       double sf = 0.0, ss = 0.0;
       for (int64_t k = t - F + 1; k <= t; ++k) sf += c(k);
       for (int64_t k = t - S + 1; k <= t; ++k) ss += c(k);
-      return sgn(sf / static_cast<double>(F) - ss / static_cast<double>(S));
+      return ma_signal(sf / static_cast<double>(F), ss / static_cast<double>(S));
     }
     case DONCHIAN: {
       const int64_t N = static_cast<int64_t>(p[0]);
@@ -86,7 +97,7 @@ inline int8_t next_state_c(const C& c, int64_t t, int32_t family, const double* 
         ss += d * d;
       }
       const double sd = std::sqrt(ss / static_cast<double>(L));
-      return zscore_step(sd > 0.0 ? (ct - m) / sd : 0.0, p[1], p[2], state);
+      return zscore_step(zscore(ct, m, sd), p[1], p[2], state);
     }
     case RSI_MR: {
       const int64_t N = static_cast<int64_t>(p[0]);
@@ -176,7 +187,7 @@ inline void fast_states(const double* c, int64_t T, int64_t first, int64_t last,
           ss.add(c[t]);
           ss.add(-c[t - S]);
         }
-        st[t] = sgn(sf.value() / static_cast<double>(F) - ss.value() / static_cast<double>(S));
+        st[t] = ma_signal(sf.value() / static_cast<double>(F), ss.value() / static_cast<double>(S));
       }
       return;
     }
@@ -236,7 +247,7 @@ inline void fast_states(const double* c, int64_t T, int64_t first, int64_t last,
           m = K + mu;
           sd = std::sqrt(std::max(s2.value() / dL - mu * mu, 0.0));
         }
-        state = zscore_step(sd > 0.0 ? (c[t] - m) / sd : 0.0, p[1], p[2], state);
+        state = zscore_step(zscore(c[t], m, sd), p[1], p[2], state);
         st[t] = state;
       }
       return;

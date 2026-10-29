@@ -52,10 +52,16 @@ All families compute a **target state** `q_t ∈ {−1, 0, +1}` at the close of 
 | id | family | params `p[0..3]` | rule | warmup | naive cost |
 |---|---|---|---|---|---|
 | 0 | `tsmom` | `L` | `q = sign(C[t] − C[t−L])` | `L` | O(1) |
-| 1 | `ma_cross` | `F, S` (`F < S`) | `q = sign(SMA_F − SMA_S)` | `S − 1` | O(F+S) |
+| 1 | `ma_cross` | `F, S` (`F < S`) | `q = sign(SMA_F − SMA_S)`, `q = 0` if `\|SMA_F − SMA_S\| ≤ ε·\|SMA_S\|` | `S − 1` | O(F+S) |
 | 2 | `donchian` | `N` | `hi = max C[t−N..t−1]`, `lo = min C[t−N..t−1]`; `q = +1` if `C[t] > hi`, `−1` if `C[t] < lo`, else `q_{t−1}` | `N` | O(N) |
-| 3 | `zscore_mr` | `L, k_in, k_out` (`k_out < k_in`) | `z = (C[t] − SMA_L)/STD_L` (`z = 0` if `STD_L = 0`). From 0: `−1` if `z > k_in`, `+1` if `z < −k_in`. Long: `−1` if `z > k_in`; else 0 if `z ≥ −k_out`; else stay. Short: `+1` if `z < −k_in`; else 0 if `z ≤ k_out`; else stay | `L − 1` | O(L) |
+| 3 | `zscore_mr` | `L, k_in, k_out` (`k_out < k_in`) | `z = (C[t] − SMA_L)/STD_L` (`z = 0` if `STD_L ≤ ε·\|SMA_L\|`). From 0: `−1` if `z > k_in`, `+1` if `z < −k_in`. Long: `−1` if `z > k_in`; else 0 if `z ≥ −k_out`; else stay. Short: `+1` if `z < −k_in`; else 0 if `z ≤ k_out`; else stay | `L − 1` | O(L) |
 | 4 | `rsi_mr` | `N, lo, hi` | `Δ_i = C[i] − C[i−1]`; `G = mean(max(Δ,0))`, `Lo = mean(max(−Δ,0))` over `i = t−N+1..t`; `RSI = 100·G/(G+Lo)` (50 if `G+Lo = 0`). From 0: `+1` if `RSI < lo`, `−1` if `RSI > hi`. Long: 0 if `RSI ≥ 50`. Short: 0 if `RSI ≤ 50` | `N` | O(N) |
+
+**Tie tolerance ε = 1e-10 (relative).** With flat or tick-quantised prices (e.g. hourly crypto, forward-filled
+gaps) two moving averages can be mathematically equal and a window's standard deviation mathematically 0;
+the computed values then differ from 0 only by rounding, and a decision based on them is noise. Such
+values count as ties (no MA signal, z = 0). Without this rule the reference's own decisions depend on
+summation order, and the O(1) kernel disagreed with it on 1.7% of crypto block sums (job 25520).
 
 `sign(0) = 0`. Comparisons are strict, exactly as written. **Optimised implementations may use O(1)
 incremental updates** (running sums, monotonic deques). They must still match the reference within §9

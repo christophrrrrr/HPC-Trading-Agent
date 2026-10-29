@@ -10,6 +10,10 @@ from __future__ import annotations
 import numpy as np
 
 TSMOM, MA_CROSS, DONCHIAN, ZSCORE_MR, RSI_MR = 0, 1, 2, 3, 4
+
+# Relative tie tolerance (ENGINE.md §5): an MA difference or a z-score standard deviation within
+# TIE_EPS of the price level is rounding noise (flat or tick-quantised prices), not a signal.
+TIE_EPS = 1e-10
 FAMILY_NAMES = {TSMOM: "tsmom", MA_CROSS: "ma_cross", DONCHIAN: "donchian",
                 ZSCORE_MR: "zscore_mr", RSI_MR: "rsi_mr"}
 FAMILY_IDS = {v: k for k, v in FAMILY_NAMES.items()}
@@ -60,7 +64,8 @@ def target_states(family: int, p, close: np.ndarray, first: np.ndarray, last: np
                 F, S = int(p[0]), int(p[1])
                 fast = close[t - F + 1:t + 1].sum(axis=0) / F
                 slow = close[t - S + 1:t + 1].sum(axis=0) / S
-                new = np.sign(fast - slow)
+                d = fast - slow
+                new = np.where(np.abs(d) <= TIE_EPS * np.abs(slow), 0, np.sign(d))
 
             elif family == DONCHIAN:
                 N = int(p[0])
@@ -73,7 +78,7 @@ def target_states(family: int, p, close: np.ndarray, first: np.ndarray, last: np
                 window = close[t - L + 1:t + 1]
                 m = window.sum(axis=0) / L
                 sd = np.sqrt(((window - m) ** 2).sum(axis=0) / L)
-                z = np.where(sd > 0, (c - m) / sd, 0.0)
+                z = np.where(sd > TIE_EPS * np.abs(m), (c - m) / sd, 0.0)
                 from_flat = np.where(z > k_in, -1, np.where(z < -k_in, 1, 0))
                 from_long = np.where(z > k_in, -1, np.where(z >= -k_out, 0, 1))
                 from_short = np.where(z < -k_in, 1, np.where(z <= k_out, 0, -1))
