@@ -22,7 +22,7 @@ from hpcta.scaling import aggregate_mpi, load_mpi_runs  # noqa: E402
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"]
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 plt.rcParams.update({
-    "font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
+    "font.size": 11, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.spines.top": False,
     "axes.spines.right": False, "legend.frameon": False, "lines.linewidth": 2, "lines.markersize": 5,
     "savefig.bbox": "tight", "figure.dpi": 150, "axes.axisbelow": True,
@@ -52,8 +52,8 @@ def bars(ax, groups, labels, values, errs, colors, fmt="{:.1f}", annotate=True):
                error_kw=dict(ecolor=INK2, lw=1, capsize=2))
         for p, v in zip(pos, val):
             if annotate and np.isfinite(v):
-                ax.text(p, v, fmt.format(v), ha="center", va="bottom", fontsize=6.5, color=INK)
-    ax.set_xticks(x, groups)
+                ax.text(p, v, fmt.format(v), ha="center", va="bottom", fontsize=8, color=INK)
+    ax.set_xticks(x, groups, fontsize=9)
     ax.grid(axis="x", visible=False)
 
 
@@ -84,8 +84,8 @@ def hybrid(dirs: list[Path], out: Path) -> None:
     bars(axes[1], groups, labels, vals, [None] * len(labels), colors, annotate=False)
     axes[1].set_title("CSCV / PBO, 918k strategies × 12,870 splits", color=INK, loc="left")
     for ax in axes:
-        ax.set_xlabel("MPI ranks × OpenMP threads (32 cores, 1 node)")
-        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), fontsize=7, ncol=2)
+        ax.set_xlabel("ranks × threads (32 cores, 1 node)")
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.25), fontsize=9, ncol=2)
     save(fig, out, "mpi_hybrid_matrix")
 
 
@@ -110,9 +110,9 @@ def twonode(dirs: list[Path], out: Path) -> None:
         ax.set_title(f"{title}", color=INK, loc="left")
     axes[0].set_ylabel("time [s] (median of reps)")
     for ax in axes:
-        ax.set_xlabel("MPI ranks × OpenMP threads (16 + 16 cores)")
+        ax.set_xlabel("ranks × threads (16 + 16 cores)")
     handles, labs = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labs, ncol=3, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, 0.0))
+    fig.legend(handles, labs, ncol=3, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, 0.0))
     save(fig, out, "mpi_two_node")
 
 
