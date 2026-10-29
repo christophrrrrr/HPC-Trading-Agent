@@ -43,3 +43,9 @@ Thumbs.db
 
 # Temporary job inputs on the cluster (deleted by the jobs)
 .scratch/
+
+# Local tool binaries (e.g. Tectonic for the LaTeX report)
+.tools/
+
+# Report build output (the final PDF is committed separately at submission)
+docs/report/*.pdf

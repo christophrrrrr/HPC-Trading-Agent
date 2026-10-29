@@ -1,0 +1,299 @@
+% Group 06 — Part 2 final report. Build: .tools/tectonic/tectonic.exe docs/report/main.tex (or latexmk -pdf)
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+\setlist{nosep, leftmargin=*}
+\captionsetup{font=small, labelfont=bf}
+\newcommand{\todo}[1]{\textcolor{orange!80!black}{[TODO: #1]}}
+\newcommand{\x}{$\times$}
+
+\title{\textbf{How Overfit Is Your Backtest?}\\[2pt]
+\large Parallel strategy sweeps and Probability-of-Backtest-Overfitting at scale}
+\author{Group 06 --- Christoph Rintz \todo{other members}\\
+\small Repository: \url{https://github.com/christophrrrrr/HPC-Trading-Agent}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Searching many trading-strategy variants and reporting the best one is the standard way to fool oneself
+in quantitative finance. We built an HPC application that backtests large strategy grids on stock and
+crypto panels and measures how overfit the selection is, using Combinatorially Symmetric
+Cross-Validation (CSCV) and the Probability of Backtest Overfitting (PBO). A C++20 engine, validated bit
+for bit against a NumPy reference, runs with OpenMP, MPI (hybrid, on one or two nodes) and on GPUs (CUDA,
+OpenACC). On 32 cores the sweep reaches 29--31\x\ over the serial engine; algorithmic and layout
+optimizations add another 4.5\x, giving 130\x\ over the naive serial baseline. A distributed CSCV over
+918{,}000 candidate strategies and 12{,}870 splits takes 5\,s instead of 134\,s. On 26 years of US
+stocks, picking the best single stock\,\x\,strategy in-sample is overfit 80\% of the time.
+\end{abstract}
+
+% ------------------------------------------------------------------------------------------------
+\section{Problem and motivation}
+A systematic strategy has free parameters (look-back windows, thresholds, long-only or long/short).
+Backtesting a grid of $V$ variants on $A$ assets over $T$ bars costs $V\cdot A\cdot T$ bar updates, and
+choosing the best in-sample variant is biased: with enough trials, something always looks good.
+Bailey et al.\ (2017) quantify this with CSCV: the $T$ bars are split into $S$ blocks; for each of the
+$\binom{S}{S/2}$ ways to choose half of them as in-sample (IS), the IS-best strategy's out-of-sample (OOS)
+rank is recorded, and the PBO is the fraction of splits in which it falls below the OOS median. With
+$S=16$ that is 12{,}870 splits over $N$ candidate strategies, each needing IS and OOS Sharpe ratios.
+Both stages are embarrassingly large but not trivially parallel: strategy costs differ by 26\x, and CSCV
+needs global arg-max and rank reductions per split. Our goals: (i) a correct, reproducible engine;
+(ii) parallelize, measure and optimize it on the SciTech cluster; (iii) answer a real question---how
+overfit is naive selection on real data---and plan a EuroHPC scale-up.
+
+% ------------------------------------------------------------------------------------------------
+\section{Application architecture}
+\begin{itemize}
+\item \textbf{Data tier} (\texttt{src/hpcta/data}): a seeded synthetic market (factor model with planted
+  momentum and mean-reversion), US equities (Yahoo for development; an EODHD adapter for
+  survivorship-free data is ready), and 10 Binance crypto pairs (hourly). Raw bars pass quality checks
+  (volume-confirmed split repair, ticker-reuse clipping, gap splitting) and a point-in-time universe
+  (monthly top-$N$ by trailing dollar volume) into one canonical HDF5 panel (time-major $[T,A]$).
+\item \textbf{Strategy grid}: five families (time-series momentum, MA cross, Donchian breakout, z-score
+  and RSI mean reversion) $\times$ parameters $\times$ \{long/short, long-only\}, from TOML files;
+  the scaling grid has 918 variants.
+\item \textbf{Engines}: a NumPy reference (the oracle); C++ serial, OpenMP and hybrid MPI\,$\times$\,OpenMP
+  engines sharing one per-variant kernel; standalone CUDA and OpenACC engines. All write per-variant
+  portfolio returns and per-(variant, asset, block) sufficient statistics $(n,\sum r,\sum r^2)$.
+\item \textbf{Overfitting analysis}: CSCV/PBO (Python reference and distributed C++), Deflated Sharpe Ratio.
+\item \textbf{Execution}: Slurm scripts for every experiment; each run records git SHA, compiler, flags,
+  modules, Slurm variables, CPU set and an order-independent hash of all results.
+\end{itemize}
+Semantics are fixed in a written specification (\texttt{docs/design/ENGINE.md}): signal at the close
+of bar $t$, execution at the next open, transaction costs 5\,bp, borrow 25\,bp/year, exit at delisting.
+
+% ------------------------------------------------------------------------------------------------
+\section{HPC implementation}
+\paragraph{OpenMP.} Variants are distributed over threads with \texttt{schedule(runtime)}; each variant
+owns its output rows, so no locks or reductions are needed and results are bit-identical for every
+thread count and schedule. Threads are pinned (\texttt{OMP\_PLACES=cores}, \texttt{close}).
+
+\paragraph{MPI.} Three distributions of variants over ranks: \emph{block}, \emph{cyclic} and
+\emph{dynamic}. In the dynamic mode a helper thread on rank 0 serves a global counter and every OpenMP
+thread of every rank fetches its next variant (\texttt{MPI\_THREAD\_MULTIPLE}). Ranks keep only their
+own rows; the results hash is a sum of per-variant hashes, so it needs no data movement.
+
+\paragraph{Distributed CSCV.} Strategies are spread over ranks. Per batch of $B$ splits each rank
+computes IS/OOS Sharpe ratios of its strategies (OpenMP), one \texttt{MPI\_Allreduce} with a custom
+operator selects the global IS-best (ties to the lowest id) and carries its OOS Sharpe, and one
+\texttt{MPI\_Allreduce(SUM)} of rank counts gives its OOS rank. A run costs $2\lceil 12870/B\rceil$
+collectives. Because the sweep balances \emph{time} while CSCV cost scales with the \emph{number} of
+strategies, an \texttt{MPI\_Alltoallv} rebalances strategies by count between the two phases.
+
+\paragraph{GPU.} One CUDA thread per (variant, asset); a thread block shares a variant, warps cover
+32 neighbouring assets of a time-major panel (coalesced loads), portfolio sums use warp shuffles and one
+atomic per warp and bar; float32 or float64. The OpenACC port expresses the same algorithm with
+directives and replaces the atomics by a chunked return buffer and a gang/vector reduction. Both are
+standalone (raw binary problem bundles), because the cluster's CUDA toolchain lives in a container.
+
+\paragraph{Slurm and placement.} The student QoS allows 64 CPUs, which Slurm counts as hardware threads
+of whole cores: 32 physical cores. Every configuration of an experiment runs inside one allocation,
+repetitions are interleaved, and hybrid runs use \texttt{srun -n R -c 2T --cpu-bind=cores}.
+
+% ------------------------------------------------------------------------------------------------
+\section{Experimental methodology}
+\begin{table}[!htb]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{julia} & \textbf{haskell} \\
+\midrule
+CPU & 2\x\ AMD EPYC 9745 (Zen\,5c), 256 cores & 2\x\ AMD EPYC 9755 (Zen\,5), 256 cores \\
+L3 & 32\,MB per 16 cores & 32\,MB per 8 cores \\
+GPU & RTX PRO 6000 Blackwell (sm\_120) & 2\x\ RTX 6000 Ada (sm\_89) \\
+Network & \multicolumn{2}{l}{bonded Ethernet; measured 16\,\textmu s / 1.17\,GB/s with ob1/TCP (Sec.~\ref{sec:opt})} \\
+Software & \multicolumn{2}{l}{EESSI 2023.06: GCC 13.2 (\texttt{-O3 -march=znver4 -ffp-contract=off}), OpenMPI 4.1.6, HDF5 1.14.3} \\
+\bottomrule
+\end{tabular}
+\caption{Hardware and software. Nodes are shared with other course groups.}
+\end{table}
+\noindent\textbf{Problems.} Scaling problem: synthetic, 918 variants \x\ 1{,}000 assets \x\ 5{,}040 bars
+($4.6\cdot10^9$ bar updates; 242\,s serial). Real panels: US stocks 2000--2026 (648 names, 6{,}745 days)
+and crypto 2018--2026 (10 pairs, 76{,}646 hours). \textbf{Measurement}: application timers
+(no hardware counters: \texttt{perf\_event\_paranoid=4}), $\ge 3$ repetitions per configuration, median
+with min--max, interleaved order to spread node-load drift; STREAM triad for the bandwidth ceiling.
+\textbf{Correctness}: every engine is checked against the reference (CI and cluster tests); runs
+within an experiment must produce identical result hashes.
+
+% ------------------------------------------------------------------------------------------------
+\section{Results}
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.62\linewidth]{omp_strong_scaling.pdf}\hfill
+\includegraphics[width=0.36\linewidth]{omp_weak_scaling.pdf}
+\caption{Left: OpenMP strong scaling on both nodes (speedup vs the serial engine; shaded: two threads per
+core). Right: weak scaling, 28 variants per thread.}
+\label{fig:strong}
+\end{figure}
+\paragraph{Thread scaling (Fig.~\ref{fig:strong}).} With dynamic scheduling the sweep reaches
+\textbf{29.1\x\ (julia) and 29.5\x\ (haskell) on 32 cores} (91--92\% efficiency) and 39.7\x\ / 44.3\x\
+with SMT. The default static schedule reaches only 13.7\x: its curve is a pure load-imbalance curve
+(slowest/mean thread time grows from 1.02 to 2.25). Weak scaling holds 92.8\% (haskell) and 86.5\%
+(julia) at 32 threads. Haskell's larger L3 per core shows where cores share caches most.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\linewidth]{mpi_hybrid_matrix.pdf}\\[4pt]
+\includegraphics[width=0.92\linewidth]{mpi_two_node.pdf}
+\caption{Top: ranks\,\x\,threads at 32 cores on one node; CSCV with and without strategy rebalance.
+Bottom: two nodes (16+16 cores): work distribution and network transport.}
+\label{fig:mpi}
+\end{figure}
+\paragraph{MPI (Fig.~\ref{fig:mpi}).} The sweep reaches 29--31\x\ for every ranks\,\x\,threads split:
+for this compute-bound phase MPI and OpenMP are equivalent inside a node. Across two nodes the dynamic
+distribution is as fast as 32 cores of one node (7.95\,s) and faster than 32 cores of julia alone; a
+block distribution is 2.4\x\ slower at 32 ranks (rank imbalance 2.48). The distributed CSCV over
+918k strategies drops from 134\,s to \textbf{4.96\,s (27\x)}; rebalancing by count saves 10--12\% at
+16--32 ranks. The CSCV batch size trades communication against memory: $B=1$ costs 25{,}740
+collectives and 31.6\,s, $B=16$--$64$ is optimal (5.6\,s).
+
+% ------------------------------------------------------------------------------------------------
+\section{Bottleneck analysis}
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.53\linewidth]{variant_costs.pdf}\hfill
+\includegraphics[width=0.45\linewidth]{stream_roofline.pdf}
+\caption{Left: serial cost of each variant (26\x\ spread, family-major order). Right: STREAM bandwidth
+ceiling vs the bandwidth each kernel would need at 32 cores if every input byte came from DRAM.}
+\label{fig:bottleneck}
+\end{figure}
+Three bottlenecks were identified with evidence (Fig.~\ref{fig:bottleneck}): (1)~\textbf{load
+imbalance}: variant costs differ 26\x\ and the grid is family-major, so contiguous static chunks
+overload a few threads (per-thread busy time, Fig.~\ref{fig:schedules}); (2)~\textbf{algorithmic
+window cost}: the naive kernel recomputes every window (O($L$) per bar); it needs at most 9\,GB/s of the
+90\,GB/s that STREAM measures on our cores, so it is compute-bound, not memory-bound; (3)~\textbf{shared
+cache pressure} from strided panel reads, visible as the residual 9\% efficiency loss with near-perfect
+balance (imbalance 1.008) and as the julia/haskell gap. In the MPI CSCV, waiting time at the collectives
+came from unequal strategy counts, not from the network.
+
+% ------------------------------------------------------------------------------------------------
+\section{Optimization (before/after)}\label{sec:opt}
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.8\linewidth]{optimization_ladder.pdf}\\[4pt]
+\includegraphics[width=0.8\linewidth]{omp_schedules.pdf}
+\caption{Top: kernel optimizations on 1 and 32 cores. Bottom: OpenMP schedule sensitivity at 32 threads
+(median of 3, whiskers min--max; label: slowest/mean thread busy time).}
+\label{fig:schedules}
+\end{figure}
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXrr@{}}
+\toprule
+\textbf{Optimization} & \textbf{What} & \textbf{Before} & \textbf{After} \\
+\midrule
+Dynamic scheduling & \texttt{dynamic,1} instead of static blocks (32 threads) & 17.5\,s & 8.1\,s \\
+Asset-major layout & contiguous per-asset scans (32 cores; efficiency 91\%\,$\to$\,96\%) & 8.34\,s & 7.35\,s \\
+O(1) windows & compensated running sums, exact refresh, monotonic deques (1 core) & 225.7\,s & 53.4\,s \\
+CSCV sufficient stats & O($N\cdot S$) instead of O($N\cdot T$) per split (Python, $N=200$) & 54.5\,s & 0.81\,s \\
+CSCV rebalance & \texttt{MPI\_Alltoallv} by strategy count (32 ranks, julia) & 6.84\,s & 6.01\,s \\
+MPI transport & ob1/TCP on the fast subnet instead of default UCX (2 nodes, 4 MB) & 23\,MB/s & 1{,}171\,MB/s \\
+\bottomrule
+\end{tabularx}
+\caption{Optimizations with before/after measurements. Combined: 1.86\,s on 32 cores, \textbf{130\x\
+faster than the naive serial engine} (242.5\,s).}
+\end{table}
+\noindent The O(1) kernel is not bit-identical by construction, yet on synthetic data all results
+matched exactly (returns depend only on discrete decisions); on real data 99.9999\% (stocks) and
+99.73\% (crypto) of the block statistics are identical and the PBO is unchanged. Getting there required
+a semantic fix: on flat or tick-quantised prices two moving averages can be mathematically equal and the
+naive decision was driven by rounding noise, so a relative tie tolerance ($10^{-10}$) entered the
+specification.
+
+% ------------------------------------------------------------------------------------------------
+\section{Technology exploration}
+\begin{table}[!htb]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}llcX@{}}
+\toprule
+\textbf{Technology} & \textbf{Tested} & \textbf{Final} & \textbf{Main observation} \\
+\midrule
+OpenMP & yes & yes & 29--31\x\ on 32 cores; schedule choice matters 2.15\x \\
+MPI (hybrid) & yes & yes & equal to OpenMP inside a node; needed for 2 nodes and the distributed CSCV \\
+UCX transport & yes & no & picked a slow network path (23\,MB/s) and crashed at 16 ranks/node \\
+CUDA & yes & \todo{} & \todo{GPU results; all three GPUs occupied by other jobs so far} \\
+OpenACC (NVHPC) & yes & \todo{} & same algorithm with directives, no atomics \todo{results} \\
+Python/Numba & design & no & little control over scheduling; replaced by C++ (pivot P1) \\
+perf / LIKWID & no & no & unavailable (\texttt{perf\_event\_paranoid=4}); STREAM + timers instead \\
+Parallel HDF5 & no & no & results are 0.3\,GB, gather + serial write is enough \\
+\bottomrule
+\end{tabularx}
+\caption{Technology matrix.}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------
+\section{Scientific result}
+On the real panels (918 variants), PBO at the \emph{portfolio} level is 0.13 for stocks and 0.05 for
+crypto, but at the \emph{asset} level---choosing the best single stock\,\x\,strategy, the way many
+backtests are presented---it is \textbf{0.80}: the IS winner lands below the OOS median 80\% of the time.
+The best stock strategy (Sharpe 0.78, long-only trend filter) has a Deflated Sharpe of 0.11 and the best
+crypto strategy (Sharpe 1.46) one of 0.00: after accounting for 918 trials neither is significant.
+The equity data is survivorship-biased (35\% of historical S\&P\,500 tickers missing), which a
+survivorship-free source would fix.
+
+% ------------------------------------------------------------------------------------------------
+\section{Conclusions}
+\textbf{Findings.} The sweep scales near-linearly on a node once load imbalance is handled; the
+remaining loss is cache pressure, which a layout change removes. The largest gain came from the
+algorithm (O(1) windows), not from more cores. Communication only matters for the CSCV, and there mostly
+through load balance and the choice of network path. \textbf{Lessons} (documented with dates in
+\texttt{docs/JOURNAL.md}): measure the network before blaming it (the default MPI transport used a 50\x\
+slower path); a pipeline with two phases needs two decompositions; bit-reproducibility needs a fixed
+summation order (NumPy's changes between versions), no FMA contraction, and tolerance for transcendental
+functions; free market data reuses tickers. \textbf{Limitations}: two shared nodes, Ethernet only, no
+hardware counters, survivorship-biased equities. \textbf{Next steps}: GPU measurements, survivorship-free
+equities, selection agents (top-$k$, online ensembles) scored by PBO/DSR, MareNostrum\,5.
+
+\paragraph{Reproducibility.} Code, configuration, Slurm scripts, raw timing JSONs and logs are in the
+repository; \texttt{REPRODUCE.md} \todo{write} lists the commands for every figure. CI builds all CPU
+engines and runs the oracle and MPI tests on every push.
+
+% ------------------------------------------------------------------------------------------------
+\newpage
+\section*{EuroHPC scale-up plan (MareNostrum\,5)}
+\paragraph{Why.} The SciTech QoS caps us at 32 cores and Ethernet. The scientific question needs
+(a) survivorship-free universes (US top-1000: $\sim$3{,}000 instruments over 26 years), (b) intraday
+data (757 Binance pairs at 1-minute resolution, $\sim1.2\cdot10^9$ bars), (c) larger grids with
+overlays ($V\approx10^4$), and (d) sensitivity studies (costs, execution, block counts) and walk-forward
+agent evaluation, each repeating sweep + CSCV.
+
+\paragraph{Target and requirements.} MN5 General Purpose Partition (2\x\,56-core Sapphire Rapids,
+256\,GB per node, NDR200 InfiniBand) for the CPU engines; the Accelerated Partition (4\x\,H100) for
+float32 GPU sweeps. Software: GCC or Intel compilers, OpenMPI/Intel MPI, HDF5 (all standard modules);
+no internet on MN5, so data is staged in advance and the GPU engines run from a Singularity image, as
+already on SciTech.
+
+\paragraph{Estimate from our measurements.} The O(1) kernel sustains $2.5\cdot10^9$ bar updates/s on
+32 cores ($7.7\cdot10^7$ per core), i.e.\ $\approx8.6\cdot10^9$/s per 112-core node; the distributed
+CSCV processes $2.4\cdot10^9$ strategy-splits/s on 32 cores.
+\begin{itemize}
+\item Intraday sweep: $10^4$ variants \x\ $1.2\cdot10^9$ bars $=1.2\cdot10^{13}$ bar updates
+  $\Rightarrow\approx 1{,}400$ node-seconds $\approx 0.4$ node-hours per configuration.
+\item Asset-level CSCV with $N=7.6\cdot10^6$ strategies: $9.8\cdot10^{10}$ strategy-splits
+  $\Rightarrow\approx 12$ node-seconds per configuration (memory: $N\cdot B\cdot 8$\,B per batch, a few GB).
+\item Study: 4 data sets \x\ 5 cost levels \x\ 2 execution modes \x\ 4 block counts \x\ 3
+  repetitions = 480 configurations; walk-forward agents add $\approx$100 rolling windows on the daily sets.
+\end{itemize}
+Requested: \textbf{16 GPP nodes \x\ 1\,h \x\ 50 jobs = 800 node-hours}, plus \textbf{4 ACC nodes \x\
+2\,h \x\ 20 jobs = 160 node-hours} for the GPU comparison \todo{refine with GPU throughput}.
+\paragraph{Scaling challenges.} The sweep is embarrassingly parallel with a 26\x\ cost spread (dynamic
+distribution required, demonstrated); the CSCV needs $2\lceil J/B\rceil$ allreduces and one all-to-all
+rebalance, which on NDR200 (latency $\sim$1\,\textmu s, 25\,GB/s) is far cheaper than on our Ethernet;
+memory per rank grows with $N/P$; I/O of raw data (tens of GB) favours a parallel file system and
+per-node staging. \textbf{Support}: help with module selection and Singularity GPU images.
+
+\end{document}

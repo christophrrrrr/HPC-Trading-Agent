@@ -110,7 +110,7 @@ def schedules(dirs: list[Path], out: Path) -> None:
         ax.invert_yaxis()
         ax.set_xlim(0, med.max() * 1.6)
         ax.grid(axis="y", visible=False)
-        ax.set_xlabel("compute time [s] (median of reps, whiskers min–max)")
+        ax.set_xlabel("compute time [s]")
         ax.set_title(f"{host(d)} — {cfgs[0].threads} threads, V={cfgs[0].V}", color=INK, loc="left")
     save(fig, out, "omp_schedules")
 
