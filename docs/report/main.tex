@@ -242,7 +242,7 @@ Parallel HDF5 & no & no & results are 0.3\,GB, gather + serial write is enough \
 \centering
 \includegraphics[width=\linewidth]{agents.pdf}
 \caption{Walk-forward selection agents on the real panels (training 2 years / 90 days, rebalance
-quarterly / weekly, 5-bar embargo). Left: OOS Sharpe per agent configuration; the orange tick is the
+quarterly / weekly, 5-bar embargo, 5\,bp per unit of weight change). Left: OOS Sharpe per agent configuration; the orange tick is the
 in-sample Sharpe of what the agent picked. Right: OOS equity of the main agents.}
 \label{fig:agents}
 \end{figure}
@@ -254,12 +254,13 @@ after 918 trials neither is significant.
 
 Walk-forward agents turn this into a selection question (Fig.~\ref{fig:agents}). On stocks the ranking
 is monotone in how aggressively an agent selects: the trailing best backtest (in-sample Sharpe 1.53)
-earns 0.37 out of sample, top-5/20/50 earn 0.42/0.53/0.57, equal weight over all variants 0.66 with the
-smallest drawdown (13\%), and online Hedge 0.53--0.69. Which agent configuration is best is itself a coin
-flip (PBO across the 8 configurations: 0.52). On crypto the best backtest collapses from 3.74 in-sample
-to 0.15 (\(-25\%\) total) while Hedge reaches 0.52--0.92, and here the choice among agents is robust
-(PBO 0.11). Switching costs between variants are not charged, and the equity universe is
-survivorship-biased (35\% of historical S\&P\,500 tickers missing), so absolute numbers are optimistic;
+earns 0.33 out of sample, top-5/20/50 earn 0.39/0.50/0.55, equal weight over all variants 0.66 with the
+smallest drawdown (13\%), and online Hedge 0.50--0.68. Which agent configuration is best is close to a
+coin flip (PBO across the 8 configurations: 0.42). On crypto the best backtest collapses from 3.74
+in-sample to 0.09 (\(-41\%\) total) while Hedge reaches 0.45--0.88, and here the choice among agents is
+robust (PBO 0.10). Re-weighting is charged 5\,bp per unit of weight change; without it the ordering is
+identical. The equity universe is survivorship-biased (35\% of historical S\&P\,500 tickers missing), so
+absolute numbers are optimistic;
 the \emph{ordering}---selection hurts, averaging and regret-bounded online weighting help---is the result.
 
 % ------------------------------------------------------------------------------------------------
@@ -273,7 +274,7 @@ slower path); a pipeline with two phases needs two decompositions; bit-reproduci
 summation order (NumPy's changes between versions), no FMA contraction, and tolerance for transcendental
 functions; free market data reuses tickers. \textbf{Limitations}: two shared nodes, Ethernet only, no
 hardware counters, survivorship-biased equities. \textbf{Next steps}: GPU measurements, survivorship-free
-equities, switching costs for the agents, a learned (L3) agent, MareNostrum\,5.
+equities, a learned (L3) agent, MareNostrum\,5.
 
 \paragraph{Reproducibility.} Code, configuration, Slurm scripts, raw timing JSONs and logs are in the
 repository; \texttt{REPRODUCE.md} lists the command (and our Slurm job ID) behind every figure and table. CI builds all CPU

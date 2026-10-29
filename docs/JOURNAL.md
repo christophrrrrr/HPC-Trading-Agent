@@ -453,3 +453,7 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   equities are survivorship-biased. The ordering, not the level, is the finding. This matches the
   hypothesis in VISION §3.
 - Next: charge switching costs, test on survivorship-free data, and an L3 (learned) agent as a stretch.
+- Follow-up (jobs 25540/25541): re-weighting is now charged 5 bp per unit of L1 weight change (Hedge every
+  bar). Stocks: best 0.33, top 5/20/50 0.39/0.50/0.55, equal 0.66, Hedge 0.68/0.62/0.50, PBO across
+  agents 0.42. Crypto: best 0.09 (−41% total), equal 0.49, Hedge 0.88/0.45/0.53, PBO 0.10. Same
+  ordering, so the conclusion is robust to switching costs.

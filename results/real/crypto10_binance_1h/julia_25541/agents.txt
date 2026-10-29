@@ -1,0 +1,10 @@
+walk-forward: lookback 2160, step 168, embargo 5, switch cost 5 bp; 74480 OOS bars; PBO across 8 agent configurations = 0.096
+    agent  OOS SR    total  maxDD   DSR IS SR of pick turnover
+     best   0.087   -41.3%  80.7% 0.193         3.738    1.133
+    equal   0.492    97.3%  52.7% 0.623         0.050    0.000
+     top5   0.249    16.9%  71.5% 0.347         3.502    0.917
+    top20   0.183    -5.4%  80.6% 0.279         3.085    0.788
+    top50   0.158   -13.2%  85.2% 0.256         2.729    0.702
+hedge0.003   0.884  1089.1%  63.4% 0.927           nan    0.579
+hedge0.01   0.445   124.4%  73.8% 0.571           nan    1.511
+hedge0.03   0.533   222.2%  75.8% 0.668           nan    1.301
