@@ -191,7 +191,8 @@ Float64 reproduces the CPU's block statistics bit for bit (portfolio returns wit
 from the summation order). Float32 flips decisions near thresholds and changes 86\% of the block
 statistics, yet the PBO is identical (0.348) and the IS-best strategy is the same in 99.9\% of the
 splits: for measuring overfitting, single precision is enough. The OpenACC port, directives only, ends
-up 2.6\x\ slower than hand-written CUDA.
+up 2.6\x\ slower than hand-written CUDA. Transfers are 27--30\% of the float32 GPU time
+(Fig.~\ref{fig:gpu}).
 
 % ------------------------------------------------------------------------------------------------
 \section{Bottleneck analysis}
@@ -210,7 +211,10 @@ window cost}: the naive kernel recomputes every window (O($L$) per bar); it need
 90\,GB/s that STREAM measures on our cores, so it is compute-bound, not memory-bound; (3)~\textbf{shared
 cache pressure} from strided panel reads, visible as the residual 9\% efficiency loss with near-perfect
 balance (imbalance 1.008) and as the julia/haskell gap. In the MPI CSCV, waiting time at the collectives
-came from unequal strategy counts, not from the network.
+came from unequal strategy counts, not from the network. Once the sweep is fast, the bottleneck
+moves: on real stocks the CSCV takes 71\% of a run (Fig.~\ref{fig:breakdown}), and its cost grows
+linearly with the number of splits (184{,}756 splits over 595k strategies in 47.6\,s,
+Fig.~\ref{fig:sens}).
 
 % ------------------------------------------------------------------------------------------------
 \section{Optimization (before/after)}\label{sec:opt}
@@ -283,7 +287,9 @@ On the real panels (918 variants) CSCV gives a PBO of 0.13 (stocks) and 0.05 (cr
 \emph{portfolio} level, but \textbf{0.80} at the \emph{asset} level: choosing the best single
 stock\,\x\,strategy, the way many backtests are presented, lands below the OOS median 80\% of the time.
 The best variants (Sharpe 0.78 for stocks, 1.46 for crypto) have Deflated Sharpe Ratios of 0.11 and 0.00:
-after 918 trials neither is significant.
+after 918 trials neither is significant. The PBO depends on the number of blocks (0.61--0.80 for
+$S=8$--20 at the asset level, 0.13--0.14 at the portfolio level; Fig.~\ref{fig:sens}), so we quote
+it with $S=16$; diagnostics in Fig.~\ref{fig:cscvdiag}.
 
 Walk-forward agents turn this into a selection question (Fig.~\ref{fig:agents}). On stocks the ranking
 is monotone in how aggressively an agent selects: the trailing best backtest (in-sample Sharpe 1.53)
@@ -306,7 +312,9 @@ closer than about 0.4. On crypto the best backtest and top-20/50 trail buy-and-h
 and Hedge ($\eta=0.003$) beats equal weight at $p=0.03$, but with 8 comparisons per reference none
 survives a Holm correction. The honest summary: the \emph{direction} is consistent across agents and
 markets---selecting on backtests hurts, averaging and online weighting do not---while the evidence for
-any single comparison is weak.
+any single comparison is weak (Fig.~\ref{fig:signif}). Costs decide the ranking (Fig.~\ref{fig:sens}):
+without them averaging beats buy-and-hold; at 20\,bp only Hedge holds up (stocks 0.53, crypto 0.70),
+because it moves weight to low-turnover variants, while equal weight falls to 0.18 and $-3.2$.
 
 \paragraph{How large is the survivorship bias?} Yahoo lacks 35\% of the historical S\&P\,500 tickers,
 mostly delisted losers. We measured the effect against the investable equal-weight S\&P\,500 (the RSP
@@ -315,7 +323,7 @@ ETF, total return, 2003--2026): our panel's equal-weight buy-and-hold earns 14.0
 Sharpe}, is an upper bound on the bias (it also contains our liquidity-based selection). Corrected by
 it, buy-and-hold ($\approx$0.61) ties with equal weight (0.66) and Hedge (0.68). Comparisons among the
 agents are less exposed, since all of them trade the same universe, though long-only variants profit
-more from the bias than long/short ones.
+more from the bias than long/short ones (Fig.~\ref{fig:surv}).
 
 \paragraph{Comparison with the literature.} The best backtest's haircut from in-sample to OOS
 (1.53\,$\to$\,0.33, $-78\%$) matches the median 73\% Sharpe decline that Suhonen et al.\ (2017) found
@@ -390,6 +398,75 @@ rebalance, which on NDR200 (latency $\sim$1\,\textmu s, 25\,GB/s) is far cheaper
 memory per rank grows with $N/P$; I/O of raw data (tens of GB) favours a parallel file system and
 per-node staging. \textbf{Support}: help with module selection and Singularity GPU images.
 
+% ------------------------------------------------------------------------------------------------
+\clearpage
+\appendix
+\section*{Appendix A: Additional figures}
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}
+All figures are made from committed results by \texttt{tools/plot\_extra.py},
+\texttt{tools/plot\_sensitivity.py} and \texttt{tools/survivorship\_check.py}.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{gpu_comparison.pdf}
+\caption{CPU vs GPU on the synthetic scaling problem. Left: time per sweep including host/device
+transfers (log scale). Right: composition of the GPU time; in float32 the kernel is so short that
+transfers become 27--30\%. Float64 is 8--10\x\ slower on both workstation GPUs (FP64 at 1/64 rate).}
+\label{fig:gpu}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.85\linewidth]{time_breakdown.pdf}
+\caption{Where an end-to-end run spends its time (4 ranks \x\ 8 threads, asset-level CSCV over
+12{,}870 splits). With the naive kernel the sweep dominates; after the O(1) kernel the CSCV does (71\%
+on the stock panel), which is why it is distributed with MPI. With only 9k strategies (crypto) the
+CSCV is cheap and gathering the results dominates.}
+\label{fig:breakdown}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{sensitivity.pdf}
+\caption{Sensitivity (job 25613). Top left: asset-level PBO on stocks is insensitive to
+transaction costs; portfolio-level PBO falls as costs remove noisy high-turnover winners. Top right:
+CSCV time is linear in the number of splits ($2.3\cdot10^9$ strategy-splits/s on 32 cores,
+communication 6\%), while the PBO itself varies with $S$. Bottom: OOS Sharpe of the agents against
+costs; Hedge is the most cost-robust, equal weight over hourly crypto strategies collapses.}
+\label{fig:sens}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.56\linewidth]{universe_coverage.pdf}\hfill
+\includegraphics[width=0.42\linewidth]{survivorship.pdf}
+\caption{Left: size of the point-in-time universe; the stock universe should hold 500 names, but
+early years miss the delisted tickers Yahoo does not serve. Right: our panel's buy-and-hold vs the
+investable equal-weight (RSP) and cap-weight (SPY) S\&P\,500, 2003--2026: the bias is at most
++2.7\% a year.}
+\label{fig:surv}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{cscv_diagnostics.pdf}
+\caption{CSCV diagnostics as in Bailey et al.\ (2017). Top: distribution of $\lambda$, the logit of
+the IS-best's OOS rank, over 12{,}870 splits; the PBO is the share left of 0. Bottom: OOS vs IS Sharpe
+of the IS-best per split; the negative slopes are the performance degradation. On stocks the
+asset-level winners have in-sample Sharpe ratios of 4--14 and OOS Sharpe ratios around 0.}
+\label{fig:cscvdiag}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{agents_significance.pdf}
+\caption{Bootstrap 95\% intervals of each agent's OOS Sharpe minus equal weight and minus
+buy-and-hold (paired circular block bootstrap). Every selecting agent lies left of 0 on stocks, but
+every interval crosses 0.}
+\label{fig:signif}
+\end{figure}
+
+\clearpage
 \section*{References}
 {\small
 \begin{itemize}[label={}, leftmargin=1em, itemindent=-1em]

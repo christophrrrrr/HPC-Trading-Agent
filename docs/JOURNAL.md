@@ -544,3 +544,14 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
     turn over a lot), while Hedge keeps 0.70–0.88.
 - Interpretation: Hedge is the cost-robust agent, because it concentrates on low-turnover variants. The
   PBO is a statistic with its own variance across S, so a single PBO should be quoted with its S.
+
+### 2026-10-29 — Figures, appendix, slides with real charts            [type: communication]
+- Done:
+  - Seven new figures: GPU comparison, time breakdown, sensitivity, universe coverage, survivorship,
+    CSCV diagnostics, bootstrap intervals.
+  - A 3-page figure appendix (A1–A6) after the EuroHPC plan, with one-sentence pointers in the main
+    text. The body stays at 7 pages.
+  - Slides 2, 5 and 6 now carry native charts: λ histogram, CSCV as the next bottleneck, agents vs costs.
+    Visually checked through LibreOffice; a PDF copy is committed.
+- Lesson: data labels on a log-scale bar chart are placed differently by PowerPoint and LibreOffice.
+  Putting the values into the category labels is renderer-proof.
