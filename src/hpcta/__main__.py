@@ -171,6 +171,25 @@ def _sha256(path) -> str:
     return h.hexdigest()
 
 
+def cmd_compare(a) -> None:
+    """How far two results files differ (e.g. the fast kernel against the naive reference)."""
+    from .cscv import cscv_series
+
+    A, B = io.load_results(a.a), io.load_results(a.b)
+    out = {}
+    for name in ("portfolio_returns", "block_sum", "block_sumsq"):
+        x, y = getattr(A, name), getattr(B, name)
+        rel = np.abs(x - y) / np.maximum(np.abs(x), 1e-12)
+        out[name] = dict(bit_identical=float(np.mean(x == y)), max_rel=float(rel.max()),
+                         frac_rel_gt_1e9=float(np.mean(rel > 1e-9)))
+    S = len(A.block_edges) - 1
+    pa, pb = cscv_series(A.portfolio_returns, S), cscv_series(B.portfolio_returns, S)
+    out["pbo_portfolio"] = dict(a=pa.pbo, b=pb.pbo, same_best=float(np.mean(pa.best == pb.best)))
+    print(json.dumps(out, indent=2))
+    if a.json:
+        Path(a.json).write_text(json.dumps(out, indent=2))
+
+
 def cmd_scaling_summary(a) -> None:
     from .scaling import summarize
 
@@ -250,6 +269,12 @@ def main(argv=None) -> None:
     g.add_argument("--clip-to-sp500", action="store_true",
                    help="keep each ticker only around its S&P 500 membership (Yahoo ticker-reuse guard)")
     g.set_defaults(fn=cmd_data_build)
+
+    g = sub.add_parser("compare", help="differences between two results files (kernel agreement)")
+    g.add_argument("a")
+    g.add_argument("b")
+    g.add_argument("--json")
+    g.set_defaults(fn=cmd_compare)
 
     g = sub.add_parser("scaling-summary", help="aggregate a scaling job's timing JSONs (writes scaling.csv)")
     g.add_argument("dir")

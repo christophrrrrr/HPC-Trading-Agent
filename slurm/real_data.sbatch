@@ -21,6 +21,7 @@ make_scratch
 
 DATASET=${DATASET:?set DATASET=<name> (file .scratch/data/<name>.h5)} GRID=${GRID:-configs/grids/scaling.toml}
 EXEC=${EXEC:-next_open} COST=${COST:-5} BORROW=${BORROW:-25} BLOCKS=${BLOCKS:-16} KEEP=${KEEP:-0}
+KERNEL=${KERNEL:-naive}
 UPLOADED="$SLURM_SUBMIT_DIR/.scratch/data/$DATASET.h5"
 OUT="results/real/${DATASET}/$(hostname -s)_${SLURM_JOB_ID}"
 mkdir -p "$OUT"
@@ -32,7 +33,8 @@ sha256sum "$SCRATCH/variants.h5" >> "$OUT/inputs.sha256"
 
 export OMP_PLACES=cores OMP_PROC_BIND=close
 COMMON=(--data "$SCRATCH/data.h5" --variants "$SCRATCH/variants.h5" --threads 8 --dist dynamic
-        --exec "$EXEC" --cost-bps "$COST" --borrow-bps "$BORROW" --blocks "$BLOCKS" --cscv-batch 32)
+        --exec "$EXEC" --cost-bps "$COST" --borrow-bps "$BORROW" --blocks "$BLOCKS" --cscv-batch 32
+        --kernel "$KERNEL")
 run() { srun --mpi=pmix -n 4 -c 16 --cpu-bind=cores build/scitech/hpcta_mpi "${COMMON[@]}" "$@"; }
 
 # Asset level (every variant x asset is a candidate strategy) with the results written for the

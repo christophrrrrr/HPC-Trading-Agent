@@ -33,6 +33,7 @@ class Run:
     imbalance: float
     hash: str
     hostname: str
+    kernel: str = "naive"
 
 
 def load_runs(directory: str | Path) -> list[Run]:
@@ -44,7 +45,7 @@ def load_runs(directory: str | Path) -> list[Run]:
         runs.append(Run(p.name, m.get("engine", "serial"), int(omp.get("threads", 1)), omp.get("schedule", "serial"),
                         int(m["V"]), p.stem.rsplit("_rep", 1)[1], tm["compute_s"], tm["total_s"],
                         tm.get("load_s", float("nan")), float(omp.get("imbalance", 1.0)), m.get("results_hash", ""),
-                        m.get("hostname", "")))
+                        m.get("hostname", ""), m.get("params", {}).get("kernel", "naive")))
     return runs
 
 
@@ -62,21 +63,26 @@ class Config:
     imbalance_med: float
     speedup: float = float("nan")
     efficiency: float = float("nan")
+    kernel: str = "naive"
+    vs_naive_serial: float = float("nan")  # speedup against the naive serial baseline (optimizations)
 
 
 def aggregate(runs: list[Run]) -> list[Config]:
     groups: dict[tuple, list[Run]] = {}
     for r in runs:
-        groups.setdefault((r.engine, r.threads, r.schedule, r.V), []).append(r)
+        groups.setdefault((r.engine, r.threads, r.schedule, r.V, r.kernel), []).append(r)
     configs = []
-    for (engine, threads, schedule, V), rs in groups.items():
+    for (engine, threads, schedule, V, kernel), rs in groups.items():
         c = [r.compute_s for r in rs]
         configs.append(Config(engine, threads, schedule, V, len(rs), statistics.median(c), min(c), max(c),
                               statistics.median(r.total_s for r in rs),
-                              statistics.median(r.imbalance for r in rs)))
-    serial = [c for c in configs if c.engine == "serial"]
+                              statistics.median(r.imbalance for r in rs), kernel=kernel))
     weak = len({c.V for c in configs}) > 1
+    naive_serial = [c for c in configs if c.engine == "serial" and c.kernel == "naive"]
     for c in configs:
+        if naive_serial and naive_serial[0].V == c.V:
+            c.vs_naive_serial = naive_serial[0].compute_med / c.compute_med
+        serial = [s for s in configs if s.engine == "serial" and s.kernel == c.kernel]
         if not serial:
             continue
         ref = serial[0].compute_med
@@ -90,27 +96,29 @@ def aggregate(runs: list[Run]) -> list[Config]:
             if same:
                 c.speedup = same[0].compute_med / c.compute_med
                 c.efficiency = c.speedup / c.threads
-    configs.sort(key=lambda c: (c.engine != "serial", c.schedule, c.threads))
+    configs.sort(key=lambda c: (c.kernel != "naive", c.kernel, c.engine != "serial", c.schedule, c.threads))
     return configs
 
 
 def check_hashes(runs: list[Run]) -> list[str]:
-    """Problems found; empty if every run with the same variant count gave identical bits."""
-    by_v: dict[int, set[str]] = {}
+    """Problems found; empty if every run with the same variant count gave identical bits. The fast
+    kernel is not bit-identical to the others by design, so it forms its own group."""
+    by_v: dict[tuple, set[str]] = {}
     for r in runs:
-        by_v.setdefault(r.V, set()).add(r.hash)
-    return [f"V={v}: {len(h)} different results hashes {sorted(h)}" for v, h in by_v.items() if len(h) > 1]
+        by_v.setdefault((r.V, r.kernel == "fast"), set()).add(r.hash)
+    return [f"V={v[0]}{' (fast)' if v[1] else ''}: {len(h)} different results hashes {sorted(h)}"
+            for v, h in by_v.items() if len(h) > 1]
 
 
 def write_csv(path: str | Path, configs: list[Config]) -> None:
     with open(path, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["engine", "threads", "schedule", "V", "reps", "compute_med_s", "compute_min_s",
-                    "compute_max_s", "total_med_s", "imbalance_med", "speedup", "efficiency"])
+        w.writerow(["kernel", "engine", "threads", "schedule", "V", "reps", "compute_med_s", "compute_min_s",
+                    "compute_max_s", "total_med_s", "imbalance_med", "speedup", "efficiency", "vs_naive_serial"])
         for c in configs:
-            w.writerow([c.engine, c.threads, c.schedule, c.V, c.reps, f"{c.compute_med:.6f}", f"{c.compute_min:.6f}",
-                        f"{c.compute_max:.6f}", f"{c.total_med:.6f}", f"{c.imbalance_med:.4f}",
-                        f"{c.speedup:.4f}", f"{c.efficiency:.4f}"])
+            w.writerow([c.kernel, c.engine, c.threads, c.schedule, c.V, c.reps, f"{c.compute_med:.6f}",
+                        f"{c.compute_min:.6f}", f"{c.compute_max:.6f}", f"{c.total_med:.6f}", f"{c.imbalance_med:.4f}",
+                        f"{c.speedup:.4f}", f"{c.efficiency:.4f}", f"{c.vs_naive_serial:.4f}"])
 
 
 def summarize(directory: str | Path) -> int:
@@ -123,12 +131,12 @@ def summarize(directory: str | Path) -> int:
     configs = aggregate(runs)
     write_csv(Path(directory) / "scaling.csv", configs)
     print(f"{len(runs)} runs on {sorted({r.hostname for r in runs})}; median compute time over repetitions")
-    print(f"{'engine':>6} {'p':>3} {'schedule':>11} {'V':>5} {'n':>2} {'compute_s':>10} {'spread%':>8} "
-          f"{'imbal':>6} {'speedup':>8} {'eff':>6}")
+    print(f"{'kernel':>10} {'engine':>6} {'p':>3} {'schedule':>11} {'V':>5} {'n':>2} {'compute_s':>10} {'spread%':>8} "
+          f"{'imbal':>6} {'speedup':>8} {'eff':>6} {'vs naive':>9}")
     for c in configs:
         spread = 100 * (c.compute_max - c.compute_min) / c.compute_med
-        print(f"{c.engine:>6} {c.threads:>3} {c.schedule:>11} {c.V:>5} {c.reps:>2} {c.compute_med:>10.3f} "
-              f"{spread:>7.1f}% {c.imbalance_med:>6.3f} {c.speedup:>8.2f} {c.efficiency:>6.1%}")
+        print(f"{c.kernel:>10} {c.engine:>6} {c.threads:>3} {c.schedule:>11} {c.V:>5} {c.reps:>2} {c.compute_med:>10.3f} "
+              f"{spread:>7.1f}% {c.imbalance_med:>6.3f} {c.speedup:>8.2f} {c.efficiency:>6.1%} {c.vs_naive_serial:>8.1f}x")
     problems = check_hashes(runs)
     for p in problems:
         print("RESULTS HASH MISMATCH:", p)

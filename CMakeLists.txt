@@ -78,6 +78,10 @@ if(MPI_FOUND)
   target_link_libraries(hpcta_mpi PRIVATE hpcta_core MPI::MPI_CXX)
 endif()
 
+add_executable(hpcta_stream src/engine/bench/stream.cpp)
+target_link_libraries(hpcta_stream PRIVATE OpenMP::OpenMP_CXX)
+target_link_options(hpcta_stream PRIVATE ${HPCTA_RPATH_FLAGS})
+
 add_executable(hpcta_rng_test src/engine/tests/rng_test.cpp)
 target_include_directories(hpcta_rng_test PRIVATE src/engine/include)
 target_link_options(hpcta_rng_test PRIVATE ${HPCTA_RPATH_FLAGS})
