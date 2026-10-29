@@ -102,7 +102,7 @@ def gpu_comparison(out: Path) -> None:
     b.set_xlim(0, 100)
     b.grid(axis="y", visible=False)
     b.set_xlabel("share of GPU time (%)")
-    b.set_title("Transfers cost 27–30% in float32", loc="left", fontsize=9, color=INK)
+    b.set_title("Transfers cost 25–27% in float32", loc="left", fontsize=9, color=INK)
     b.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=3)
     fig.tight_layout()
     save(fig, out, "gpu_comparison")
@@ -124,7 +124,7 @@ def gpu_sizes(out: Path) -> None:
     a.set_yscale("log")
     a.set_xlabel("assets (918 variants × 5,040 bars each)")
     a.set_ylabel("time per sweep (s, log)")
-    a.set_title("GPU time is flat until the grid fills the GPU", loc="left", fontsize=9, color=INK)
+    a.set_title("GPU time grows slowly until the grid fills the GPU", loc="left", fontsize=9, color=INK)
     a.legend(fontsize=7, loc="upper left")
     sp = cpu / tot
     labels = [f"{x}" for x in A] + [f"{long['assets']}\n× {int(long['bars']) // 1000}k bars"]
@@ -137,7 +137,7 @@ def gpu_sizes(out: Path) -> None:
     b.grid(axis="x", visible=False)
     b.set_xlabel("assets (× 5,040 bars unless noted)")
     b.set_ylabel("GPU speedup over 32 CPU cores")
-    b.set_title("GPU pays off from ~30 assets; long thin series do not", loc="left", fontsize=9, color=INK)
+    b.set_title("Speedup grows with the grid; long thin series gain little", loc="left", fontsize=9, color=INK)
     fig.tight_layout()
     save(fig, out, "gpu_sizes")
 

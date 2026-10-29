@@ -144,16 +144,17 @@ def variant_costs(csv_path: Path, out: Path) -> None:
         rows = list(csv.DictReader(f))
     fam = np.array([int(r["family"]) for r in rows])
     sec = np.array([float(r["seconds"]) for r in rows])
-    fig, ax = plt.subplots(figsize=(7.2, 2.6))
-    ax.scatter(np.arange(len(sec)), sec, s=8, c=[SERIES[f] for f in fam], lw=0)
-    for f in np.unique(fam):
+    fig, ax = plt.subplots(figsize=(4.4, 2.9))  # printed at half the text width
+    ax.scatter(np.arange(len(sec)), sec, s=6, c=[SERIES[f] for f in fam], lw=0)
+    for i, f in enumerate(np.unique(fam)):
         idx = np.flatnonzero(fam == f)
-        ax.text(idx.mean(), sec.max() * 1.05, FAMILIES[f], ha="center", color=INK, fontsize=8)
-    ax.set_ylim(0, sec.max() * 1.15)
+        ax.text(idx.mean(), sec.max() * (1.04 if i % 2 == 0 else 1.13), FAMILIES[f], ha="center", color=INK,
+                fontsize=7)
+    ax.set_ylim(0, sec.max() * 1.22)
     ax.set_xlabel("variant index (grid order: family-major)")
     ax.set_ylabel("serial time per variant [s]")
-    ax.set_title(f"Variant cost spread: {sec.max() / sec.min():.0f}× between cheapest and dearest; "
-                 f"total {sec.sum():.0f} s", color=INK, loc="left")
+    ax.set_title(f"Variant cost spread: {sec.max() / sec.min():.0f}× (total {sec.sum():.0f} s serial)",
+                 color=INK, loc="left")
     save(fig, out, "variant_costs")
 
 

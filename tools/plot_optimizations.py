@@ -96,7 +96,7 @@ def roofline(d: Path, out: Path, times: dict, bar_updates: float) -> None:
     rows = [json.loads(line) for line in (d / "stream.jsonl").read_text().splitlines() if line.strip()]
     p = [r["threads"] for r in rows]
     triad = [r["triad_GBs"] for r in rows]
-    fig, ax = plt.subplots(figsize=(4.8, 3.0))
+    fig, ax = plt.subplots(figsize=(3.9, 2.9))  # printed at half the text width
     ax.plot(p, triad, marker="o", color=INK2, lw=2, label="STREAM triad (measured ceiling)")
     # Bandwidth a kernel would need at 32 cores if every input byte (close 8 B, x 8 B, mask 1 B per
     # bar-update) came from DRAM: an upper bound on its memory traffic.
@@ -108,8 +108,8 @@ def roofline(d: Path, out: Path, times: dict, bar_updates: float) -> None:
     ax.set_ylim(0, max(triad) * 1.25)
     ax.set_xlabel("OpenMP threads")
     ax.set_ylabel("memory bandwidth [GB/s]")
-    ax.set_title("Bandwidth ceiling vs kernel demand (julia)", color=INK, loc="left")
-    ax.legend(fontsize=6.5, loc="upper left")
+    ax.set_title("Bandwidth ceiling vs demand (julia)", color=INK, loc="left")
+    ax.legend(fontsize=7, loc="upper left")
     save(fig, out, "stream_roofline")
 
 
