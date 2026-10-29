@@ -1,0 +1,47 @@
+=== job 25526 (kernel-bench) on julia at 2026-10-29T02:09:57Z
+git: 96bc3c830d055f2a1200e72aa5e5cb0c7dee3bfd dirty=0
+slurm: nodes=julia ntasks=1 cpus/task=64 mem/node=49152
+cpu: AMD EPYC 9745 128-Core Processor  allowed=64
+CPUAlloc=72 CPULoad=2.25 AllocMem=65536 FreeMem=26712 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+Cpus_allowed_list:	0-1,4-33,256-257,260-289
+wrote /tmp/hpcta_25526/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
+671d2092b82148038fa458055d87ba206e81f7f641d8225bfbe6a8f862c0861d  /tmp/hpcta_25526/data.h5
+748ac750e5e5132c6b51b10cea59bc22b308a7b9bef1a891b30d60ecce6fa1d7  /tmp/hpcta_25526/variants.h5
+(not written): engine=serial threads=1 schedule=serial V=918 A=10 T=76646 total=36.066s compute=35.932s imbalance=1.000 bar-updates/s=1.951e+07 hash=2c9d8ceb9aa3ca50 write=0.10s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=10 T=76646 total=1.420s compute=1.286s imbalance=1.022 bar-updates/s=4.954e+08 hash=2c9d8ceb9aa3ca50 write=0.00s
+(not written): engine=serial threads=1 schedule=serial V=918 A=10 T=76646 total=8.491s compute=8.351s imbalance=1.000 bar-updates/s=8.287e+07 hash=ebacb6589e6607ec write=0.06s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=10 T=76646 total=0.422s compute=0.285s imbalance=1.015 bar-updates/s=1.666e+09 hash=ebacb6589e6607ec write=0.00s
+/tmp/hpcta_25526/naive.h5: engine=omp threads=32 schedule=dynamic,1 V=918 A=10 T=76646 total=1.385s compute=1.252s imbalance=1.016 bar-updates/s=5.079e+08 hash=2c9d8ceb9aa3ca50 write=0.12s
+/tmp/hpcta_25526/fast.h5: engine=omp threads=32 schedule=dynamic,1 V=918 A=10 T=76646 total=0.419s compute=0.282s imbalance=1.016 bar-updates/s=1.680e+09 hash=ebacb6589e6607ec write=0.11s
+{
+  "portfolio_returns": {
+    "bit_identical": 0.999980102621582,
+    "max_rel": 2769489616.6571116,
+    "frac_rel_gt_1e9": 1.9897378418064045e-05
+  },
+  "block_sum": {
+    "bit_identical": 0.9973175381263617,
+    "max_rel": 5.17859537017873,
+    "frac_rel_gt_1e9": 0.002682461873638344
+  },
+  "block_sumsq": {
+    "bit_identical": 0.9973175381263617,
+    "max_rel": 0.026192138960087156,
+    "frac_rel_gt_1e9": 0.002662037037037037
+  },
+  "pbo_portfolio": {
+    "a": 0.05345765345765346,
+    "b": 0.05345765345765346,
+    "same_best": 1.0
+  }
+}
+4 runs on ['julia']; median compute time over repetitions
+    kernel engine   p    schedule     V  n  compute_s  spread%  imbal  speedup    eff  vs naive
+     naive serial   1      serial   918  1     35.932     0.0%  1.000     1.00 100.0%      1.0x
+     naive    omp  32   dynamic,1   918  1      1.286     0.0%  1.022    27.93  87.3%     27.9x
+      fast serial   1      serial   918  1      8.351     0.0%  1.000     1.00 100.0%      4.3x
+      fast    omp  32   dynamic,1   918  1      0.285     0.0%  1.015    29.28  91.5%    126.0x
+results hash: all runs with equal V are bit-identical
+done: results/optimization/kernels_crypto10_binance_1h/julia_25526

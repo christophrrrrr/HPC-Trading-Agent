@@ -1,0 +1,7 @@
+4 runs on ['julia']; median compute time over repetitions
+    kernel engine   p    schedule     V  n  compute_s  spread%  imbal  speedup    eff  vs naive
+     naive serial   1      serial   918  1     35.932     0.0%  1.000     1.00 100.0%      1.0x
+     naive    omp  32   dynamic,1   918  1      1.286     0.0%  1.022    27.93  87.3%     27.9x
+      fast serial   1      serial   918  1      8.351     0.0%  1.000     1.00 100.0%      4.3x
+      fast    omp  32   dynamic,1   918  1      0.285     0.0%  1.015    29.28  91.5%    126.0x
+results hash: all runs with equal V are bit-identical

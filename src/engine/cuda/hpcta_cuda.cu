@@ -1,7 +1,11 @@
 // hpcta_cuda: the backtest sweep on one GPU (Phase 4, R5 "additional technology").
 //
-//   hpcta_cuda --data D.h5 --variants V.h5 [--out R.h5|none] [--precision float|double] [--block 128]
-//              [--reps 1] [--timing-json T.json] [--exec ...] [--cost-bps 5] [--borrow-bps 25] [--blocks 16]
+//   cuda-exec ./hpcta_cuda --bundle DIR --out DIR [--precision float|double] [--block 128] [--reps 3]
+//
+// Standalone: reads the raw problem bundle written by `python -m hpcta export-bundle` (src/hpcta/bundle.py)
+// and writes raw outputs that `python -m hpcta import-bundle` turns into a standard results file. The GPU
+// toolchains on SciTech (nvcc in an Apptainer image, NVHPC) live outside the EESSI stack, so this binary
+// needs nothing but the CUDA runtime. Build: cuda-exec nvcc -O3 -std=c++17 --fmad=false -arch=native.
 //
 // Mapping: one thread per (variant, asset); grid = (ceil(A / block), V), so a thread block shares one
 // variant (no divergence between strategy families inside a warp) and the 32 lanes of a warp hold 32
@@ -10,25 +14,23 @@
 // Windows are O(1) (running sums, refreshed exactly every L bars); Donchian max/min recompute their
 // window (no per-thread deque on the GPU). Portfolio returns: warp-shuffle reduction per bar, then one
 // double atomicAdd per warp and bar. Block statistics are accumulated per thread and written once.
-// Precision: float32 (default, D14: workstation GPUs have weak FP64) or float64. Results are compared
-// with the CPU reference by agreement (python -m hpcta compare), not bit for bit (atomics reorder sums).
+// Precision: float32 (default, D14: workstation GPUs have weak FP64) or float64. --fmad=false keeps the
+// CPU's no-contraction rule. Results are compared with the CPU by agreement, not bit for bit (atomics
+// reorder the portfolio sums).
 
 #include <cuda_runtime.h>
 
+#include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <fstream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-#include "hpcta/h5io.hpp"
-#include "hpcta/meta.hpp"
-#include "hpcta/report.hpp"
-#include "hpcta/sweep.hpp"
-
-using namespace hpcta;
 
 #define CUDA_CHECK(x)                                                                              \
   do {                                                                                             \
@@ -37,6 +39,8 @@ using namespace hpcta;
   } while (0)
 
 namespace {
+enum Family { TSMOM = 0, MA_CROSS = 1, DONCHIAN = 2, ZSCORE_MR = 3, RSI_MR = 4 };
+enum Mode { LONG_SHORT = 0, LONG_ONLY = 1 };
 constexpr int kMaxBlocks = 32;  // CSCV blocks held per thread
 constexpr double kTieEps = 1e-10;
 
@@ -179,46 +183,68 @@ __global__ void sweep_kernel(Params P, const R* __restrict__ close, const R* __r
   }
 }
 
-struct Args {
-  std::string data, variants, out = "none", timing_json, precision = "float";
-  int block = 128, reps = 1;
-  RunConfig cfg;
+// --- host ----------------------------------------------------------------------------------------
+
+// Minimal reader for the flat header.json written by bundle.py (numbers only).
+double header_num(const std::string& json, const std::string& key) {
+  const auto k = json.find("\"" + key + "\"");
+  if (k == std::string::npos) throw std::runtime_error("header.json: missing " + key);
+  return std::stod(json.substr(json.find(':', k) + 1));
+}
+
+template <class T>
+std::vector<T> read_raw(const std::string& path, size_t n) {
+  std::ifstream f(path, std::ios::binary);
+  if (!f) throw std::runtime_error("cannot open " + path);
+  std::vector<T> v(n);
+  f.read(reinterpret_cast<char*>(v.data()), static_cast<std::streamsize>(n * sizeof(T)));
+  if (static_cast<size_t>(f.gcount()) != n * sizeof(T)) throw std::runtime_error("short read " + path);
+  return v;
+}
+
+template <class T>
+void write_raw(const std::string& path, const std::vector<T>& v) {
+  std::ofstream f(path, std::ios::binary);
+  f.write(reinterpret_cast<const char*>(v.data()), static_cast<std::streamsize>(v.size() * sizeof(T)));
+  if (!f) throw std::runtime_error("cannot write " + path);
+}
+
+struct Bundle {
+  int T, A, V, S, offset, blen;
+  double cost, borrow;
+  std::vector<double> close, x, params;
+  std::vector<uint8_t> mask;
+  std::vector<long long> first, last;
+  std::vector<int> family, mode;
 };
 
-Args parse(int argc, char** argv) {
-  Args a;
-  for (int i = 1; i < argc; ++i) {
-    std::string k = argv[i];
-    auto val = [&]() -> std::string {
-      if (i + 1 >= argc) throw std::invalid_argument("missing value for " + k);
-      return argv[++i];
-    };
-    if (k == "--data") a.data = val();
-    else if (k == "--variants") a.variants = val();
-    else if (k == "--out") a.out = val();
-    else if (k == "--timing-json") a.timing_json = val();
-    else if (k == "--precision") a.precision = val();
-    else if (k == "--block") a.block = std::stoi(val());
-    else if (k == "--reps") a.reps = std::stoi(val());
-    else if (k == "--cost-bps") a.cfg.cost_bps = std::stod(val());
-    else if (k == "--borrow-bps") a.cfg.borrow_bps_annual = std::stod(val());
-    else if (k == "--blocks") a.cfg.n_blocks = std::stoi(val());
-    else if (k == "--exec") {
-      std::string e = val();
-      if (e == "next_open") a.cfg.exec = Exec::NextOpen;
-      else if (e == "next_close") a.cfg.exec = Exec::NextClose;
-      else throw std::invalid_argument("--exec must be next_open or next_close");
-    } else if (k == "-h" || k == "--help") {
-      std::puts("usage: hpcta_cuda --data D.h5 --variants V.h5 [--out R.h5|none] [--precision float|double] "
-                "[--block 128] [--reps 1] [--timing-json T.json] [--exec ...] [--cost-bps 5] [--borrow-bps 25] "
-                "[--blocks 16]");
-      std::exit(0);
-    } else throw std::invalid_argument("unknown argument " + k);
-  }
-  if (a.data.empty() || a.variants.empty()) throw std::invalid_argument("--data and --variants are required");
-  if (a.precision != "float" && a.precision != "double") throw std::invalid_argument("--precision float|double");
-  if (a.cfg.n_blocks > kMaxBlocks) throw std::invalid_argument("--blocks must be <= 32 on the GPU");
-  return a;
+Bundle load_bundle(const std::string& dir) {
+  std::ifstream hf(dir + "/header.json");
+  if (!hf) throw std::runtime_error("cannot open " + dir + "/header.json");
+  std::stringstream ss;
+  ss << hf.rdbuf();
+  const std::string h = ss.str();
+  Bundle b;
+  b.T = static_cast<int>(header_num(h, "T"));
+  b.A = static_cast<int>(header_num(h, "A"));
+  b.V = static_cast<int>(header_num(h, "V"));
+  b.S = static_cast<int>(header_num(h, "S"));
+  b.offset = static_cast<int>(header_num(h, "offset"));
+  b.blen = static_cast<int>(header_num(h, "blen"));
+  b.cost = header_num(h, "cost");
+  b.borrow = header_num(h, "borrow");
+  const size_t TA = static_cast<size_t>(b.T) * b.A;
+  b.close = read_raw<double>(dir + "/close.f64", TA);
+  b.x = read_raw<double>(dir + "/x.f64", TA);
+  b.mask = read_raw<uint8_t>(dir + "/mask.u8", TA);
+  b.first = read_raw<long long>(dir + "/first.i64", b.A);
+  b.last = read_raw<long long>(dir + "/last.i64", b.A);
+  b.family = read_raw<int>(dir + "/family.i32", b.V);
+  b.mode = read_raw<int>(dir + "/mode.i32", b.V);
+  b.params = read_raw<double>(dir + "/params.f64", static_cast<size_t>(b.V) * 4);
+  if (b.S > kMaxBlocks) throw std::runtime_error("S must be <= 32 on the GPU");
+  if (b.V > 65535) throw std::runtime_error("V must be <= 65535 (grid.y limit)");
+  return b;
 }
 
 template <class T>
@@ -233,34 +259,33 @@ struct GpuTimes {
   double h2d_s = 0, kernel_s = 0, d2h_s = 0;
 };
 
+using clk = std::chrono::steady_clock;
+double secs(clk::time_point a, clk::time_point b) { return std::chrono::duration<double>(b - a).count(); }
+
 template <class R>
-GpuTimes run(const Panel& P, const VariantTable& vt, const Prepared& pp, int block, Results& Rz) {
-  using clk = std::chrono::steady_clock;
-  auto secs = [](clk::time_point a, clk::time_point b) { return std::chrono::duration<double>(b - a).count(); };
-  const int64_t T = P.T, A = P.A, V = vt.size(), S = pp.S;
+GpuTimes run(const Bundle& B, int block, std::vector<double>& port, std::vector<double>& bs, std::vector<double>& bq) {
+  const size_t T = B.T, A = B.A, V = B.V, S = B.S;
   GpuTimes gt;
   const auto h0 = clk::now();
-  std::vector<R> close(P.close.begin(), P.close.end()), x(pp.x.begin(), pp.x.end());
-  std::vector<long long> first(P.first.begin(), P.first.end()), last(P.last.begin(), P.last.end());
+  const std::vector<R> close(B.close.begin(), B.close.end()), x(B.x.begin(), B.x.end());
   R* d_close = to_device(close);
   R* d_x = to_device(x);
-  uint8_t* d_mask = to_device(P.mask);
-  long long* d_first = to_device(first);
-  long long* d_last = to_device(last);
-  int* d_fam = to_device(vt.family);
-  int* d_mode = to_device(vt.mode);
-  double* d_par = to_device(vt.params);
+  uint8_t* d_mask = to_device(B.mask);
+  long long* d_first = to_device(B.first);
+  long long* d_last = to_device(B.last);
+  int* d_fam = to_device(B.family);
+  int* d_mode = to_device(B.mode);
+  double* d_par = to_device(B.params);
   double *d_port, *d_bs, *d_bq;
   CUDA_CHECK(cudaMalloc(&d_port, sizeof(double) * V * T));
   CUDA_CHECK(cudaMalloc(&d_bs, sizeof(double) * V * A * S));
   CUDA_CHECK(cudaMalloc(&d_bq, sizeof(double) * V * A * S));
   CUDA_CHECK(cudaMemset(d_port, 0, sizeof(double) * V * T));
   CUDA_CHECK(cudaDeviceSynchronize());
-  const auto h1 = clk::now();
+  gt.h2d_s = secs(h0, clk::now());
 
-  Params prm{static_cast<int>(T), static_cast<int>(A), static_cast<int>(V), static_cast<int>(S),
-             static_cast<int>(pp.offset), static_cast<int>(pp.blen), pp.cost, pp.borrow};
-  dim3 grid(static_cast<unsigned>((A + block - 1) / block), static_cast<unsigned>(V));
+  const Params prm{B.T, B.A, B.V, B.S, B.offset, B.blen, B.cost, B.borrow};
+  const dim3 grid(static_cast<unsigned>((A + block - 1) / block), static_cast<unsigned>(V));
   cudaEvent_t e0, e1;
   CUDA_CHECK(cudaEventCreate(&e0));
   CUDA_CHECK(cudaEventCreate(&e1));
@@ -274,19 +299,13 @@ GpuTimes run(const Panel& P, const VariantTable& vt, const Prepared& pp, int blo
   gt.kernel_s = ms / 1e3;
 
   const auto d0 = clk::now();
-  Rz.V = V; Rz.T = T; Rz.A = A; Rz.S = S;
-  Rz.edges = pp.edges;
-  Rz.bcount = pp.bcount;
-  Rz.portfolio.resize(V * T);
-  Rz.bsum.resize(V * A * S);
-  Rz.bsq.resize(V * A * S);
-  CUDA_CHECK(cudaMemcpy(Rz.portfolio.data(), d_port, sizeof(double) * V * T, cudaMemcpyDeviceToHost));
-  CUDA_CHECK(cudaMemcpy(Rz.bsum.data(), d_bs, sizeof(double) * V * A * S, cudaMemcpyDeviceToHost));
-  CUDA_CHECK(cudaMemcpy(Rz.bsq.data(), d_bq, sizeof(double) * V * A * S, cudaMemcpyDeviceToHost));
+  port.resize(V * T);
+  bs.resize(V * A * S);
+  bq.resize(V * A * S);
+  CUDA_CHECK(cudaMemcpy(port.data(), d_port, sizeof(double) * V * T, cudaMemcpyDeviceToHost));
+  CUDA_CHECK(cudaMemcpy(bs.data(), d_bs, sizeof(double) * V * A * S, cudaMemcpyDeviceToHost));
+  CUDA_CHECK(cudaMemcpy(bq.data(), d_bq, sizeof(double) * V * A * S, cudaMemcpyDeviceToHost));
   gt.d2h_s = secs(d0, clk::now());
-  for (int64_t v = 0; v < V; ++v)
-    for (int64_t t = 0; t < T; ++t) Rz.portfolio[v * T + t] /= pp.denom[t];
-  gt.h2d_s = secs(h0, h1);
   for (void* ptr : {static_cast<void*>(d_close), static_cast<void*>(d_x), static_cast<void*>(d_mask),
                     static_cast<void*>(d_first), static_cast<void*>(d_last), static_cast<void*>(d_fam),
                     static_cast<void*>(d_mode), static_cast<void*>(d_par), static_cast<void*>(d_port),
@@ -299,44 +318,60 @@ GpuTimes run(const Panel& P, const VariantTable& vt, const Prepared& pp, int blo
 }  // namespace
 
 int main(int argc, char** argv) try {
-  const Args a = parse(argc, argv);
-  Json meta = common_metadata("cuda-" + a.precision, argc, argv);
+  std::string bundle, out, precision = "float";
+  int block = 128, reps = 1;
+  for (int i = 1; i < argc; ++i) {
+    const std::string k = argv[i];
+    auto val = [&]() -> std::string {
+      if (i + 1 >= argc) throw std::invalid_argument("missing value for " + k);
+      return argv[++i];
+    };
+    if (k == "--bundle") bundle = val();
+    else if (k == "--out") out = val();
+    else if (k == "--precision") precision = val();
+    else if (k == "--block") block = std::stoi(val());
+    else if (k == "--reps") reps = std::stoi(val());
+    else throw std::invalid_argument("usage: hpcta_cuda --bundle DIR --out DIR [--precision float|double] "
+                                     "[--block 128] [--reps 1]");
+  }
+  if (bundle.empty() || out.empty()) throw std::invalid_argument("--bundle and --out are required");
+  if (precision != "float" && precision != "double") throw std::invalid_argument("--precision float|double");
+
   cudaDeviceProp prop{};
   CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
   CUDA_CHECK(cudaFree(nullptr));  // create the context outside the timed region
+  const auto l0 = clk::now();
+  const Bundle B = load_bundle(bundle);
+  const double load_s = secs(l0, clk::now());
 
-  const Panel P = load_panel(a.data);
-  const VariantTable vt = load_variants(a.variants);
-  const Prepared pp = prepare(P, a.cfg);
-  Results R;
-  std::vector<Json> reps;
+  std::vector<double> port, bs, bq;
+  std::ostringstream reps_json;
   GpuTimes best{1e30, 1e30, 1e30};
-  for (int rep = 0; rep < a.reps; ++rep) {
-    const GpuTimes g = a.precision == "float" ? run<float>(P, vt, pp, a.block, R) : run<double>(P, vt, pp, a.block, R);
-    Json j;
-    j.num("h2d_s", g.h2d_s).num("kernel_s", g.kernel_s).num("d2h_s", g.d2h_s);
-    reps.push_back(j);
+  for (int r = 0; r < reps; ++r) {
+    const GpuTimes g = precision == "float" ? run<float>(B, block, port, bs, bq) : run<double>(B, block, port, bs, bq);
+    reps_json << (r ? ", " : "") << "{\"h2d_s\": " << g.h2d_s << ", \"kernel_s\": " << g.kernel_s
+              << ", \"d2h_s\": " << g.d2h_s << "}";
     if (g.kernel_s < best.kernel_s) best = g;
   }
-  const double backtests = static_cast<double>(vt.size()) * P.A;
-  Json gpu, timings;
-  gpu.str("name", prop.name).integer("sm", prop.major * 10 + prop.minor).integer("sms", prop.multiProcessorCount)
-      .num("mem_gb", prop.totalGlobalMem / 1e9).integer("block", a.block).str("precision", a.precision)
-      .array("reps", reps);
-  timings.num("h2d_s", best.h2d_s).num("compute_s", best.kernel_s).num("d2h_s", best.d2h_s)
-      .num("total_s", best.h2d_s + best.kernel_s + best.d2h_s);
-  meta.str("engine", "cuda").object("params", params_json(a.cfg)).str("data", a.data).str("variants", a.variants)
-      .integer("T", P.T).integer("A", P.A).integer("V", vt.size()).num("periods_per_year", P.periods_per_year)
-      .num("backtests", backtests).object("timings", timings).object("gpu", gpu)
-      .num("bar_updates_per_s", backtests * static_cast<double>(P.T) / best.kernel_s)
-      .str("results_hash", hex64(results_hash(R))).boolean("results_written", a.out != "none")
-      .str("finished", now_utc());
-  const std::string js = meta.dump();
-  if (a.out != "none") save_results(a.out, R, vt, js);
-  if (!a.timing_json.empty()) std::ofstream(a.timing_json) << js << "\n";
-  std::printf("cuda %s on %s: V=%lld A=%lld T=%lld kernel=%.3fs h2d=%.3fs d2h=%.3fs bar-updates/s=%.3e\n",
-              a.precision.c_str(), prop.name, (long long)vt.size(), (long long)P.A, (long long)P.T, best.kernel_s,
-              best.h2d_s, best.d2h_s, backtests * static_cast<double>(P.T) / best.kernel_s);
+  write_raw(out + "/portfolio.f64", port);
+  write_raw(out + "/bsum.f64", bs);
+  write_raw(out + "/bsq.f64", bq);
+  const double bar_updates = static_cast<double>(B.V) * B.A * B.T;
+  char when[32];
+  const std::time_t now = std::time(nullptr);
+  std::strftime(when, sizeof when, "%Y-%m-%dT%H:%M:%S+00:00", std::gmtime(&now));
+  std::ofstream js(out + "/run.json");
+  js.precision(9);
+  js << "{\"implementation\": \"cuda-" << precision << "\", \"engine\": \"cuda\", \"T\": " << B.T << ", \"A\": " << B.A
+     << ", \"V\": " << B.V << ", \"gpu\": {\"name\": \"" << prop.name << "\", \"sm\": " << prop.major * 10 + prop.minor
+     << ", \"sms\": " << prop.multiProcessorCount << ", \"mem_gb\": " << prop.totalGlobalMem / 1e9
+     << ", \"block\": " << block << ", \"precision\": \"" << precision << "\", \"reps\": [" << reps_json.str()
+     << "]}, \"timings\": {\"load_s\": " << load_s << ", \"h2d_s\": " << best.h2d_s << ", \"compute_s\": "
+     << best.kernel_s << ", \"d2h_s\": " << best.d2h_s << ", \"total_s\": " << best.h2d_s + best.kernel_s + best.d2h_s
+     << "}, \"bar_updates_per_s\": " << bar_updates / best.kernel_s << ", \"finished\": \"" << when << "\"}\n";
+  std::printf("cuda %s on %s (sm_%d): V=%d A=%d T=%d kernel=%.3fs h2d=%.3fs d2h=%.3fs bar-updates/s=%.3e\n",
+              precision.c_str(), prop.name, prop.major * 10 + prop.minor, B.V, B.A, B.T, best.kernel_s, best.h2d_s,
+              best.d2h_s, bar_updates / best.kernel_s);
   return 0;
 } catch (const std::exception& e) {
   std::fprintf(stderr, "hpcta_cuda: %s\n", e.what());

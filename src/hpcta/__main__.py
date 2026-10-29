@@ -190,6 +190,21 @@ def cmd_compare(a) -> None:
         Path(a.json).write_text(json.dumps(out, indent=2))
 
 
+def cmd_export_bundle(a) -> None:
+    from .bundle import export
+
+    h = export(a.data, a.variants, a.out, exec_mode=a.exec, cost_bps=a.cost_bps, borrow_bps_annual=a.borrow_bps,
+               n_blocks=a.blocks)
+    print(f"bundle {a.out}: T={h['T']} A={h['A']} V={h['V']} S={h['S']}")
+
+
+def cmd_import_bundle(a) -> None:
+    from .bundle import import_results
+
+    import_results(a.bundle, a.run, a.variants, a.data, a.out)
+    print(f"wrote {a.out}")
+
+
 def cmd_scaling_summary(a) -> None:
     from .scaling import summarize
 
@@ -269,6 +284,24 @@ def main(argv=None) -> None:
     g.add_argument("--clip-to-sp500", action="store_true",
                    help="keep each ticker only around its S&P 500 membership (Yahoo ticker-reuse guard)")
     g.set_defaults(fn=cmd_data_build)
+
+    g = sub.add_parser("export-bundle", help="raw problem bundle for the standalone GPU engines")
+    g.add_argument("--data", required=True)
+    g.add_argument("--variants", required=True)
+    g.add_argument("--out", required=True)
+    g.add_argument("--exec", default="next_open", choices=["next_open", "next_close"])
+    g.add_argument("--cost-bps", type=float, default=5.0)
+    g.add_argument("--borrow-bps", type=float, default=25.0)
+    g.add_argument("--blocks", type=int, default=16)
+    g.set_defaults(fn=cmd_export_bundle)
+
+    g = sub.add_parser("import-bundle", help="GPU engine raw outputs -> results HDF5")
+    g.add_argument("--bundle", required=True)
+    g.add_argument("--run", required=True, help="directory with portfolio.f64, bsum.f64, bsq.f64, run.json")
+    g.add_argument("--variants", required=True)
+    g.add_argument("--data", required=True)
+    g.add_argument("--out", required=True)
+    g.set_defaults(fn=cmd_import_bundle)
 
     g = sub.add_parser("compare", help="differences between two results files (kernel agreement)")
     g.add_argument("a")
