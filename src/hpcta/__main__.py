@@ -127,14 +127,19 @@ def cmd_data_build(a) -> None:
     from .data.raw import RawStore
 
     store = RawStore(a.raw, a.source or "")
-    series, qc_reports = load_checked(store)
+    windows = None
+    if a.clip_to_sp500:
+        from .data.sources import sp500_membership_windows
+
+        windows = sp500_membership_windows(cache=Path(a.raw) / "sp500_ticker_start_end.csv")
+    series, qc_reports = load_checked(store, windows=windows)
     equity = a.kind == "equity"
     panel, info = build_panel(
         series, start=a.start, end=a.end, top=a.top if a.top > 0 else None, lookback=a.lookback,
         min_obs=a.min_obs, min_price=a.min_price if equity else 0.0,
         periods_per_year=a.periods_per_year or (252.0 if equity else 8760.0), name=a.name,
         source=store.manifest.get("source", ""), equity_calendar=equity,
-        extra_attrs=dict(survivorship_biased=bool(a.survivorship_biased)))
+        extra_attrs=dict(survivorship_biased=bool(a.survivorship_biased), clipped_to_sp500=bool(a.clip_to_sp500)))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     io.save_dataset(a.out, panel)
     report = dict(name=a.name, out=str(a.out), raw=str(a.raw), sha256=_sha256(a.out), attrs=panel.attrs, **info,
@@ -231,6 +236,8 @@ def main(argv=None) -> None:
     g.add_argument("--min-price", type=float, default=5.0)
     g.add_argument("--periods-per-year", type=float, default=0.0)
     g.add_argument("--survivorship-biased", action="store_true")
+    g.add_argument("--clip-to-sp500", action="store_true",
+                   help="keep each ticker only around its S&P 500 membership (Yahoo ticker-reuse guard)")
     g.set_defaults(fn=cmd_data_build)
 
     g = sub.add_parser("scaling-summary", help="aggregate a scaling job's timing JSONs (writes scaling.csv)")

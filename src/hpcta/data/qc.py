@@ -69,7 +69,7 @@ def check(s: RawSeries, tol: float = 0.015, persist: int = 5, vol_window: int = 
             vol_ratio = v1 / v0 if v0 and v0 > 0 else np.nan
             # Volume must shift inversely by at least half the split factor (log scale).
             if (abs(gap / k - 1) <= 3 * tol and abs(np.log(later / k)) < np.log(1.5)
-                    and np.isfinite(vol_ratio) and abs(np.log(vol_ratio * k)) < 0.5 * abs(np.log(k))):
+                    and np.isfinite(vol_ratio) and vol_ratio > 0 and abs(np.log(vol_ratio * k)) < 0.5 * abs(np.log(k))):
                 s.adj[:t] *= k  # earlier bars were left in pre-split units
                 c[:t] *= k
                 rep.split_repairs.append((int(s.time[t]), float(k)))

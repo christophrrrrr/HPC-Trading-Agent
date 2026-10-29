@@ -135,3 +135,25 @@ def test_binance_parse_ms_and_us(scale):
     rows = [["open_time", "o", "h", "l", "c", "v", "ct", "qv"], [str(ts * scale), "1", "2", "0.5", "1.5", "10", "0", "15"]]
     a = binance_parse(rows)
     assert a.shape == (1, 6) and a[0, 0] == ts and a[0, 5] == 15
+
+
+def test_clip_to_windows():
+    from hpcta.data.build import clip_to_windows
+
+    s = series("COMS", np.linspace(10, 20, 400), start="2010-01-01")
+    a, b = int(s.time[200]), int(s.time[250])
+    c = clip_to_windows(s, [(a, b)], before_days=30, after_days=0)
+    assert c.time[0] >= a - 30 * DAY and c.time[-1] == b
+    assert len(clip_to_windows(s, [])) == 0
+
+
+def test_long_gap_splits_instrument():
+    from hpcta.data.build import split_at_gaps
+
+    s = series("TWO", np.linspace(10, 20, 100), start="2010-01-01")
+    keep = np.ones(100, bool)
+    keep[40:70] = False  # 30-bar hole: two instruments
+    keep[80:83] = False  # 3-bar hole: stays one instrument (forward-filled later)
+    out = split_at_gaps({"TWO": s.subset(keep)}, s.time, max_gap=10)
+    assert sorted(out) == ["TWO", "TWO~2"]
+    assert len(out["TWO"]) == 40 and len(out["TWO~2"]) == 27

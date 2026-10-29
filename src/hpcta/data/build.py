@@ -33,32 +33,72 @@ def _ts(day: str) -> int:
     return int(datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
 
 
-def load_checked(store: RawStore, symbols: list[str] | None = None, log=print):
+def clip_to_windows(s, windows: list[tuple[int, int]], before_days: int = 365, after_days: int = 31):
+    """Keep only bars within [start - before, end + after] of any window (ticker-reuse guard)."""
+    keep = np.zeros(len(s), dtype=bool)
+    for a, b in windows:
+        keep |= (s.time >= a - before_days * 86400) & (s.time <= b + after_days * 86400)
+    return s.subset(keep)
+
+
+def load_checked(store: RawStore, symbols: list[str] | None = None, windows: dict | None = None,
+                 max_extreme: int = 2, log=print):
+    """Read + QC every symbol. A symbol with more than `max_extreme` non-split moves of > 75% in one bar
+    is excluded as unreliable (on Yahoo these are reused tickers carrying another company's data)."""
     series, reports = {}, []
+    clipped = 0
+    excluded = []
     for sym in symbols or store.symbols():
-        s, rep = qc.check(store.read(sym))
-        if len(s):
+        raw = store.read(sym)
+        if windows is not None:
+            n0 = len(raw)
+            raw = clip_to_windows(raw, windows.get(sym, []))
+            clipped += n0 - len(raw)
+        s, rep = qc.check(raw)
+        d = rep.as_dict()
+        if len(rep.extreme_moves) > max_extreme:
+            excluded.append(sym)
+            d["excluded"] = f"{len(rep.extreme_moves)} extreme moves > {max_extreme}"
+        elif len(s):
             series[sym] = s
         if not rep.clean:
-            reports.append(rep.as_dict())
+            reports.append(d)
     n_split = sum(len(r["split_repairs"]) for r in reports)
     n_ext = sum(len(r["extreme_moves"]) for r in reports)
+    if windows is not None:
+        log(f"clip: {clipped} bars outside the S&P 500 membership windows removed (ticker-reuse guard)")
     log(f"qc: {len(series)} symbols loaded; {n_split} split repairs, {n_ext} extreme moves flagged, "
-        f"{sum(r['dropped_rows'] for r in reports)} bad rows dropped")
+        f"{sum(r['dropped_rows'] for r in reports)} bad rows dropped, {len(excluded)} symbols excluded "
+        f"({', '.join(excluded[:12])}{'...' if len(excluded) > 12 else ''})")
     return series, reports
+
+
+def split_at_gaps(series: dict, grid: np.ndarray, max_gap: int) -> dict:
+    """A series with a hole of more than `max_gap` grid bars becomes separate instruments ("SYM",
+    "SYM~2", ...) instead of being forward-filled across the hole (e.g. two separate index
+    memberships, or a trading suspension)."""
+    out = {}
+    for sym, x in series.items():
+        idx = np.searchsorted(grid, x.time)
+        cut = np.flatnonzero(np.diff(idx) > max_gap + 1) + 1
+        for k, seg in enumerate(np.split(np.arange(len(x)), cut)):
+            if len(seg):
+                out[sym if k == 0 else f"{sym}~{k + 1}"] = x.subset(seg)
+    return out
 
 
 def build_panel(series: dict, *, start: str, end: str | None = None, top: int | None = None, lookback: int = 60,
                 min_obs: int = 40, min_price: float = 5.0, periods_per_year: float = 252.0, name: str = "",
-                source: str = "", equity_calendar: bool = True, extra_attrs: dict | None = None,
+                source: str = "", equity_calendar: bool = True, max_gap: int = 10, extra_attrs: dict | None = None,
                 log=print) -> tuple[Panel, dict]:
-    syms = sorted(series)
     t0, t1 = _ts(start), (_ts(end) if end else np.iinfo(np.int64).max)
-    allt = np.concatenate([series[s].time for s in syms])
+    allt = np.concatenate([x.time for x in series.values()])
     grid, counts = np.unique(allt[(allt >= t0) & (allt < t1)], return_counts=True)
     if equity_calendar:
-        keep = counts >= max(1, 0.05 * len(syms))
+        keep = counts >= max(1, 0.05 * len(series))
         grid = grid[keep]
+    series = split_at_gaps({k: v.subset((v.time >= t0) & (v.time < t1)) for k, v in series.items()}, grid, max_gap)
+    syms = sorted(series)
     T, C = len(grid), len(syms)
 
     raw_close = np.full((T, C), np.nan)
@@ -105,7 +145,8 @@ def build_panel(series: dict, *, start: str, end: str | None = None, top: int | 
 
     attrs = dict(name=name, source=source, periods_per_year=float(periods_per_year), created=_iso(datetime.now().timestamp()),
                  generator=json.dumps(dict(builder="hpcta.data.build", start=start, end=end, top=top, lookback=lookback,
-                                           min_obs=min_obs, min_price=min_price, equity_calendar=equity_calendar)),
+                                           min_obs=min_obs, min_price=min_price, equity_calendar=equity_calendar,
+                                           max_gap=max_gap)),
                  forward_filled_bars=fills, candidate_symbols=C, **(extra_attrs or {}))
     panel = Panel(close=close, open=opn, volume=vol, mask=mask, first=first, last=last,
                   symbols=[syms[j] for j in keep], time=grid, attrs=attrs)

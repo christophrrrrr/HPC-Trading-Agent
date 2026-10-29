@@ -31,8 +31,7 @@ DAY = 86400
 SP500_HISTORY_URL = "https://raw.githubusercontent.com/fja05680/sp500/master/sp500_ticker_start_end.csv"
 
 
-def sp500_history_tickers(since: str = "2000-01-01", cache: str | Path | None = None) -> list[str]:
-    """Tickers that were S&P 500 members at any time since `since` (fja05680/sp500, MIT licence)."""
+def _sp500_history_text(cache: str | Path | None) -> str:
     import requests
 
     text = None
@@ -45,12 +44,32 @@ def sp500_history_tickers(since: str = "2000-01-01", cache: str | Path | None = 
         if cache:
             Path(cache).parent.mkdir(parents=True, exist_ok=True)
             Path(cache).write_text(text)
+    return text
+
+
+def sp500_history_tickers(since: str = "2000-01-01", cache: str | Path | None = None) -> list[str]:
+    """Tickers that were S&P 500 members at any time since `since` (fja05680/sp500, MIT licence)."""
     out = set()
-    for row in csv.DictReader(io.StringIO(text)):
+    for row in csv.DictReader(io.StringIO(_sp500_history_text(cache))):
         end = row.get("end_date") or "9999-12-31"
         if end >= since:
             out.add(row["ticker"].strip())
     return sorted(out)
+
+
+def sp500_membership_windows(cache: str | Path | None = None) -> dict[str, list[tuple[int, int]]]:
+    """ticker -> [(start, end)] unix seconds of its S&P 500 membership periods (end open = far future).
+
+    Used to clip Yahoo data to the period in which a ticker belonged to the company that was in the
+    index: Yahoo serves a historical ticker with the data of whoever holds the ticker *today*."""
+    def ts(d: str) -> int:
+        return int(datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+
+    out: dict[str, list[tuple[int, int]]] = {}
+    for row in csv.DictReader(io.StringIO(_sp500_history_text(cache))):
+        end = row.get("end_date") or "2999-12-31"
+        out.setdefault(row["ticker"].strip(), []).append((ts(row["start_date"]), ts(end)))
+    return out
 
 
 # --- Yahoo -----------------------------------------------------------------------------------------
