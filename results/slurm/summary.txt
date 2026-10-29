@@ -1,0 +1,73 @@
+   job name             node           cpus   elapsed cpu-eff  peak RSS state
+ 25428 ref-baseline     julia             2       74s     38%    0.07GB COMPLETED
+ 25429 ref-baseline     haskell           2       76s     35%    0.07GB COMPLETED
+ 25430 tests            haskell           2        9s     13%    0.00GB FAILED
+ 25433 build            haskell           8       13s      7%    0.00GB FAILED
+ 25436 build            haskell           8        6s     15%    0.00GB COMPLETED
+ 25437 tests            haskell           2       11s     44%    0.00GB COMPLETED
+ 25438 cpp-baseline     julia             2       11s     46%    0.00GB COMPLETED
+ 25439 cpp-baseline     haskell           2       11s     46%    0.00GB COMPLETED
+ 25440 cpp-baseline     julia             2       55s     49%    0.10GB COMPLETED
+ 25446 build            haskell           8        7s     14%    0.00GB COMPLETED
+ 25447 tests            haskell           2       11s     52%    0.00GB COMPLETED
+ 25448 omp-scaling      julia            64      413s     29%    0.38GB COMPLETED
+ 25449 omp-scaling      julia            64     3861s      5%    0.38GB COMPLETED
+ 25450 omp-scaling      haskell          64     3677s      5%    0.38GB COMPLETED
+ 25451 omp-scaling      haskell          64      391s     29%    0.38GB COMPLETED
+ 25452 omp-scaling      julia            64      203s     22%    0.37GB COMPLETED
+ 25453 omp-scaling      haskell          64      177s     21%    0.38GB COMPLETED
+ 25481 build            julia             8       18s      7%    0.00GB COMPLETED
+ 25482 tests            julia             2       19s     37%    0.00GB COMPLETED
+ 25483 mpi-probe        haskell,julia     4      701s     49%    0.03GB CANCELLED by 1000175
+ 25485 mpi-probe        haskell,julia     8      367s     25%    0.03GB COMPLETED
+ 25486 build            julia             8       11s     16%    0.00GB COMPLETED
+ 25487 tests            julia            12       19s      8%    0.01GB FAILED
+ 25488 tests            julia            12       20s      8%    0.01GB FAILED
+ 25489 build            julia             8       10s     18%    0.00GB COMPLETED
+ 25490 tests            julia            12       37s      8%    0.07GB COMPLETED
+ 25491 mpi-scaling      julia            64     1628s     10%    1.18GB COMPLETED
+ 25492 mpi-scaling      haskell          64     1383s     10%    1.19GB COMPLETED
+ 25493 mpi-scaling      haskell,julia    64      334s     41%    0.02GB FAILED
+ 25494 mpi-scaling      haskell,julia    64      784s     44%    0.29GB COMPLETED
+ 25495 mpi-scaling      julia            64      415s     47%    0.28GB COMPLETED
+ 25497 build            julia             8       10s     17%    0.00GB COMPLETED
+ 25498 tests            julia            12       41s      8%    0.06GB COMPLETED
+ 25499 mpi-scaling      haskell          64      541s     44%    0.03GB COMPLETED
+ 25500 mpi-scaling      julia            64      594s     46%    0.02GB COMPLETED
+ 25501 mpi-scaling      haskell,julia    64      598s     44%    0.03GB COMPLETED
+ 25502 mpi-scaling      haskell,julia    64      515s     34%    0.02GB COMPLETED
+ 25506 build            haskell           8       10s     16%    0.00GB COMPLETED
+ 25507 tests            haskell          12       39s      8%    0.07GB COMPLETED
+ 25510 real-data        julia            64       19s     35%    0.01GB COMPLETED
+ 25511 real-data        julia            64       10s     15%    0.01GB COMPLETED
+ 25512 build            julia             8        9s     16%    0.00GB COMPLETED
+ 25513 real-data        julia            64       19s     34%    0.01GB COMPLETED
+ 25514 real-data        julia            64       10s     15%    0.01GB COMPLETED
+ 25515 build            julia             8        9s     19%    0.00GB COMPLETED
+ 25516 tests            julia            12       49s      6%    0.07GB COMPLETED
+ 25517 kernel-bench     julia            64     1648s      3%    0.45GB COMPLETED
+ 25519 kernel-bench     julia            64      193s      5%    0.36GB COMPLETED
+ 25520 kernel-bench     julia            64       55s      4%    0.55GB COMPLETED
+ 25521 build            julia             8        9s     19%    0.00GB COMPLETED
+ 25522 tests            julia            12       38s      8%    0.10GB COMPLETED
+ 25523 real-data        julia            64       12s     25%    0.01GB COMPLETED
+ 25524 real-data        julia            64        8s      6%    0.01GB COMPLETED
+ 25525 kernel-bench     julia            64      195s      5%    0.36GB COMPLETED
+ 25526 kernel-bench     julia            64       55s      4%    0.54GB COMPLETED
+ 25537 gpu-bench        haskell          16      134s     19%    0.50GB COMPLETED
+ 25538 real-data        julia            64       13s     26%    0.01GB COMPLETED
+ 25539 real-data        julia            64       25s     47%    0.01GB COMPLETED
+ 25540 real-data        julia            64       13s     27%    0.01GB COMPLETED
+ 25541 real-data        julia            64       25s     48%    0.01GB COMPLETED
+ 25556 gpu-bench        julia            32       70s     20%    0.51GB COMPLETED
+ 25558 real-data        julia            64       14s     25%    0.01GB COMPLETED
+ 25559 real-data        julia            64       25s     47%    0.01GB COMPLETED
+ 25570 real-data        julia            64       14s     25%    0.01GB COMPLETED
+ 25571 real-data        julia            64       26s     46%    0.01GB COMPLETED
+ 25577 tests            julia            12       42s      8%    0.09GB COMPLETED
+ 25578 repro-check      julia            32       20s     76%    0.00GB COMPLETED
+
+67 jobs, 322.4 allocated core-hours (hardware threads), peak RSS 1.2 GB
+Caveats: MaxRSS is sampled every 30 s (JobAcctGatherFrequency=30), so steps shorter than that report
+their start-up size; cpu-eff = TotalCPU / (elapsed x allocated CPUs) counts hardware threads and the
+serial phases of benchmark jobs; GPU usage is not accounted on this cluster.
