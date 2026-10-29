@@ -302,3 +302,34 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
     UCX's shared-memory init failed on haskell (`open(2)` ENOENT) and the ranks segfaulted in `libucs`.
     With `set -e` that killed the remaining configurations. Failed steps are now logged and skipped, and
     the UCX comparison stops at 8 ranks. All TCP runs worked.
+
+### 2026-10-29 — Rebalance, two nodes, distributions and transports            [type: experiment]
+- Tried:
+  - CSCV rebalance off/on, interleaved in the same jobs (25499 haskell, 25500 julia).
+  - 2 nodes × 16 cores (julia + haskell) with block/cyclic/dynamic distribution on TCP (25501) and on
+    UCX (25502).
+- Result:
+  - **Rebalance:** CSCV at 32×1 goes from 5.99 to 5.41 s (haskell, −10%) and from 6.84 to 6.01 s (julia,
+    −12%). The same holds at 16×2. No gain at ≤ 8 ranks, where the count imbalance is small. The exchange
+    costs 0.06–0.3 s on TCP. It also cost 0.37 s for a single rank, where it does nothing, so it is now
+    skipped there.
+  - **Best CSCV:** 4.96 s vs 133.9 s for 1×1, i.e. **27.0×** on 32 cores (haskell 4×8). Best sweep: **30.8×**.
+  - **2 nodes, dynamic:** sweep **7.95 s**, no worse than 32 cores of haskell (7.8 s) and better than
+    32 cores of julia (8.85 s). Half the work runs on the faster Zen 5 cores, and each node's L3/memory is
+    shared by 16 instead of 32 cores. The variant dispenser's ~918 small requests cost nothing at
+    0.3 s of work per variant.
+  - **2 nodes, block:** 19.1 s at 32×1 (rank imbalance 2.48), 11.7 s at 8×4. This is the MPI version of
+    OpenMP's static schedule. Cyclic recovers most of it (8.9 s at 32×1, imbalance 1.13); dynamic is best
+    everywhere.
+  - **UCX vs TCP:** the sweep is unaffected. The CSCV is 2× slower on UCX (≈ 10 s vs 5.5 s) after a
+    cyclic/dynamic sweep, because the rebalance then moves ~176 MB across nodes: **4.4 s on UCX vs
+    0.2–0.3 s on TCP**. After a block sweep almost nothing crosses nodes, so UCX costs nothing there. UCX
+    also crashed in 2 of 27 steps at 8×4 and in every 32×1 step (`libucs` segfault).
+- Interpretation: the sweep is compute-bound and latency-tolerant, so any reasonable network and any
+  distribution with good balance gets ~30×. The CSCV is where communication matters: the batched
+  collectives are cheap, but the bulk rebalance is bandwidth-bound and exposes the bad default network
+  path. The remaining CSCV gap to ideal (27× vs 32×) is not communication (≤ 0.3 s at 4×8). Candidates
+  for Phase 4: memory traffic of the B × N OOS buffer and the per-batch re-read of all statistics.
+- Decision: production settings are dynamic distribution, rebalance on, batch 16–64, ob1/TCP. Hybrid
+  2×16 or 4×8 (one rank per socket/L3 group) is the default layout. Figures: `docs/figures/mpi_hybrid_matrix`,
+  `mpi_two_node`, `mpi_cscv_batch`.

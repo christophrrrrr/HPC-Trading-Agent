@@ -1,0 +1,50 @@
+=== job 25506 (build) on haskell at 2026-10-29T00:06:43Z
+git: 74bf62fea45dfb93af74df2c353a5f5b20188493 dirty=0
+slurm: nodes=haskell ntasks=1 cpus/task=8 mem/node=8192
+cpu: AMD EPYC 9755 128-Core Processor  allowed=8
+CPUAlloc=100 CPULoad=62.89 AllocMem=319488 FreeMem=25813 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+EESSI stack: x86_64/amd/zen4
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Release"
+  HPCTA_MARCH="znver4"
+
+-- The CXX compiler identification is GNU 13.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+-- Found OpenMP: TRUE (found version "4.5") found components: CXX 
+-- Found HDF5: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/HDF5/1.14.3-gompi-2023b/lib/libhdf5.so;/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/usr/lib64/libpthread.a;/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/Szip/2.1.1-GCCcore-13.2.0/lib/libsz.so;/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/usr/lib64/libz.so;/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/usr/lib64/libdl.a;/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/usr/lib64/libm.so;/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/usr/lib64/libm.so;/cvmfs/software.eessi.io/versions/2023.06/compat/linux/x86_64/usr/lib64/libpthread.a (found version "1.14.3") found components: C 
+-- Found MPI_CXX: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/OpenMPI/4.1.6-GCC-13.2.0/lib/libmpi.so (found version "3.1") 
+-- Found MPI: TRUE (found version "3.1") found components: CXX 
+-- Configuring done (2.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/hpca38/hpcta/build/scitech
+[  9%] Building CXX object CMakeFiles/hpcta_rng_test.dir/src/engine/tests/rng_test.cpp.o
+[ 27%] Building CXX object CMakeFiles/hpcta_core.dir/src/engine/src/sweep.cpp.o
+[ 27%] Building CXX object CMakeFiles/hpcta_core.dir/src/engine/src/h5io.cpp.o
+[ 36%] Building CXX object CMakeFiles/hpcta_core.dir/src/engine/src/meta.cpp.o
+[ 45%] Linking CXX executable hpcta_rng_test
+[ 45%] Built target hpcta_rng_test
+[ 54%] Linking CXX static library libhpcta_core.a
+[ 54%] Built target hpcta_core
+[ 81%] Building CXX object CMakeFiles/hpcta_sweep.dir/src/engine/apps/hpcta_sweep.cpp.o
+[ 81%] Building CXX object CMakeFiles/hpcta_mpi.dir/src/engine/apps/hpcta_mpi.cpp.o
+[ 81%] Building CXX object CMakeFiles/hpcta_mpi.dir/src/engine/src/cscv_mpi.cpp.o
+[ 90%] Linking CXX executable hpcta_sweep
+[ 90%] Built target hpcta_sweep
+[100%] Linking CXX executable hpcta_mpi
+[100%] Built target hpcta_mpi
+usage: hpcta_sweep --data D.h5 --variants V.h5 --out R.h5|none [--exec next_open|next_close]
+                   [--cost-bps 5] [--borrow-bps 25] [--blocks 16] [--timing-json T.json]
+                   [--engine serial|omp] [--threads N] [--schedule static|dynamic|guided[,chunk]]
+                   [--take N] [--variant-times V.csv]
+	libhdf5.so.310 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/HDF5/1.14.3-gompi-2023b/lib/libhdf5.so.310 (0x00007bb1e3200000)
+	libmpi.so.40 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/OpenMPI/4.1.6-GCC-13.2.0/lib/libmpi.so.40 (0x00007bb1e36f0000)
+	libgomp.so.1 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/lib/gcc/x86_64-pc-linux-gnu/13.2.0/../../../../lib64/libgomp.so.1 (0x00007bb1e369e000)
+	libstdc++.so.6 => /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/software/GCCcore/13.2.0/lib/gcc/x86_64-pc-linux-gnu/13.2.0/../../../../lib64/libstdc++.so.6 (0x00007bb1e2e00000)

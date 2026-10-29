@@ -32,10 +32,10 @@
 **Exit:** strong-scaling curve + schedule sensitivity on one node. [R4, R6, E2, E3]
 
 ## Phase 3 — MPI + CSCV (→ Milestone 4)
-- [ ] MPI decomposition of the sweep (static blocks → dynamic master/worker)
-- [ ] Per-block sufficient statistics output; parallel HDF5 write
-- [ ] Distributed CSCV/PBO (Allreduce MAXLOC per split) + DSR; validated against R `pbo` / pypbo
-- [ ] Hybrid ranks × threads matrix; 1 vs 2 nodes; compute vs communication timers
+- [x] MPI decomposition of the sweep (static blocks → dynamic master/worker): block/cyclic/dynamic, bit-identical (jobs 25490, 25501)
+- [~] Per-block sufficient statistics output; gather to rank 0 + HDF5 write done (parallel HDF5 deferred: results are only ~0.3 GB)
+- [~] Distributed CSCV/PBO (batched Allreduce, custom MAXLOC op) + count rebalance; bit-identical to the NumPy reference (DSR stays in Python; external check vs pypbo open)
+- [x] Hybrid ranks × threads matrix; 1 vs 2 nodes; compute vs communication timers; transport (UCX vs TCP) and CSCV batch sensitivity (jobs 25491–25502)
 
 **Exit:** two-node runs, initial measurement set, PBO numbers on synthetic + one real dataset. [R4, R7, M3]
 
