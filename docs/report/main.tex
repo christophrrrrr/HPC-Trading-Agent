@@ -175,12 +175,12 @@ Sweep, 918 variants \x\ 1{,}000 assets \x\ 5{,}040 bars & \textbf{RTX PRO 6000 B
 CPU, O(1) kernel, 32 cores (julia) & \multicolumn{2}{c}{1.86\,s} \\
 CUDA float32 & 0.056 + 0.021\,s & 0.076 + 0.026\,s \\
 CUDA float64 & 0.552 + 0.059\,s & 0.589 + 0.064\,s \\
-OpenACC float32 & 0.148 + 0.011\,s & 5.41\,s$^{a}$ \\
-OpenACC float64 & 0.655 + 0.015\,s & 19.4\,s$^{a}$ \\
+OpenACC float32 & 0.148 + 0.011\,s & 0.140 + 0.016\,s \\
+OpenACC float64 & 0.655 + 0.015\,s & 0.654 + 0.019\,s \\
 \bottomrule
 \end{tabular}
-\caption{GPU sweep: kernel + host/device transfer time, median of 3. $^{a}$Before the loop-mapping fix
-(Sec.~\ref{sec:opt}).}
+\caption{GPU sweep: kernel + host/device transfer time, median of 3 (OpenACC after the loop-mapping
+fix, Sec.~\ref{sec:opt}).}
 \label{tab:gpu}
 \end{table}
 \paragraph{GPU (Table~\ref{tab:gpu}).} Including transfers, CUDA float32 runs the sweep in 0.077\,s:
@@ -191,8 +191,9 @@ Float64 reproduces the CPU's block statistics bit for bit (portfolio returns wit
 from the summation order). Float32 flips decisions near thresholds and changes 86\% of the block
 statistics, yet the PBO is identical (0.348) and the IS-best strategy is the same in 99.9\% of the
 splits: for measuring overfitting, single precision is enough. The OpenACC port, directives only, ends
-up 2.6\x\ slower than hand-written CUDA. Transfers are 27--30\% of the float32 GPU time
-(Fig.~\ref{fig:gpu}).
+up 1.8--2.6\x\ slower than hand-written CUDA. Transfers are 27--30\% of the float32 GPU time
+(Fig.~\ref{fig:gpu}); the GPU pays off from $\sim$30 assets (2\x\ at 10, 28--31\x\ at 1{,}000--3{,}000;
+Fig.~\ref{fig:gpusizes}).
 
 % ------------------------------------------------------------------------------------------------
 \section{Bottleneck analysis}
@@ -238,7 +239,7 @@ O(1) windows & compensated running sums, exact refresh, monotonic deques (1 core
 CSCV sufficient stats & O($N\cdot S$) instead of O($N\cdot T$) per split (Python, $N=200$) & 54.5\,s & 0.81\,s \\
 CSCV rebalance & \texttt{MPI\_Alltoallv} by strategy count (32 ranks, julia) & 6.84\,s & 6.01\,s \\
 MPI transport & ob1/TCP on the fast subnet instead of default UCX (2 nodes, 4 MB) & 23\,MB/s & 1{,}171\,MB/s \\
-OpenACC mapping & \texttt{gang vector} over (variant, asset), inner loops \texttt{seq} (float32) & 5.41\,s & \todo{Ada rerun} \\
+OpenACC mapping & \texttt{gang vector} over (variant, asset), inner loops \texttt{seq} (float32, Ada) & 5.41\,s & 0.142\,s \\
 \bottomrule
 \end{tabularx}
 \caption{Optimizations with before/after measurements. Combined: 1.86\,s on 32 cores, \textbf{130\x\
@@ -263,9 +264,9 @@ OpenMP & yes & yes & 29--31\x\ on 32 cores; schedule choice matters 2.15\x \\
 MPI (hybrid) & yes & yes & equal to OpenMP inside a node; needed for 2 nodes and the distributed CSCV \\
 UCX transport & yes & no & picked a slow network path (23\,MB/s) and crashed at 16 ranks/node \\
 CUDA & yes & yes & 24\x\ the 32-core CPU in float32 incl.\ transfers; FP64 only 3\x\ on these GPUs \\
-OpenACC (NVHPC) & yes & no & directives only, no atomics; 2.6\x\ slower than CUDA once the compiler's loop mapping was corrected \\
+OpenACC (NVHPC) & yes & no & directives only, no atomics; 1.8--2.6\x\ slower than CUDA once the compiler's loop mapping was corrected \\
 Python/Numba & design & no & little control over scheduling; replaced by C++ (pivot P1) \\
-perf / LIKWID & no & no & unavailable (\texttt{perf\_event\_paranoid=4}); STREAM + timers instead \\
+perf / LIKWID / ncu & no & no & blocked (\texttt{perf\_event\_paranoid=4}; GPU counters admin-only); STREAM + timers instead \\
 Parallel HDF5 & no & no & results are 0.3\,GB, gather + serial write is enough \\
 \bottomrule
 \end{tabularx}
@@ -413,6 +414,16 @@ All figures are made from committed results by \texttt{tools/plot\_extra.py},
 transfers (log scale). Right: composition of the GPU time; in float32 the kernel is so short that
 transfers become 27--30\%. Float64 is 8--10\x\ slower on both workstation GPUs (FP64 at 1/64 rate).}
 \label{fig:gpu}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{gpu_sizes.pdf}
+\caption{CPU (O(1) kernel, 32 cores) vs CUDA float32 over problem size on the Blackwell node (job
+25573, 918 variants). Left: below $\sim$30 assets the grid is too small to fill the GPU and its time is
+flat; above, both grow linearly. Right: speedup including transfers; the long, narrow crypto shape
+gains little because the time dimension is sequential within a thread.}
+\label{fig:gpusizes}
 \end{figure}
 
 \begin{figure}[!htb]

@@ -3,6 +3,7 @@
     python tools/plot_extra.py --out docs/figures
 
 gpu_comparison       CPU vs GPU time per sweep (both GPUs, both precisions) and the GPU time composition
+gpu_sizes            CPU vs CUDA over problem size (10-3,000 assets, plus the long crypto shape)
 agents_significance  bootstrap 95% intervals of agents' Sharpe differences vs equal weight and buy-and-hold
 cscv_diagnostics     the PBO paper's diagnostics: logit (lambda) distribution and IS vs OOS Sharpe per split
 time_breakdown       where an end-to-end run spends its time (load, sweep, CSCV compute/communication, gather)
@@ -52,20 +53,24 @@ def gpu_reps(path: Path) -> dict:
 
 def gpu_comparison(out: Path) -> None:
     bw, ada = R / "gpu/synthetic/julia_25556", R / "gpu/synthetic/haskell_25537"
+    ada_acc = R / "gpu/synthetic/haskell_25557"  # OpenACC on Ada after the loop-mapping fix
     kern = {row["kernel"] + row["engine"]: float(row["compute_med_s"])
             for row in csv.DictReader(open(R / "optimization/kernels/julia_25517/scaling.csv"))}
     rows = [  # label, seconds, colour
         ("CPU naive, 1 core", kern["naiveserial"], INK2),
         ("CPU naive, 32 cores", kern["naiveomp"], INK2),
         ("CPU O(1), 32 cores", kern["fastomp"], INK2),
+        ("OpenACC float64, Ada", gpu_reps(ada_acc / "openacc_double_c256.json")["total_s"], SERIES[1]),
         ("OpenACC float64, Blackwell", gpu_reps(bw / "openacc_double_c256.json")["total_s"], SERIES[0]),
         ("CUDA float64, Ada", gpu_reps(ada / "cuda_double_b128.json")["total_s"], SERIES[1]),
         ("CUDA float64, Blackwell", gpu_reps(bw / "cuda_double_b128.json")["total_s"], SERIES[0]),
         ("OpenACC float32, Blackwell", gpu_reps(bw / "openacc_float_c256.json")["total_s"], SERIES[0]),
+        ("OpenACC float32, Ada", gpu_reps(ada_acc / "openacc_float_c256.json")["total_s"], SERIES[1]),
         ("CUDA float32, Ada", gpu_reps(ada / "cuda_float_b64.json")["total_s"], SERIES[1]),
         ("CUDA float32, Blackwell", gpu_reps(bw / "cuda_float_b128.json")["total_s"], SERIES[0]),
     ]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(8.6, 3.3), gridspec_kw=dict(width_ratios=[1.35, 1]))
+    rows[3:] = sorted(rows[3:], key=lambda r: -r[1])
+    fig, (a, b) = plt.subplots(1, 2, figsize=(8.6, 3.6), gridspec_kw=dict(width_ratios=[1.35, 1]))
     y = np.arange(len(rows))
     a.barh(y, [r[1] for r in rows], height=0.62, color=[r[2] for r in rows])
     for i, (_, v, _) in enumerate(rows):
@@ -101,6 +106,40 @@ def gpu_comparison(out: Path) -> None:
     b.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=3)
     fig.tight_layout()
     save(fig, out, "gpu_comparison")
+
+
+def gpu_sizes(out: Path) -> None:
+    rows = list(csv.DictReader(open(R / "gpu/profile/julia_25573/sizes.csv")))
+    sq = [r for r in rows if r["bars"] == "5040"]
+    long = next(r for r in rows if r["bars"] != "5040")
+    A = np.array([int(r["assets"]) for r in sq])
+    cpu = np.array([float(r["cpu_s"]) for r in sq])
+    ker = np.array([float(r["gpu_kernel_s"]) for r in sq])
+    tot = np.array([float(r["gpu_total_s"]) for r in sq])
+    fig, (a, b) = plt.subplots(1, 2, figsize=(8.6, 3.2))
+    a.plot(A, cpu, "o-", color=INK2, label="CPU O(1), 32 cores")
+    a.plot(A, tot, "o-", color=SERIES[0], label="CUDA float32, kernel + transfers")
+    a.plot(A, ker, "o--", color=SERIES[0], alpha=0.6, label="CUDA float32, kernel only")
+    a.set_xscale("log")
+    a.set_yscale("log")
+    a.set_xlabel("assets (918 variants × 5,040 bars each)")
+    a.set_ylabel("time per sweep (s, log)")
+    a.set_title("GPU time is flat until the grid fills the GPU", loc="left", fontsize=9, color=INK)
+    a.legend(fontsize=7, loc="upper left")
+    sp = cpu / tot
+    labels = [f"{x}" for x in A] + [f"{long['assets']}\n× {int(long['bars']) // 1000}k bars"]
+    vals = list(sp) + [float(long["cpu_s"]) / float(long["gpu_total_s"])]
+    x = np.arange(len(vals))
+    b.bar(x, vals, color=[SERIES[0]] * len(sp) + [SERIES[1]], width=0.62)
+    for i, v in enumerate(vals):
+        b.text(i, v + 0.6, f"{v:.1f}×", ha="center", fontsize=7, color=INK)
+    b.set_xticks(x, labels, fontsize=7)
+    b.grid(axis="x", visible=False)
+    b.set_xlabel("assets (× 5,040 bars unless noted)")
+    b.set_ylabel("GPU speedup over 32 CPU cores")
+    b.set_title("GPU pays off from ~30 assets; long thin series do not", loc="left", fontsize=9, color=INK)
+    fig.tight_layout()
+    save(fig, out, "gpu_sizes")
 
 
 def agents_significance(out: Path) -> None:
@@ -242,7 +281,7 @@ def main() -> None:
     ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    figs = dict(gpu_comparison=gpu_comparison, agents_significance=agents_significance,
+    figs = dict(gpu_comparison=gpu_comparison, gpu_sizes=gpu_sizes, agents_significance=agents_significance,
                 cscv_diagnostics=cscv_diagnostics, time_breakdown=time_breakdown, universe_coverage=universe_coverage)
     for name, fn in figs.items():
         if not a.only or name in a.only:

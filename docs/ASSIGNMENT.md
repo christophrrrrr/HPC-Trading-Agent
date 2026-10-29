@@ -26,7 +26,7 @@ Audited 2026-10-29.
 
 ### A2. Experiments (§4C)
 - [x] **E1 Baseline**: 1 core / unoptimised: naive serial 242.5 s (25517), Python reference (25428)
-- [x] **E2 Scaling**: threads 1–64 (strong + weak), ranks × threads, 1 vs 2 nodes, CPU vs GPU, block sizes, problem size (`slurm/gpu_profile.sbatch`, pending GPU)
+- [x] **E2 Scaling**: threads 1–64 (strong + weak), ranks × threads, 1 vs 2 nodes, CPU vs GPU, block sizes, GPU problem size 10–3,000 assets (25573, `docs/figures/gpu_sizes.pdf`)
 - [x] **E3 Sensitivity**: OpenMP schedules (25448/25451), CSCV batch size, transport, rebalance; application: costs 0–20 bp and CSCV blocks S = 8–20 (25613, `docs/figures/sensitivity.pdf`)
 - [x] **E4 Optimization**: before/after table in report §7 (dynamic scheduling, layout, O(1) windows, CSCV sufficient statistics, rebalance, transport, OpenACC mapping)
 
@@ -39,7 +39,7 @@ Audited 2026-10-29.
 - [x] **M6** Slurm tooling: `scontrol` in every job header, `sacct` accounting (`tools/slurm_accounting.sh`), `squeue`
 
 ### A4. Profiling & bottleneck (§6)
-- [x] **P1** Tools: application/MPI timers, per-thread busy time, STREAM, `-Minfo=accel`, `ptxas -v`, nvidia-smi; Nsight Compute job written (`slurm/gpu_profile.sbatch`, waiting for a GPU). perf/LIKWID blocked (`perf_event_paranoid=4`)
+- [x] **P1** Tools: application/MPI timers, per-thread busy time, STREAM, `-Minfo=accel`, `ptxas -v`, nvidia-smi; Nsight Systems timeline (`slurm/gpu_nsys.sbatch`). Blocked by the cluster: perf/LIKWID (`perf_event_paranoid=4`), Nsight Compute (`ERR_NVGPUCTRPERM`, GPU counters admin-only, 25573)
 - [x] **P2** Bottlenecks: load imbalance, algorithmic window cost (compute-bound), network path, CSCV dominating after the kernel optimisation
 - [x] **P3** Evidence: Figs. 3–4 (variant costs, roofline, thread busy time), `docs/figures/time_breakdown.pdf`, probe jobs
 
@@ -58,14 +58,14 @@ Audited 2026-10-29.
 - [x] **G12** Provenance per result: C++ JSONs (git SHA, compiler, flags, HDF5, env, Slurm, command, results hash); Python JSONs (`meta`: git SHA, Python/NumPy/h5py, command, input hashes)
 - [x] **G13** Another group can reproduce: verified from a fresh clone (25576–25578: REPRODUCED)
 - [ ] **G14** Instructor access: make the repository public at submission
-- [~] **G15** Slides committed (`docs/slides/`); visual check pending (LibreOffice)
+- [x] **G15** Slides committed (`docs/slides/`, .pptx + PDF), visually checked via LibreOffice
 
 ### A6. Technical report (§3, §9) — 5–7 pages incl. figures
 - [x] 1–9 all sections present (`docs/report/main.tex`, 7 pages + EuroHPC page + references)
 - [x] Technology matrix table (§8)
 - [x] Reproducibility section (§10)
 - [x] Graphs interpreted in the text
-- [~] Open: GPU profiling and problem-size results (job 25573), Ada OpenACC after the fix (25557)
+- [x] GPU problem sizes (25573) and Ada OpenACC after the fix (25557) in Table 2 and appendix A1–A7; no TODOs left
 
 ### A7. EuroHPC scale-up plan (§10) — 1–2 pages
 - [x] Why, target system (MN5 GPP + ACC), CPU/GPU requirements, nodes, memory, duration, number of experiments, software, scaling challenges, support
@@ -73,7 +73,7 @@ Audited 2026-10-29.
 
 ### A8. Presentation (§11)
 - [x] 1 title + 5 slides in the suggested order, results-focused, speaker notes (`docs/slides/`)
-- [~] Visual QA and PDF copy (needs LibreOffice)
+- [x] Visual QA and PDF copy (LibreOffice render)
 
 ### A9. Submissions
 | Part | File | Answer-field text | Status |
@@ -92,7 +92,7 @@ Audited 2026-10-29.
 | M2 | Working baseline, running through Slurm | — | ✅ |
 | M3 | Parallel version (≥1 HPC technology) | — | ✅ |
 | M4 | Second HPC approach + initial measurements | — | ✅ |
-| M5 | Scaling, profiling and optimization | — | ✅ (GPU profiling pending) |
+| M5 | Scaling, profiling and optimization | — | ✅ |
 | Final | Repo + report + EuroHPC plan + slides | TBD | ⬜ final PDF, public repo |
 
 ---

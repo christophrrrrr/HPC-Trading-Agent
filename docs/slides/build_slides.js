@@ -164,9 +164,9 @@ s.addTable([
   ["OpenMP", "yes", "29× on 32 cores; schedule matters 2.2×"],
   ["MPI", "yes", "2 nodes; CSCV 134 s → 5 s"],
   ["CUDA", "yes", "24× the 32-core CPU (float32)"],
-  ["OpenACC", "tested", "2.6× slower than CUDA"],
+  ["OpenACC", "tested", "1.8–2.6× slower than CUDA"],
   ["UCX", "no", "picked a 50× slower network path"],
-  ["perf / LIKWID", "no", "blocked → timers, STREAM, Nsight"],
+  ["perf / LIKWID / ncu", "no", "counters blocked → timers, STREAM"],
 ], { x: 5.45, y: 1.2, w: 4.05, colW: [1.15, 0.65, 2.25], fontSize: 11, color: C.text1, valign: "middle",
   border: { type: "solid", pt: 0.5, color: K.lt2 }, rowH: 0.42, margin: [0.03, 0.06, 0.03, 0.06], objectName: "Technology matrix" });
 s.addNotes("One per-variant kernel, validated bit for bit against a NumPy reference, runs inside three CPU layers: " +
@@ -259,7 +259,7 @@ s.addText("What we learned, and the EuroHPC plan", { placeholder: "title" });
 const lessons = [
   ["Measure before blaming", "the network was a wrong path, not slow hardware"],
   ["Decompose per phase", "the sweep balances time, the CSCV balances counts"],
-  ["Read the compiler", "one OpenACC loop mapping cost 36×"],
+  ["Read the compiler", "one OpenACC loop mapping cost 38×"],
   ["Test the claims", "bootstrap: selection hurts in every case, never significantly"],
 ];
 lessons.forEach(([h, d], i) => {
@@ -299,7 +299,7 @@ s.addText([
 ], { x: 7.2, y: 3.15, w: 2.2, h: 1.7, fontSize: 11, color: C.background2, margin: 0, valign: "top", paraSpaceAfter: 4,
   isTextBox: true, objectName: "EuroHPC scope" });
 s.addNotes("Lessons: measure before blaming the network; a two-phase pipeline needs two data decompositions; " +
-  "read the compiler's mapping report, one OpenACC directive cost 36 times; and test your claims: selecting on " +
+  "read the compiler's mapping report, one OpenACC directive cost 38 times; and test your claims: selecting on " +
   "backtests hurt in every case, but no single difference is significant. The chart shows what decides the " +
   "agents: costs. Without costs averaging beats buy-and-hold; at 20 basis points only Hedge holds up, because " +
   "it moves weight to low-turnover strategies. On MareNostrum 5 we would run " +

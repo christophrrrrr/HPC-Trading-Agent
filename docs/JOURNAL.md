@@ -480,6 +480,26 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   directives, you have to read the compiler's mapping report.
 - Next: the Ada rerun with the fixed mapping (25557), and a multi-GPU sweep on MareNostrum 5 (plan).
 
+## 2026-10-29 — Ada OpenACC rerun, GPU problem sizes, profiler access
+
+- Goal: close the last report TODO (OpenACC on Ada after the mapping fix) and answer *when* the GPU pays off.
+- Result (25557, haskell, RTX 6000 Ada): OpenACC float32 5.41 s → 0.142 s with the same chunk (64), a 38×
+  gain from the loop mapping alone; chunk 256 gives 0.140 s. On Ada the larger chunk barely helps (it
+  gave 1.45× on Blackwell, which has more SMs to fill). OpenACC is now 1.8× CUDA on Ada (2.6× on
+  Blackwell). Float64: 0.654 s, as fast as CUDA float64. PBO unchanged (0.348) in every precision.
+  Correction: the earlier "36×" compared the Ada "before" with the Blackwell "after".
+- Result (25573, julia, Blackwell): problem-size sweep, 918 variants × 5,040 bars, CPU O(1) kernel on 32
+  cores vs CUDA float32 incl. transfers: 2.1× at 10 assets, 5.6× at 30, 7.0× at 100, 16.8× at 300,
+  31× at 1,000, 28× at 3,000. The GPU time is flat from 10 to 30 assets (9k–28k threads do not fill
+  the GPU). The crypto shape (10 assets × 76,646 bars) gains only 1.9×: few threads, each walking a
+  long series sequentially.
+- Failure: Nsight Compute stops with `ERR_NVGPUCTRPERM`: GPU performance counters are restricted to
+  administrators on SciTech (like `perf_event_paranoid=4` on the CPUs). Nsight Systems needs no counters;
+  a timeline job (`slurm/gpu_nsys.sbatch`, 25688) is queued.
+- Side note: an expired password file made the queue watcher's logins fail; the failed attempts got
+  our IP temporarily blocked by the gateway for ~2 h. The ssh wrapper now allows a single password prompt.
+- Figure: `docs/figures/gpu_sizes.pdf` (appendix A2).
+
 ### 2026-10-29 — Buy-and-hold benchmark; comparison with the literature            [type: analysis]
 - Tried: `buy_and_hold()` holds every universe member long, with the strategies' lag, costs and
   denominator. It is scored on the agents' OOS bars and is not a trial (jobs 25558/25559).
