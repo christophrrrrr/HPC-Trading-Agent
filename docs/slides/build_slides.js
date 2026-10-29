@@ -113,14 +113,14 @@ steps.forEach(([h, d], i) => {
     isTextBox: true, objectName: `Step ${i + 1} text` });
 });
 // CSCV diagnostic (US stocks, 12,870 splits): histogram of lambda = logit of the IS-best's OOS rank;
-// lambda <= 0 means the in-sample winner is below the OOS median (results/real/.../julia_25570/cscv_*_splits.csv)
-const lamBins = ["-5.5", "-5", "-4.5", "-4", "-3.5", "-3", "-2.5", "-2", "-1.5", "-1", "-0.5", "0", "0.5", "1",
+// lambda <= 0 means the in-sample winner is below the OOS median (results/real/.../julia_25694/cscv_*_splits.csv)
+const lamBins = ["-6", "-5.5", "-5", "-4.5", "-4", "-3.5", "-3", "-2.5", "-2", "-1.5", "-1", "-0.5", "0", "0.5", "1",
   "1.5", "2", "2.5", "3", "3.5", "4"];
 s.addChart(pres.charts.BAR, [
-  { name: "best stock × strategy: PBO 0.80", labels: lamBins,
-    values: [18, 1030, 2140, 295, 558, 0, 925, 544, 339, 3049, 1423, 190, 606, 623, 396, 216, 427, 91, 0, 0] },
+  { name: "best stock × strategy: PBO 0.80 (0.31 if well sampled)", labels: lamBins,
+    values: [0, 18, 1030, 2140, 295, 558, 0, 925, 544, 339, 3049, 1423, 190, 606, 623, 396, 216, 427, 91, 0, 0] },
   { name: "best strategy portfolio: PBO 0.13", labels: lamBins,
-    values: [2, 4, 11, 27, 5, 9, 29, 128, 192, 389, 843, 1683, 3366, 3936, 1574, 504, 125, 34, 7, 1] },
+    values: [1, 2, 4, 11, 27, 5, 9, 29, 128, 192, 389, 843, 1683, 3366, 3936, 1574, 504, 125, 34, 7, 1] },
 ], { x: 5.6, y: 1.15, w: 3.9, h: 3.0, barDir: "col", barGrouping: "clustered", barGapWidthPct: 20,
   chartColors: [K.accent3, K.accent2], showTitle: true, title: "Where the in-sample winner ranks OOS",
   titleFontSize: 11, titleColor: K.dk1, titleFontFace: "+mn-lt", showLegend: true, legendPos: "b", legendFontSize: 9,
@@ -138,8 +138,10 @@ s.addNotes("Every strategy has parameters. Test enough combinations and one alwa
   "CSCV splits the history 12,870 ways and asks where the in-sample winner ranks out of sample: left of zero " +
   "means below the median, and that share is the PBO. Our pipeline: data, a sweep of 4.6 billion bar updates, " +
   "CSCV over 918 thousand candidates, and walk-forward agents. On US stocks, picking the best stock-strategy " +
-  "pair is overfit 80% of the time (red), picking the best strategy portfolio only 13% (teal). The best " +
-  "backtest keeps a fifth of its Sharpe ratio, in line with published live-vs-backtest studies.");
+  "pair looks overfit 80% of the time (red), but much of that is noise: stocks that are in the universe for " +
+  "only a few days produce absurd in-sample Sharpe ratios. Restricting to well-sampled stocks gives 0.31. " +
+  "Picking the best strategy portfolio: 13% (teal). The best backtest keeps a fifth of its Sharpe ratio, in " +
+  "line with published live-vs-backtest studies.");
 
 // ---------------------------------------------------------------- 3. architecture & technologies
 pres.addSection({ title: "HPC architecture" });
@@ -261,7 +263,7 @@ const lessons = [
   ["Measure before blaming", "the network was a wrong path, not slow hardware"],
   ["Decompose per phase", "the sweep balances time, the CSCV balances counts"],
   ["Read the compiler", "one OpenACC loop mapping cost 38×"],
-  ["Test the claims", "bootstrap: selection hurts in every case, never significantly"],
+  ["Test the claims", "PBO 0.80 was 0.31 without thin samples; no rule beats buy-and-hold"],
 ];
 lessons.forEach(([h, d], i) => {
   const y = 1.2 + i * 0.95;
@@ -271,41 +273,38 @@ lessons.forEach(([h, d], i) => {
   s.addText(d, { x: 1.05, y: y + 0.3, w: 2.45, h: 0.55, fontSize: 11, color: C.background2, margin: 0, valign: "top",
     isTextBox: true, objectName: `Lesson ${i + 1} text` });
 });
-// walk-forward agents vs transaction costs, US stocks (results/sensitivity/.../julia_25613/cost*_agents.json)
-const costs = ["0 bp", "5 bp", "10 bp", "20 bp"];
-s.addChart(pres.charts.LINE, [
-  { name: "best backtest", labels: costs, values: [0.57, 0.33, 0.34, 0.33] },
-  { name: "equal weight", labels: costs, values: [0.82, 0.66, 0.50, 0.18] },
-  { name: "Hedge", labels: costs, values: [0.79, 0.68, 0.61, 0.53] },
-  { name: "buy & hold", labels: costs, values: [0.72, 0.72, 0.72, 0.72] },
-], { x: 3.65, y: 1.15, w: 3.15, h: 3.85, chartColors: [K.accent3, K.lt2, K.accent2, K.accent1], lineSize: 2,
-  lineDataSymbol: "circle", lineDataSymbolSize: 5, showTitle: true, title: "Stocks: OOS Sharpe vs costs",
-  titleFontSize: 11, titleColor: K.lt1, titleFontFace: "+mn-lt", showLegend: true, legendPos: "b",
-  legendFontSize: 9, legendFontFace: "+mn-lt", legendColor: K.lt2, catAxisLabelColor: K.lt2, valAxisLabelColor: K.lt2,
-  catAxisLabelFontSize: 9, valAxisLabelFontSize: 9, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
-  valAxisMinVal: 0, valAxisMaxVal: 1, valAxisMajorUnit: 0.25, valGridLine: { color: K.dk2, size: 0.75 },
-  catGridLine: { style: "none" }, objectName: "Agents vs costs chart" });
+// EuroHPC request, CPU (GPP) node-hours by work package, derived in the report's budget table
+s.addChart(pres.charts.BAR, [{
+  name: "GPP node-hours",
+  labels: ["weak scaling, 1–64 nodes", "porting, failed runs", "CSCV / network studies",
+    "production + robustness", "strong scaling"],
+  values: [190, 50, 50, 42, 21],
+}], { x: 3.65, y: 1.15, w: 3.15, h: 3.85, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.accent2],
+  barGapWidthPct: 50, showTitle: true, title: "Where 353 CPU node-hours go", titleFontSize: 11, titleColor: K.lt1,
+  titleFontFace: "+mn-lt", showLegend: false, showValue: true, dataLabelColor: K.lt1, dataLabelFontSize: 9,
+  catAxisLabelColor: K.lt2, valAxisLabelColor: K.lt2, catAxisLabelFontSize: 9, valAxisLabelFontSize: 9,
+  catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", valAxisMinVal: 0, valAxisMaxVal: 220,
+  valGridLine: { color: K.dk2, size: 0.75 }, catGridLine: { style: "none" }, objectName: "EuroHPC budget chart" });
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.0, y: 1.2, w: 2.5, h: 3.8, rectRadius: 0.1, fill: { color: C.text2 },
   line: { color: C.text2 }, objectName: "EuroHPC card" });
 s.addText("MareNostrum 5", { x: 7.2, y: 1.35, w: 2.15, h: 0.35, fontSize: 16, bold: true, color: C.background1,
   margin: 0, isTextBox: true, objectName: "EuroHPC title" });
-s.addText("800 + 80", { x: 7.2, y: 1.75, w: 2.15, h: 0.6, fontSize: 30, bold: true, color: C.accent1, margin: 0,
+s.addText("400 + 80", { x: 7.2, y: 1.75, w: 2.15, h: 0.6, fontSize: 30, bold: true, color: C.accent1, margin: 0,
   valign: "bottom", isTextBox: true, objectName: "Request value" });
-s.addText("CPU + GPU node-hours, sized from our measured throughput", { x: 7.2, y: 2.4, w: 2.15, h: 0.6,
+s.addText("CPU + GPU node-hours, derived from our measured throughput", { x: 7.2, y: 2.4, w: 2.15, h: 0.6,
   fontSize: 11, color: C.background2, margin: 0, valign: "top", isTextBox: true, objectName: "Request label" });
 s.addText([
   { text: "survivorship-free top-1000 stocks", options: { bullet: true, breakLine: true } },
   { text: "minute crypto: 1.2·10⁹ bars", options: { bullet: true, breakLine: true } },
-  { text: "10⁴ variants, 480 configurations", options: { bullet: true } },
+  { text: "scaling studies are most of it", options: { bullet: true } },
 ], { x: 7.2, y: 3.15, w: 2.2, h: 1.7, fontSize: 11, color: C.background2, margin: 0, valign: "top", paraSpaceAfter: 4,
   isTextBox: true, objectName: "EuroHPC scope" });
 s.addNotes("Lessons: measure before blaming the network; a two-phase pipeline needs two data decompositions; " +
-  "read the compiler's mapping report, one OpenACC directive cost 38 times; and test your claims: selecting on " +
-  "backtests hurt in every case, but no single difference is significant. The chart shows what decides the " +
-  "agents: costs. Without costs averaging beats buy-and-hold; at 20 basis points only Hedge holds up, because " +
-  "it moves weight to low-turnover strategies. On MareNostrum 5 we would run " +
-  "survivorship-free equities, minute-level crypto and much larger grids: 800 CPU and 80 GPU node-hours, " +
-  "estimated from the throughput we measured. Thank you.");
+  "read the compiler's mapping report, one OpenACC directive cost 38 times; and test your claims: the 0.80 " +
+  "shrinks to 0.31 once thinly sampled stocks are excluded, and a Reality Check over all 918 variants finds " +
+  "none that beats buy-and-hold. On MareNostrum 5 we would run survivorship-free equities, minute-level " +
+  "crypto and larger grids, and test scaling to 64 nodes: 400 CPU and 80 GPU node-hours, derived from the " +
+  "throughput we measured; the chart shows that scaling studies, not production, are most of it. Thank you.");
 
 // ---------------------------------------------------------------- write
 (async () => {
