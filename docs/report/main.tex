@@ -133,8 +133,9 @@ against the serial engine (for MPI: 1 rank\,\x\,1 thread) measured \emph{in the 
 Karp--Flatt serial fraction $e_p=(1/S_p-1/p)/(1-1/p)$; with SMT, $p$ counts physical cores.
 \textbf{Repetitions.} All configurations of an experiment run in one allocation, 3 repetitions
 interleaved so that load drift on the shared node hits all of them alike (median, whiskers min--max;
-two UCX configurations have 2). Between allocations the same 32-core sweep varies by \todo{noise}
-(5 separate jobs, 25691), more than within a job, so configurations are only compared within a job.
+two UCX configurations have 2). Between allocations the same 32-core sweep varies by 5\%
+(8.30--8.73\,s over 4 jobs: 25449, 25692, 25696, 25697; the serial run by 5.5\%), but the speedup
+computed within each job only by 3\% (28.8--29.7\x), so configurations are only compared within a job.
 Weak scaling takes 28 variants per thread, evenly strided over the family-major grid, so every thread
 count sees the same mix of strategy costs. \textbf{Correctness}: every engine is checked against the
 reference (CI and cluster tests); runs within an experiment must produce identical result hashes.

@@ -80,7 +80,7 @@ sbatch -w julia slurm/kernel_bench.sbatch           # STREAM + naive/transposed/
 python tools/plot_optimizations.py --kernels results/optimization/kernels/julia_25517 --out docs/figures
 sbatch -w julia slurm/cachegrind.sbatch             # simulated caches per kernel (AVX2 stack): CACHEGRIND_JOB
 TAG=noise THREADS=32 SCHEDULES=dynamic,1 SERIAL=1 REPS=3 \
-  sbatch --export=ALL --array=1-5%1 -w julia --time=01:00:00 slurm/omp_scaling.sbatch   # run-to-run noise: NOISE_JOBS
+  sbatch --export=ALL --array=1-5%1 -w julia --time=01:00:00 slurm/omp_scaling.sbatch   # run-to-run noise: 25692, 25696, 25697 (tasks 4-5 cancelled)
 python tools/plot_extra.py --only time_breakdown    # time breakdown (Fig. 4 bottom; uses 25500 and 25570)
 ```
 
