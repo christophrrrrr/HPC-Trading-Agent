@@ -1,0 +1,22 @@
+{
+  "portfolio_returns": {
+    "bit_identical": 1.0,
+    "max_rel": 0.0,
+    "frac_rel_gt_1e9": 0.0
+  },
+  "block_sum": {
+    "bit_identical": 1.0,
+    "max_rel": 0.0,
+    "frac_rel_gt_1e9": 0.0
+  },
+  "block_sumsq": {
+    "bit_identical": 1.0,
+    "max_rel": 0.0,
+    "frac_rel_gt_1e9": 0.0
+  },
+  "pbo_portfolio": {
+    "a": 0.3480963480963481,
+    "b": 0.3480963480963481,
+    "same_best": 1.0
+  }
+}

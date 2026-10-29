@@ -6,6 +6,7 @@
 #      repetitions interleaved; per-variant times (rep 1) for per-family speedups
 #   3. agreement of the fast kernel with the naive reference (python -m hpcta compare)
 # Submit from the repository root (after slurm/build.sbatch):  sbatch -w julia slurm/kernel_bench.sbatch
+# Real panel:  DATASET=us_yahoo_sp500hist_top500 KERNELS="naive fast" REPS=1 STREAM=0 sbatch --export=ALL ...
 #SBATCH --job-name=kernel-bench
 #SBATCH --output=results/logs/%x_%j.out
 #SBATCH --time=03:00:00
@@ -28,11 +29,18 @@ mkdir -p "$OUT"
 grep Cpus_allowed_list /proc/self/status | tee "$OUT/cpuset.txt"
 
 export OMP_PLACES=cores OMP_PROC_BIND=close
-for p in 1 2 4 8 16 32; do
+[ "${STREAM:-1}" = 1 ] && for p in 1 2 4 8 16 32; do
   OMP_NUM_THREADS=$p build/scitech/hpcta_stream 100000000 10 | tee -a "$OUT/stream.jsonl"
 done
 
-python -m hpcta gen-synthetic --assets "$ASSETS" --bars "$BARS" --seed "$SEED" --out "$SCRATCH/data.h5"
+if [ -n "${DATASET:-}" ]; then  # a real panel uploaded with tools/upload_dataset.sh (deleted after use)
+  cp "$SLURM_SUBMIT_DIR/.scratch/data/$DATASET.h5" "$SCRATCH/data.h5"
+  rm -f "$SLURM_SUBMIT_DIR/.scratch/data/$DATASET.h5"
+  OUT="results/optimization/kernels_${DATASET}/$(hostname -s)_${SLURM_JOB_ID}"
+  mkdir -p "$OUT"
+else
+  python -m hpcta gen-synthetic --assets "$ASSETS" --bars "$BARS" --seed "$SEED" --out "$SCRATCH/data.h5"
+fi
 python -m hpcta make-grid --grid "$GRID" --out "$SCRATCH/variants.h5"
 sha256sum "$SCRATCH/data.h5" "$SCRATCH/variants.h5" | tee "$OUT/inputs.sha256"
 COMMON=(--data "$SCRATCH/data.h5" --variants "$SCRATCH/variants.h5" --out none)
