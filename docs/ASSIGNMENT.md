@@ -79,7 +79,7 @@ Audited 2026-10-29.
 | Part | File | Answer-field text | Status |
 |---|---|---|---|
 | Part 1 Proposal (~200 words) | `Group06_Part1_Proposal.pdf` | "Part 1 PDF attached." | ✅ Submitted (updated version) |
-| Part 2 Final | `Group06_Part2_Final_Report.pdf` (report + EuroHPC plan + appendices, one PDF) | "Part 2 PDF attached." | ⬜ |
+| Part 2 Final | `Group06_Part2_Final_Report.pdf` (report + EuroHPC plan + appendices, one PDF) | "Part 2 PDF attached." | 🟨 built (`docs/submission/`, 13 pages), not yet uploaded |
 
 ### A9b. Professor's verbal guidance (not in the written brief)
 - [x] **X1** Grade focus is the HPC part: report §3–8 carry the HPC work; the science is one section
