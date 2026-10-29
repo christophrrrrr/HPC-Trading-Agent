@@ -12,7 +12,11 @@ On the SciTech login node (`rust`):
 git clone git@github.com:christophrrrrr/HPC-Trading-Agent.git ~/hpcta && cd ~/hpcta
 sbatch slurm/build.sbatch                          # builds on a compute node (EESSI serves per-CPU stacks)
 sbatch --dependency=afterok:<build> slurm/tests.sbatch   # C++ golden test + full pytest incl. C++/MPI oracles
+sbatch --dependency=afterok:<build> slurm/repro_check.sbatch   # prints REPRODUCED: results hash + PBO bit for bit
 ```
+
+Verified from a fresh clone on 2026-10-29 (jobs 25576 build, 25577 tests: 19 + 78 passed, 25578
+REPRODUCED in 20 s).
 
 `env/scitech/modules.sh` loads the toolchain (EESSI 2023.06: foss/2023b = GCC 13.2 + OpenMPI 4.1.6,
 HDF5 1.14.3, CMake, SciPy-bundle, h5py). `env/scitech/mpi.sh` pins OpenMPI to ob1/TCP on the fast subnet
