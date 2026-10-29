@@ -1,7 +1,7 @@
 #!/bin/bash -l
 # P2 evidence without hardware counters: Valgrind cachegrind simulates the cache hierarchy, so it works
 # under perf_event_paranoid=4. Compares the three kernels on the same reduced problem (serial engine):
-# Binary: AVX2 build (see below).
+# Binary and libraries: AVX2 builds (see below).
 #   naive       time-major panel, strided reads (stride = A doubles)
 #   transposed  asset-major copies, same arithmetic (bit-identical)
 #   fast        asset-major + O(1) rolling windows
@@ -17,17 +17,23 @@
 #SBATCH --mem=16G
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
+# Valgrind cannot decode AVX-512. Both our znver4 build and EESSI's zen4 stack (HDF5 initialises with
+# AVX-512 stores) use it, so this job switches EESSI to its AVX2 (zen2) stack and builds its own AVX2
+# (x86-64-v3) copy of the sweep; the memory access pattern does not depend on the vector width.
+module purge
+export EESSI_SOFTWARE_SUBDIR_OVERRIDE=x86_64/amd/zen2
+source /cvmfs/software.eessi.io/versions/2023.06/init/bash
+module unuse /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen4/modules/all 2>/dev/null || true
 source env/scitech/modules.sh
 source slurm/lib.sh
 job_header
 make_scratch
 module load Valgrind/3.23.0-gompi-2023b
 valgrind --version
+echo "HDF5: ${EBROOTHDF5:-?}  Valgrind: ${EBROOTVALGRIND:-?}"
 
 ASSETS=${ASSETS:-1000} BARS=${BARS:-5040} SEED=${SEED:-42} GRID=${GRID:-configs/grids/scaling.toml}
 TAKE=${TAKE:-18} KERNELS=${KERNELS:-"naive transposed fast"}
-# Valgrind cannot decode AVX-512 (the scitech preset builds for znver4), so this job builds its own AVX2
-# (x86-64-v3) copy of the sweep; the memory access pattern does not depend on the vector width.
 cmake -S . -B "$SCRATCH/build" -DCMAKE_BUILD_TYPE=Release -DHPCTA_MARCH=x86-64-v3 > "$SCRATCH/cmake.log"
 cmake --build "$SCRATCH/build" --target hpcta_sweep -j "$SLURM_CPUS_PER_TASK" > "$SCRATCH/build.log"
 BIN="$SCRATCH/build/hpcta_sweep"
