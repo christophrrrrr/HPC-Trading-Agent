@@ -1,6 +1,7 @@
 #!/bin/bash -l
 # P2 evidence without hardware counters: Valgrind cachegrind simulates the cache hierarchy, so it works
 # under perf_event_paranoid=4. Compares the three kernels on the same reduced problem (serial engine):
+# Binary: AVX2 build (see below).
 #   naive       time-major panel, strided reads (stride = A doubles)
 #   transposed  asset-major copies, same arithmetic (bit-identical)
 #   fast        asset-major + O(1) rolling windows
@@ -25,7 +26,12 @@ valgrind --version
 
 ASSETS=${ASSETS:-1000} BARS=${BARS:-5040} SEED=${SEED:-42} GRID=${GRID:-configs/grids/scaling.toml}
 TAKE=${TAKE:-18} KERNELS=${KERNELS:-"naive transposed fast"}
-BIN=build/scitech/hpcta_sweep
+# Valgrind cannot decode AVX-512 (the scitech preset builds for znver4), so this job builds its own AVX2
+# (x86-64-v3) copy of the sweep; the memory access pattern does not depend on the vector width.
+cmake -S . -B "$SCRATCH/build" -DCMAKE_BUILD_TYPE=Release -DHPCTA_MARCH=x86-64-v3 > "$SCRATCH/cmake.log"
+cmake --build "$SCRATCH/build" --target hpcta_sweep -j "$SLURM_CPUS_PER_TASK" > "$SCRATCH/build.log"
+BIN="$SCRATCH/build/hpcta_sweep"
+[ -x "$BIN" ] || BIN=$(find "$SCRATCH/build" -name hpcta_sweep -type f -perm -u+x | head -1)
 OUT="results/profiling/cachegrind/$(hostname -s)_${SLURM_JOB_ID}"
 mkdir -p "$OUT"
 lscpu | grep -i -E "model name|cache" | tee "$OUT/lscpu_cache.txt"
