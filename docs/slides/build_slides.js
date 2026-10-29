@@ -112,18 +112,34 @@ steps.forEach(([h, d], i) => {
   s.addText(d, { x: 1.1, y: y + 0.35, w: 4.2, h: 0.5, fontSize: 12, color: C.accent4, margin: 0, valign: "top",
     isTextBox: true, objectName: `Step ${i + 1} text` });
 });
-card(s, 5.8, 1.25, 3.7, 3.7, "Result card");
-stat(s, "0.80", "probability that the best single stock × strategy in-sample is below the median out of sample",
-  6.1, 1.35, 3.2, "PBO");
-stat(s, "1.53 → 0.33", "Sharpe ratio of the best backtest: in-sample → out of sample (−78%, like live studies)",
-  6.1, 2.55, 3.2, "Haircut");
-s.addText("No selection agent beats buy-and-hold beyond the noise (block bootstrap)", { x: 6.1, y: 3.95, w: 3.2,
-  h: 0.8, fontSize: 12, italic: true, color: C.text2, margin: 0, valign: "top", isTextBox: true, objectName: "Takeaway" });
+// CSCV diagnostic (US stocks, 12,870 splits): histogram of lambda = logit of the IS-best's OOS rank;
+// lambda <= 0 means the in-sample winner is below the OOS median (results/real/.../julia_25570/cscv_*_splits.csv)
+const lamBins = ["-5.5", "-5", "-4.5", "-4", "-3.5", "-3", "-2.5", "-2", "-1.5", "-1", "-0.5", "0", "0.5", "1",
+  "1.5", "2", "2.5", "3", "3.5", "4"];
+s.addChart(pres.charts.BAR, [
+  { name: "best stock × strategy: PBO 0.80", labels: lamBins,
+    values: [18, 1030, 2140, 295, 558, 0, 925, 544, 339, 3049, 1423, 190, 606, 623, 396, 216, 427, 91, 0, 0] },
+  { name: "best strategy portfolio: PBO 0.13", labels: lamBins,
+    values: [2, 4, 11, 27, 5, 9, 29, 128, 192, 389, 843, 1683, 3366, 3936, 1574, 504, 125, 34, 7, 1] },
+], { x: 5.6, y: 1.15, w: 3.9, h: 3.0, barDir: "col", barGrouping: "clustered", barGapWidthPct: 20,
+  chartColors: [K.accent3, K.accent2], showTitle: true, title: "Where the in-sample winner ranks OOS",
+  titleFontSize: 11, titleColor: K.dk1, titleFontFace: "+mn-lt", showLegend: true, legendPos: "b", legendFontSize: 9,
+  legendFontFace: "+mn-lt", legendColor: K.dk1, catAxisTitle: "λ: left of 0 = below the OOS median (overfit)",
+  showCatAxisTitle: true, catAxisTitleFontSize: 9, catAxisTitleColor: K.accent4, catAxisLabelColor: K.accent4,
+  valAxisLabelColor: K.accent4, catAxisLabelFontSize: 8, valAxisLabelFontSize: 8, catAxisLabelFontFace: "+mn-lt",
+  valAxisLabelFontFace: "+mn-lt", catAxisLabelFrequency: 2, valGridLine: { color: K.lt2, size: 0.75 },
+  catGridLine: { style: "none" }, objectName: "CSCV lambda histogram" });
+s.addText([
+  { text: "1.53 → 0.33  ", options: { bold: true, fontSize: 18, color: C.text2 } },
+  { text: "best backtest's Sharpe, in-sample → out of sample (−78%, like live-vs-backtest studies)",
+    options: { fontSize: 12, color: C.accent4 } },
+], { x: 5.6, y: 4.25, w: 3.9, h: 0.75, margin: 0, valign: "top", isTextBox: true, objectName: "Haircut" });
 s.addNotes("Every strategy has parameters. Test enough combinations and one always looks great in-sample. " +
-  "CSCV measures how often the in-sample winner is below median out of sample: the PBO. Our pipeline: data, a " +
-  "sweep of 4.6 billion bar updates, CSCV over 918 thousand candidates, and walk-forward agents. On US stocks, " +
-  "picking the best stock-strategy pair is overfit 80% of the time, and the best backtest keeps only a fifth of " +
-  "its Sharpe ratio, in line with published live-vs-backtest studies.");
+  "CSCV splits the history 12,870 ways and asks where the in-sample winner ranks out of sample: left of zero " +
+  "means below the median, and that share is the PBO. Our pipeline: data, a sweep of 4.6 billion bar updates, " +
+  "CSCV over 918 thousand candidates, and walk-forward agents. On US stocks, picking the best stock-strategy " +
+  "pair is overfit 80% of the time (red), picking the best strategy portfolio only 13% (teal). The best " +
+  "backtest keeps a fifth of its Sharpe ratio, in line with published live-vs-backtest studies.");
 
 // ---------------------------------------------------------------- 3. architecture & technologies
 pres.addSection({ title: "HPC architecture" });
@@ -192,12 +208,12 @@ s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Bottlenecks and optimi
 s.addText("Bottlenecks → fixes: 242 s down to 0.08 s", { placeholder: "title" });
 s.addChart(pres.charts.BAR, [{
   name: "time per sweep (s)",
-  labels: ["serial, naive kernel", "32 cores, static", "32 cores, dynamic", "+ asset-major layout", "+ O(1) windows", "GPU, CUDA float32"],
+  // values sit in the category labels: data labels on a log axis are misplaced by some renderers
+  labels: ["serial, naive: 242.5 s", "32 cores, static: 17.7 s", "32 cores, dynamic: 8.3 s",
+    "+ asset-major layout: 7.35 s", "+ O(1) windows: 1.86 s", "GPU, CUDA float32: 0.077 s"],
   values: [242.5, 17.7, 8.30, 7.35, 1.86, 0.077],
 }], { x: 0.5, y: 1.15, w: 5.4, h: 3.85, barDir: "bar", catAxisOrientation: "maxMin", valAxisLogScaleBase: 10,
   valAxisMinVal: 0.01, valAxisMaxVal: 1000, chartColors: [K.dk2], barGapWidthPct: 60,
-  showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0##", dataLabelFontSize: 10,
-  dataLabelColor: K.dk1, dataLabelFontFace: "+mn-lt",
   showTitle: true, title: "Time per sweep, seconds (log scale)", titleFontSize: 12, titleColor: K.dk1, titleFontFace: "+mn-lt",
   showLegend: false, catAxisLabelColor: K.dk1, valAxisLabelColor: K.accent4, catAxisLabelFontSize: 10,
   valAxisLabelFontSize: 10, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
@@ -208,19 +224,33 @@ const fixes = [
   ["Network path", "default UCX: 23 MB/s → OpenMPI TCP on the fast subnet: 1.17 GB/s"],
 ];
 fixes.forEach(([h, d], i) => {
-  const y = 1.2 + i * 1.27;
-  card(s, 6.2, y, 3.3, 1.1, `Fix ${i + 1} card`);
-  badge(s, i + 1, 6.35, y + 0.14, `Fix ${i + 1}`);
-  s.addText(h, { x: 6.9, y: y + 0.12, w: 2.5, h: 0.35, fontSize: 14, bold: true, color: C.text1, margin: 0,
+  const y = 1.15 + i * 0.78;
+  badge(s, i + 1, 6.2, y + 0.02, `Fix ${i + 1}`);
+  s.addText(h, { x: 6.75, y, w: 2.75, h: 0.28, fontSize: 13, bold: true, color: C.text1, margin: 0,
     isTextBox: true, objectName: `Fix ${i + 1} title` });
-  s.addText(d, { x: 6.9, y: y + 0.47, w: 2.5, h: 0.58, fontSize: 11, color: C.text2, margin: 0, valign: "top",
+  s.addText(d, { x: 6.75, y: y + 0.28, w: 2.75, h: 0.45, fontSize: 11, color: C.text2, margin: 0, valign: "top",
     isTextBox: true, objectName: `Fix ${i + 1} text` });
 });
+// where a run spends its time (4 ranks x 8 threads, asset-level CSCV): julia_25500 r4t8 and julia_25570 run_asset
+s.addChart(pres.charts.BAR, [
+  { name: "sweep", labels: ["synthetic, naive", "stocks, O(1)"], values: [8.83, 1.15] },
+  { name: "CSCV compute", labels: ["synthetic, naive", "stocks, O(1)"], values: [5.80, 3.17] },
+  { name: "CSCV comm.", labels: ["synthetic, naive", "stocks, O(1)"], values: [0.21, 0.15] },
+  { name: "load + gather", labels: ["synthetic, naive", "stocks, O(1)"], values: [0.07, 0.20] },
+], { x: 6.1, y: 3.5, w: 3.4, h: 1.55, barDir: "bar", barGrouping: "stacked", catAxisOrientation: "maxMin",
+  chartColors: [K.dk2, K.accent3, K.accent1, K.accent4], barGapWidthPct: 40,
+  showTitle: true, title: "Next bottleneck: CSCV is 71% of a run", titleFontSize: 11, titleColor: K.dk1,
+  titleFontFace: "+mn-lt", showLegend: true, legendPos: "b", legendFontSize: 8, legendFontFace: "+mn-lt",
+  legendColor: K.dk1, catAxisLabelColor: K.dk1, valAxisLabelColor: K.accent4, catAxisLabelFontSize: 9,
+  valAxisLabelFontSize: 8, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
+  valGridLine: { color: K.lt2, size: 0.75 }, catGridLine: { style: "none" }, objectName: "Time breakdown chart" });
 s.addNotes("Three bottlenecks, each with evidence. One: load imbalance, measured as per-thread busy time; dynamic " +
   "scheduling fixed it. Two: no hardware counters on the cluster, so we compared the bandwidth the kernel needs " +
   "with STREAM: 9 of 90 gigabytes per second, so it is compute-bound, and the fix was algorithmic, running sums " +
   "instead of recomputing every window. Three: MPI was slow because UCX chose a 50 times slower network path; " +
-  "pinning TCP to the fast subnet fixed it. Together: from 242 seconds serial to 0.08 seconds on one GPU.");
+  "pinning TCP to the fast subnet fixed it. Together: from 242 seconds serial to 0.08 seconds on one GPU. " +
+  "And the bottleneck moves: once the sweep is fast, the overfitting analysis itself, the CSCV, takes 71% of a " +
+  "run. That is why we distributed it with MPI, and its cost grows linearly with the number of splits.");
 
 // ---------------------------------------------------------------- 6. lessons & EuroHPC
 pres.addSection({ title: "Lessons and EuroHPC" });
@@ -228,32 +258,51 @@ s = pres.addSlide({ masterName: "CLOSING_DARK", sectionTitle: "Lessons and EuroH
 s.addText("What we learned, and the EuroHPC plan", { placeholder: "title" });
 const lessons = [
   ["Measure before blaming", "the network was a wrong path, not slow hardware"],
-  ["Two phases, two decompositions", "the sweep balances time, the CSCV balances counts"],
+  ["Decompose per phase", "the sweep balances time, the CSCV balances counts"],
   ["Read the compiler", "one OpenACC loop mapping cost 36×"],
   ["Test the claims", "bootstrap: selection hurts in every case, never significantly"],
 ];
 lessons.forEach(([h, d], i) => {
-  const y = 1.25 + i * 0.95;
-  badge(s, i + 1, 0.5, y + 0.03, `Lesson ${i + 1}`);
-  s.addText(h, { x: 1.1, y, w: 4.0, h: 0.35, fontSize: 16, bold: true, color: C.background1, margin: 0,
+  const y = 1.2 + i * 0.95;
+  badge(s, i + 1, 0.5, y + 0.02, `Lesson ${i + 1}`);
+  s.addText(h, { x: 1.05, y, w: 2.45, h: 0.3, fontSize: 13, bold: true, color: C.background1, margin: 0,
     isTextBox: true, objectName: `Lesson ${i + 1} title` });
-  s.addText(d, { x: 1.1, y: y + 0.35, w: 4.0, h: 0.45, fontSize: 12, color: C.background2, margin: 0, valign: "top",
+  s.addText(d, { x: 1.05, y: y + 0.3, w: 2.45, h: 0.55, fontSize: 11, color: C.background2, margin: 0, valign: "top",
     isTextBox: true, objectName: `Lesson ${i + 1} text` });
 });
-s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 5.6, y: 1.25, w: 3.9, h: 3.7, rectRadius: 0.1, fill: { color: C.text2 },
+// walk-forward agents vs transaction costs, US stocks (results/sensitivity/.../julia_25613/cost*_agents.json)
+const costs = ["0 bp", "5 bp", "10 bp", "20 bp"];
+s.addChart(pres.charts.LINE, [
+  { name: "best backtest", labels: costs, values: [0.57, 0.33, 0.34, 0.33] },
+  { name: "equal weight", labels: costs, values: [0.82, 0.66, 0.50, 0.18] },
+  { name: "Hedge", labels: costs, values: [0.79, 0.68, 0.61, 0.53] },
+  { name: "buy & hold", labels: costs, values: [0.72, 0.72, 0.72, 0.72] },
+], { x: 3.65, y: 1.15, w: 3.15, h: 3.85, chartColors: [K.accent3, K.lt2, K.accent2, K.accent1], lineSize: 2,
+  lineDataSymbol: "circle", lineDataSymbolSize: 5, showTitle: true, title: "Stocks: OOS Sharpe vs costs",
+  titleFontSize: 11, titleColor: K.lt1, titleFontFace: "+mn-lt", showLegend: true, legendPos: "b",
+  legendFontSize: 9, legendFontFace: "+mn-lt", legendColor: K.lt2, catAxisLabelColor: K.lt2, valAxisLabelColor: K.lt2,
+  catAxisLabelFontSize: 9, valAxisLabelFontSize: 9, catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt",
+  valAxisMinVal: 0, valAxisMaxVal: 1, valAxisMajorUnit: 0.25, valGridLine: { color: K.dk2, size: 0.75 },
+  catGridLine: { style: "none" }, objectName: "Agents vs costs chart" });
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 7.0, y: 1.2, w: 2.5, h: 3.8, rectRadius: 0.1, fill: { color: C.text2 },
   line: { color: C.text2 }, objectName: "EuroHPC card" });
-s.addText("MareNostrum 5", { x: 5.85, y: 1.4, w: 3.4, h: 0.4, fontSize: 18, bold: true, color: C.background1, margin: 0,
-  isTextBox: true, objectName: "EuroHPC title" });
-stat(s, "800 + 80", "CPU (GPP) + GPU (ACC) node-hours, sized from our measured throughput", 5.85, 1.85, 3.4, "Request", true);
+s.addText("MareNostrum 5", { x: 7.2, y: 1.35, w: 2.15, h: 0.35, fontSize: 16, bold: true, color: C.background1,
+  margin: 0, isTextBox: true, objectName: "EuroHPC title" });
+s.addText("800 + 80", { x: 7.2, y: 1.75, w: 2.15, h: 0.6, fontSize: 30, bold: true, color: C.accent1, margin: 0,
+  valign: "bottom", isTextBox: true, objectName: "Request value" });
+s.addText("CPU + GPU node-hours, sized from our measured throughput", { x: 7.2, y: 2.4, w: 2.15, h: 0.6,
+  fontSize: 11, color: C.background2, margin: 0, valign: "top", isTextBox: true, objectName: "Request label" });
 s.addText([
-  { text: "survivorship-free top-1000 US stocks", options: { bullet: true, breakLine: true } },
-  { text: "minute-level crypto: 1.2·10⁹ bars", options: { bullet: true, breakLine: true } },
-  { text: "10⁴ variants, 480 sensitivity configurations", options: { bullet: true } },
-], { x: 5.85, y: 3.25, w: 3.45, h: 1.5, fontSize: 12, color: C.background2, margin: 0, valign: "top", paraSpaceAfter: 4,
+  { text: "survivorship-free top-1000 stocks", options: { bullet: true, breakLine: true } },
+  { text: "minute crypto: 1.2·10⁹ bars", options: { bullet: true, breakLine: true } },
+  { text: "10⁴ variants, 480 configurations", options: { bullet: true } },
+], { x: 7.2, y: 3.15, w: 2.2, h: 1.7, fontSize: 11, color: C.background2, margin: 0, valign: "top", paraSpaceAfter: 4,
   isTextBox: true, objectName: "EuroHPC scope" });
 s.addNotes("Lessons: measure before blaming the network; a two-phase pipeline needs two data decompositions; " +
   "read the compiler's mapping report, one OpenACC directive cost 36 times; and test your claims: selecting on " +
-  "backtests hurt in every case, but no single difference is significant. On MareNostrum 5 we would run " +
+  "backtests hurt in every case, but no single difference is significant. The chart shows what decides the " +
+  "agents: costs. Without costs averaging beats buy-and-hold; at 20 basis points only Hedge holds up, because " +
+  "it moves weight to low-turnover strategies. On MareNostrum 5 we would run " +
   "survivorship-free equities, minute-level crypto and much larger grids: 800 CPU and 80 GPU node-hours, " +
   "estimated from the throughput we measured. Thank you.");
 
