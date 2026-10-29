@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "2"
+      OMPI_MCA_rmaps_base_oversubscribe: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System packages (HDF5, OpenMPI, CMake)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libhdf5-dev libopenmpi-dev openmpi-bin cmake
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Python package
+        run: pip install -e ".[dev,data]"
+
+      - name: Build C++ engines (ci preset, x86-64-v2)
+        run: |
+          cmake --preset ci
+          cmake --build build/ci -j 4
+
+      - name: C++ tests
+        run: ctest --test-dir build/ci --output-on-failure
+
+      - name: Python tests incl. C++ oracle and MPI engine
+        env:
+          HPCTA_CPP_BIN: ${{ github.workspace }}/build/ci/hpcta_sweep
+          HPCTA_MPI_BIN: ${{ github.workspace }}/build/ci/hpcta_mpi
+          HPCTA_MPI_LAUNCH: mpirun -np 3 --oversubscribe
+        run: python -m pytest -q -p no:cacheprovider
