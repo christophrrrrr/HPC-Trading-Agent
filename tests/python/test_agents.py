@@ -79,3 +79,33 @@ def test_buy_and_hold_is_the_lagged_equal_weight_market():
     denom = np.ones(p.T)
     denom[2:] = np.maximum(1.0, U[:-2])
     assert np.allclose(bh, (held * x).sum(axis=1) / denom)
+
+
+def test_sharpe_difference_bootstrap():
+    from hpcta.metrics import sharpe_diff_bootstrap
+
+    rng = np.random.default_rng(5)
+    n = 3000
+    common = rng.standard_normal(n) * 0.01
+    a = common + rng.standard_normal(n) * 0.002 + 0.0015   # clearly better than b
+    b = common + rng.standard_normal(n) * 0.002
+    X = np.vstack([a, b, a])
+    same, diff = sharpe_diff_bootstrap(X, [(0, 2), (0, 1)], block=20, n_boot=500, seed=1)
+    assert same == dict(diff=0.0, ci_lo=0.0, ci_hi=0.0, p=1.0)
+    assert diff["diff"] > 0 and diff["ci_lo"] > 0 and diff["p"] < 0.01
+    # a noisy, tiny difference is not significant
+    c = b + rng.standard_normal(n) * 0.004
+    (t,) = sharpe_diff_bootstrap(np.vstack([c, b]), [(0, 1)], block=20, n_boot=500)
+    assert t["ci_lo"] < 0 < t["ci_hi"] and t["p"] > 0.05
+    # same seed, same answer
+    assert sharpe_diff_bootstrap(X, [(0, 1)], 20, 300, seed=3) == sharpe_diff_bootstrap(X, [(0, 1)], 20, 300, seed=3)
+
+
+def test_evaluate_reports_paired_tests():
+    M = _market(V=30, T=1200)
+    out = evaluate(M, 252, WalkForward(lookback=200, step=50, embargo=2), ks=(3,), etas=(1.0,), blocks=8,
+                   benchmark=M.mean(axis=0), n_boot=200)
+    rows = {r["agent"]: r for r in out["agents"]}
+    assert rows["equal"]["vs_equal"]["p"] == 1.0
+    assert all(0 <= r["vs_buy_hold"]["p"] <= 1 for r in out["agents"])
+    assert out["bootstrap"]["block"] == 21

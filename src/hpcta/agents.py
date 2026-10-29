@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .cscv import cscv_series
-from .metrics import deflated_sharpe, max_drawdown, sharpe
+from .metrics import deflated_sharpe, max_drawdown, sharpe, sharpe_diff_bootstrap
 
 
 @dataclass
@@ -140,10 +140,15 @@ def hedge(M, wf, eta: float, first=0) -> AgentResult:
 
 
 def evaluate(M: np.ndarray, periods_per_year: float, wf: WalkForward, *, ks=(5, 20, 50), etas=(0.003, 0.01, 0.03),
-             blocks: int = 16, first: int = 0, benchmark: np.ndarray | None = None) -> dict:
+             blocks: int = 16, first: int = 0, benchmark: np.ndarray | None = None, boot_block: int = 0,
+             n_boot: int = 2000) -> dict:
     """Run every agent configuration; score OOS performance, DSR and the PBO across configurations.
     `benchmark` (e.g. buy-and-hold of the universe, [T]) is scored on the same OOS bars but is not a
-    trial: it enters neither the DSR's N nor the PBO."""
+    trial: it enters neither the DSR's N nor the PBO.
+
+    Every agent's OOS Sharpe is also tested against equal weight ("does selecting help?") and the
+    benchmark with a paired block bootstrap (`boot_block` bars, default a month of days or a week of
+    hours); differences and intervals are annualised."""
     agents = [best(M, wf, first), equal(M, wf, first)]
     agents += [topk(M, wf, k, first) for k in ks if k < M.shape[0]]
     agents += [hedge(M, wf, eta, first) for eta in etas]
@@ -169,4 +174,15 @@ def evaluate(M: np.ndarray, periods_per_year: float, wf: WalkForward, *, ks=(5, 
         out["benchmark"] = dict(agent="buy_hold", oos_sharpe=float(sharpe(b[None, :], 1.0)[0] * np.sqrt(periods_per_year)),
                                 oos_total_return=float(np.prod(1 + b) - 1), oos_max_drawdown=float(max_drawdown(b)))
         out["benchmark_oos"] = b
+    # paired block bootstrap of Sharpe differences: every agent vs equal weight and vs the benchmark
+    L = boot_block or (21 if periods_per_year <= 400 else 168)
+    X = O if benchmark is None else np.vstack([O, out["benchmark_oos"]])
+    names = [a.name for a in agents]
+    refs = [("vs_equal", names.index("equal"))] + ([("vs_buy_hold", len(agents))] if benchmark is not None else [])
+    ann = float(np.sqrt(periods_per_year))
+    for key, j in refs:
+        tests = sharpe_diff_bootstrap(X, [(i, j) for i in range(len(agents))], L, n_boot)
+        for row, t in zip(rows, tests):
+            row[key] = dict(diff=t["diff"] * ann, ci_lo=t["ci_lo"] * ann, ci_hi=t["ci_hi"] * ann, p=t["p"])
+    out["bootstrap"] = dict(block=L, n_boot=n_boot, method="paired circular block bootstrap, centred, two-sided")
     return out

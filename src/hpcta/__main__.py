@@ -241,6 +241,12 @@ def cmd_agents(a) -> None:
         b = out["benchmark"]
         print(f"{'buy_hold':>9} {b['oos_sharpe']:7.3f} {b['oos_total_return']:8.1%} {b['oos_max_drawdown']:6.1%}"
               "   (benchmark: equal weight long the universe; not a trial)")
+    bs = out["bootstrap"]
+    print(f"Sharpe differences, {bs['method']} (block {bs['block']} bars, {bs['n_boot']} resamples): diff [95% CI] p")
+    for row in out["agents"]:
+        cells = [f"{k[3:]}: {t['diff']:+.2f} [{t['ci_lo']:+.2f}, {t['ci_hi']:+.2f}] p={t['p']:.3f}"
+                 for k in ("vs_equal", "vs_buy_hold") if (t := row.get(k))]
+        print(f"{row['agent']:>9}  " + "   ".join(cells))
     if a.json:
         Path(a.json).write_text(json.dumps(out, indent=1))
 

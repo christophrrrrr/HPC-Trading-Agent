@@ -81,3 +81,39 @@ def deflated_sharpe(r: np.ndarray, n_trials: float, var_sr: float) -> dict:
     den = 1.0 - skew * sr + (kurt - 1.0) / 4.0 * sr * sr
     dsr = _norm_cdf((sr - sr0) * math.sqrt(T - 1) / math.sqrt(den)) if den > 0 else float("nan")
     return dict(sr=sr, sr0=sr0, skew=skew, kurtosis=kurt, T=T, n_trials=n_trials, dsr=dsr)
+
+
+def sharpe_diff_bootstrap(X: np.ndarray, pairs: list[tuple[int, int]], block: int, n_boot: int = 2000,
+                          seed: int = 0) -> list[dict]:
+    """Paired circular block bootstrap of Sharpe ratio differences (per bar; annualise outside).
+
+    X is [m, n] (m return series on the same n bars). For every pair (i, j) it returns the observed
+    difference d = SR_i - SR_j, a 95% percentile interval and a two-sided p-value for d = 0 from the
+    centred bootstrap distribution, P(|d* - d| >= |d|). All series are resampled with the same block
+    starts, which keeps their cross-correlation; blocks of `block` bars keep autocorrelation and
+    volatility clustering (Politis and Romano 1992; Ledoit and Wolf 2008 use the same idea).
+    Block sums come from circular prefix sums, so a resample costs O(m * n / block)."""
+    X = np.asarray(X, dtype=np.float64)
+    m, n = X.shape
+    L = max(1, min(block, n))
+    k = -(-n // L)  # blocks per resample (k * L >= n bars)
+    Xe = np.concatenate([X, X[:, :L - 1]], axis=1)
+    c1 = np.concatenate([np.zeros((m, 1)), np.cumsum(Xe, axis=1)], axis=1)
+    c2 = np.concatenate([np.zeros((m, 1)), np.cumsum(Xe * Xe, axis=1)], axis=1)
+    s1 = c1[:, L:L + n] - c1[:, :n]  # [m, n]: sum of the block starting at every bar
+    s2 = c2[:, L:L + n] - c2[:, :n]
+    starts = np.random.default_rng(seed).integers(0, n, size=(n_boot, k))
+    N = k * L
+    mu = s1[:, starts].sum(axis=2) / N  # [m, n_boot]
+    var = (s2[:, starts].sum(axis=2) / N - mu * mu) * N / (N - 1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        sr_b = np.where(var > 0, mu / np.sqrt(np.maximum(var, 0.0)), 0.0)
+    sr = sharpe(X)
+    out = []
+    for i, j in pairs:
+        d = float(sr[i] - sr[j])
+        db = sr_b[i] - sr_b[j]
+        lo, hi = np.quantile(db, [0.025, 0.975])
+        p = float(np.mean(np.abs(db - d) >= abs(d))) if d != 0 else 1.0
+        out.append(dict(diff=d, ci_lo=float(lo), ci_hi=float(hi), p=p))
+    return out
