@@ -236,5 +236,5 @@ def fetch_binance(pairs: list[str], store: RawStore, interval: str = "1h", start
                         note=f"binance spot {interval}; volume = quote volume / close (base units); "
                              f"{missing} months before listing/after delisting absent; CC BY-NC-SA 4.0")
             store.save_manifest()
-            log(f"binance {pair}: {n} bars {datetime.fromtimestamp(a[0, 0], timezone.utc):%Y-%m-%d} → "
+            log(f"binance {pair}: {n} bars {datetime.fromtimestamp(a[0, 0], timezone.utc):%Y-%m-%d} -> "
                 f"{datetime.fromtimestamp(a[-1, 0], timezone.utc):%Y-%m-%d}")

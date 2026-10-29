@@ -113,6 +113,6 @@ def build_panel(series: dict, *, start: str, end: str | None = None, top: int | 
     info = dict(T=T, A=A, candidates=C, first=_iso(grid[0]), last=_iso(grid[-1]), forward_filled_bars=fills,
                 members_min=int(members[members > 0].min()) if members.any() else 0, members_max=int(members.max()),
                 rebalances=rebal)
-    log(f"panel {name}: T={T} A={A} (of {C} candidates) {info['first']} → {info['last']}, members per bar "
+    log(f"panel {name}: T={T} A={A} (of {C} candidates) {info['first']} -> {info['last']}, members per bar "
         f"{info['members_min']}–{info['members_max']}, {fills} forward-filled bars")
     return panel, info
