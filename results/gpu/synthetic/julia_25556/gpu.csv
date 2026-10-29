@@ -1,0 +1,2 @@
+name, compute_cap, memory.total [MiB], clocks.max.sm [MHz], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 12.0, 97887 MiB, 2430 MHz, 600.00 W
