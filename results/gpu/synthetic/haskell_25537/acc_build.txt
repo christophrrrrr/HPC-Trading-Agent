@@ -1,0 +1,163 @@
+std::fabs(float):
+     19, include "cmath"
+          17, include "cmath"
+              239, Generating implicit acc routine seq
+                   Generating implicit acc routine seq
+                   Generating NVIDIA GPU code
+std::sqrt(float):
+     19, include "cmath"
+          17, include "cmath"
+              443, Generating implicit acc routine seq
+                   Generating implicit acc routine seq
+                   Generating NVIDIA GPU code
+__gnu_cxx::__enable_if<std::__is_scalar<double>::__value, void>::__type std::__fill_a1<double*, double>(double*, double*, double const&):
+     19, include "cmath"
+__gnu_cxx::__enable_if<std::__is_scalar<long long>::__value, void>::__type std::__fill_a1<long long*, long long>(long long*, long long*, long long const&):
+     19, include "cmath"
+__gnu_cxx::__enable_if<std::__is_scalar<int>::__value, void>::__type std::__fill_a1<int*, int>(int*, int*, int const&):
+     19, include "cmath"
+double* std::__copy_move_a<false, __gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, double*>(__gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, __gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, double*):
+     19, include "cmath"
+float* std::__copy_move_a<false, __gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, float*>(__gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, __gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, float*):
+     19, include "cmath"
+_INTERNAL_32_src_engine_openacc_hpcta_acc_cpp_main::(anonymous namespace)::Times _INTERNAL_32_src_engine_openacc_hpcta_acc_cpp_main::(anonymous namespace)::run<double>(int, int, int, int, int, int, double, double, std::vector<double, std::allocator<double>> const&, std::vector<double, std::allocator<double>> const&, std::vector<unsigned char, std::allocator<unsigned char>> const&, std::vector<long long, std::allocator<long long>> const&, std::vector<long long, std::allocator<long long>> const&, std::vector<int, std::allocator<int>> const&, std::vector<int, std::allocator<int>> const&, std::vector<double, std::allocator<double>> const&, int, std::vector<double, std::allocator<double>>&, std::vector<double, std::allocator<double>>&, std::vector<double, std::allocator<double>>&):
+     97, Generating enter data create(bsq[:S*(A*V)])
+         Generating enter data copyin(params[:V*4],mode[:V],mask[:TA],close[:TA],first[:A],family[:V],last[:A],x[:TA])
+         Generating enter data create(port[:T*V],bsum[:S*(A*V)])
+    101, Generating present(bsum[:],params[:],x[:],last[:],family[:],first[:],close[:],mask[:],mode[:],bsq[:])
+         Generating implicit firstprivate(A,T,S)
+         Generating NVIDIA GPU code
+        104, #pragma acc loop gang collapse(2) /* blockIdx.x */
+        105,   /* blockIdx.x collapsed */
+        116, #pragma acc loop vector(128) /* threadIdx.x */
+        121, #pragma acc loop seq
+        130, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:s1)
+        137, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:s2)
+        147, #pragma acc loop seq
+        157, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:s)
+        161, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:s2,s1)
+        182, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:lo_,g)
+        218, #pragma acc loop seq
+    101, CUDA shared memory used for bs,bq
+    105, Generating implicit firstprivate(v0)
+    116, Loop is parallelizable
+    121, Complex loop carried dependence of close-> prevents parallelization
+         Loop carried scalar dependence for state at line 152,175,176,196,197,203
+         Loop carried scalar dependence for s1 at line 133,169
+         Loop carried scalar dependence for s2 at line 140,170
+         Loop carried scalar dependence for K at line 168,172
+         Loop carried scalar dependence for g at line 191
+         Loop carried scalar dependence for lo_ at line 192
+         Complex loop carried dependence of mask->,x->,ret-> prevents parallelization
+         Loop carried dependence of ret-> prevents parallelization
+         Loop carried backward dependence of ret-> prevents vectorization
+         Complex loop carried dependence of bs prevents parallelization
+         Loop carried dependence of bs prevents parallelization
+         Loop carried backward dependence of bs prevents vectorization
+         Complex loop carried dependence of bq prevents parallelization
+         Loop carried dependence of bq prevents parallelization
+         Loop carried backward dependence of bq prevents vectorization
+         Loop carried scalar dependence for w3 at line 206
+         Loop carried scalar dependence for w2 at line 206,213
+         Loop carried scalar dependence for w1 at line 214
+         Generating implicit firstprivate(cost,borrow,offset,blen)
+         Complex loop carried dependence of bs prevents parallelization
+    130, Loop is parallelizable
+    137, Loop is parallelizable
+    147, Loop carried scalar dependence for hi at line 149
+         Scalar last value needed after loop for hi at line 152
+         Loop carried scalar dependence for lo at line 150
+         Scalar last value needed after loop for lo at line 152
+    157, Loop is parallelizable
+    161, Loop is parallelizable
+    182, Loop is parallelizable
+    218, Complex loop carried dependence of bs,bsum->,bq,bsq-> prevents parallelization
+    223, Generating present(port[:])
+         Generating implicit firstprivate(T,A)
+         Generating NVIDIA GPU code
+        225, #pragma acc loop gang collapse(2) /* blockIdx.x */
+        226,   /* blockIdx.x collapsed */
+        229, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating reduction(+:sum)
+    226, Generating implicit firstprivate(v0)
+    229, Loop is parallelizable
+    240, Generating exit data delete(mode[:1],mask[:1],close[:1],first[:1],family[:1],last[:1],x[:1])
+         Generating exit data copyout(port[:T*V],bsum[:S*(A*V)],bsq[:S*(A*V)])
+         Generating exit data delete(params[:1])
+_INTERNAL_32_src_engine_openacc_hpcta_acc_cpp_main::(anonymous namespace)::Times _INTERNAL_32_src_engine_openacc_hpcta_acc_cpp_main::(anonymous namespace)::run<float>(int, int, int, int, int, int, double, double, std::vector<double, std::allocator<double>> const&, std::vector<double, std::allocator<double>> const&, std::vector<unsigned char, std::allocator<unsigned char>> const&, std::vector<long long, std::allocator<long long>> const&, std::vector<long long, std::allocator<long long>> const&, std::vector<int, std::allocator<int>> const&, std::vector<int, std::allocator<int>> const&, std::vector<double, std::allocator<double>> const&, int, std::vector<double, std::allocator<double>>&, std::vector<double, std::allocator<double>>&, std::vector<double, std::allocator<double>>&):
+     97, Generating enter data create(bsq[:S*(A*V)])
+         Generating enter data copyin(params[:V*4],mode[:V],mask[:TA],close[:TA],first[:A],family[:V],last[:A])
+         Generating enter data create(port[:T*V])
+         Generating enter data copyin(x[:TA])
+         Generating enter data create(bsum[:S*(A*V)])
+    101, Generating present(bsum[:],params[:],x[:],last[:],family[:],first[:],close[:],mask[:],mode[:],bsq[:])
+         Generating implicit firstprivate(A,T,S)
+         Generating NVIDIA GPU code
+        104, #pragma acc loop gang collapse(2) /* blockIdx.x */
+        105,   /* blockIdx.x collapsed */
+        116, #pragma acc loop vector(128) /* threadIdx.x */
+        121, #pragma acc loop seq
+        130, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:s1)
+        137, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:s2)
+        147, #pragma acc loop seq
+        157, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:s)
+        161, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:s2,s1)
+        182, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating implicit reduction(+:lo_,g)
+        218, #pragma acc loop seq
+    101, CUDA shared memory used for bs,bq
+    105, Generating implicit firstprivate(v0)
+    116, Loop is parallelizable
+    121, Complex loop carried dependence of close-> prevents parallelization
+         Loop carried scalar dependence for state at line 152,175,176,196,197,203
+         Loop carried scalar dependence for s1 at line 133,169
+         Loop carried scalar dependence for s2 at line 140,170
+         Loop carried scalar dependence for K at line 168,172
+         Loop carried scalar dependence for g at line 191
+         Loop carried scalar dependence for lo_ at line 192
+         Complex loop carried dependence of mask->,x->,ret-> prevents parallelization
+         Loop carried dependence of ret-> prevents parallelization
+         Loop carried backward dependence of ret-> prevents vectorization
+         Complex loop carried dependence of bs prevents parallelization
+         Loop carried dependence of bs prevents parallelization
+         Loop carried backward dependence of bs prevents vectorization
+         Complex loop carried dependence of bq prevents parallelization
+         Loop carried dependence of bq prevents parallelization
+         Loop carried backward dependence of bq prevents vectorization
+         Loop carried scalar dependence for w3 at line 206
+         Loop carried scalar dependence for w2 at line 206,239,213
+         Loop carried scalar dependence for w1 at line 214
+         Complex loop carried dependence of close-> prevents parallelization
+         Generating implicit firstprivate(borrow,blen,offset,cost)
+         Complex loop carried dependence of bs,close->,bq prevents parallelization
+    130, Loop is parallelizable
+    137, Loop is parallelizable
+    147, Loop carried scalar dependence for hi at line 149
+         Scalar last value needed after loop for hi at line 152
+         Loop carried scalar dependence for lo at line 150
+         Scalar last value needed after loop for lo at line 152
+    157, Loop is parallelizable
+    161, Loop is parallelizable
+    182, Loop is parallelizable
+    218, Complex loop carried dependence of bsum->,bsq-> prevents parallelization
+    223, Generating present(port[:])
+         Generating implicit firstprivate(T,A)
+         Generating NVIDIA GPU code
+        225, #pragma acc loop gang collapse(2) /* blockIdx.x */
+        226,   /* blockIdx.x collapsed */
+        229, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating reduction(+:sum)
+    226, Generating implicit firstprivate(v0)
+    229, Loop is parallelizable
+    240, Generating exit data delete(mode[:1],mask[:1],close[:1],first[:1],family[:1],last[:1],x[:1])
+         Generating exit data copyout(port[:T*V],bsum[:S*(A*V)],bsq[:S*(A*V)])
+         Generating exit data delete(params[:1])

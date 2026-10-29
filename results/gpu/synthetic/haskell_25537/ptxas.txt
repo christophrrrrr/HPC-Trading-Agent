@@ -1,0 +1,4 @@
+    512 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 0 barriers, 512 bytes cumulative stack size, 480 bytes cmem[0], 32 bytes cmem[2]
+    256 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 0 barriers, 256 bytes cumulative stack size, 480 bytes cmem[0], 32 bytes cmem[2]
