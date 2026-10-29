@@ -1,0 +1,28 @@
+{
+ "name": "crypto10_binance_1h",
+ "out": "data/processed/crypto10_binance_1h.h5",
+ "raw": "data/raw/binance_1h",
+ "sha256": "671d2092b82148038fa458055d87ba206e81f7f641d8225bfbe6a8f862c0861d",
+ "attrs": {
+  "name": "crypto10_binance_1h",
+  "source": "binance",
+  "periods_per_year": 8760.0,
+  "created": "2026-10-29",
+  "generator": "{\"builder\": \"hpcta.data.build\", \"start\": \"2018-01-01\", \"end\": null, \"top\": null, \"lookback\": 60, \"min_obs\": 40, \"min_price\": 0.0, \"equity_calendar\": false, \"max_gap\": 10}",
+  "forward_filled_bars": 344,
+  "candidate_symbols": 10,
+  "survivorship_biased": false,
+  "clipped_to_sp500": false
+ },
+ "T": 76646,
+ "A": 10,
+ "candidates": 10,
+ "first": "2018-01-01",
+ "last": "2026-09-30",
+ "forward_filled_bars": 344,
+ "members_min": 1,
+ "members_max": 10,
+ "rebalances": [],
+ "failed_symbols": {},
+ "qc": []
+}
