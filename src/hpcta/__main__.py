@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -258,6 +259,60 @@ def cmd_agents(a) -> None:
         Path(a.json).write_text(json.dumps({**out, "meta": _meta("python-agents", a, **inputs)}, indent=1, default=str))
 
 
+def cmd_robustness(a) -> None:
+    from .backtest import buy_and_hold
+    from .robustness import asset_level_filtered, dsr_table, pbo_bootstrap, reality_check
+
+    t0 = time.perf_counter()
+    r = io.load_results(a.results)
+    P = io.load_dataset(a.data)
+    ppy = float(r.metadata.get("periods_per_year", P.periods_per_year))
+    block = a.boot_block or (21 if ppy <= 400 else 168)
+    M = r.portfolio_returns
+    S = len(r.block_edges) - 1
+    par = r.metadata.get("params")
+    par = par if isinstance(par, dict) else r.metadata
+    out = dict(periods_per_year=ppy, bootstrap_block=block, n_blocks=S)
+
+    out["dsr"] = d = dsr_table(M, ppy)
+    print(f"DSR of the best variant (Sharpe {d['sharpe_annual']:.2f}); mean pairwise correlation "
+          f"{d['effective']['mean_corr']:.3f}")
+    for row in d["rows"]:
+        print(f"  N = {row['n_trials']:7.1f} ({row['trials']:<19}) Var[SR] {row['variance']:<15} "
+              f"SR0 {row['sr0_annual']:5.2f}/yr  DSR {row['dsr']:.3f}")
+
+    bh = buy_and_hold(P, exec_mode=par.get("exec", "next_open"), cost_bps=float(par.get("cost_bps", 5.0)))
+    X, b = M[:, 2:], bh[2:]  # the first two bars carry no position under the 2-bar lag
+    sd, sdb = X.std(axis=1, ddof=1), b.std(ddof=1)
+    vol_matched = X * np.where(sd > 0, sdb / np.where(sd > 0, sd, 1.0), 0.0)[:, None]
+    out["reality_check"] = rc = {}
+    for name, D in (("vs_buy_hold", X - b[None, :]), ("vs_buy_hold_vol_matched", vol_matched - b[None, :]),
+                    ("vs_cash", X)):
+        rc[name] = reality_check(D, block, a.n_boot, seed=a.seed)
+    print(f"Reality Check / SPA, best of {M.shape[0]} variants (circular blocks of {block} bars, {a.n_boot} resamples):")
+    for name, x in rc.items():
+        print(f"  {name:<24} variants with higher mean {x['n_positive']:4d}  best t {x['best_t']:+5.2f}  "
+              f"RC p {x['rc_p']:.3f}  SPA_c p {x['spa_c_p']:.3f}  SPA_l p {x['spa_l_p']:.3f}")
+
+    out["pbo_portfolio"] = pb = pbo_bootstrap(M, S, block, a.n_boot_pbo, seed=a.seed)
+    print(f"portfolio-level PBO {pb['observed']:.3f}; block bootstrap of the returns: mean {pb['bootstrap']['mean']:.3f} "
+          f"[{pb['bootstrap']['q05']:.3f}, {pb['bootstrap']['q95']:.3f}]; no-skill null (demeaned): mean "
+          f"{pb['null']['mean']:.3f} [{pb['null']['q05']:.3f}, {pb['null']['q95']:.3f}] ({a.n_boot_pbo} resamples, 5-95%)")
+
+    if a.asset:
+        out["asset_level"] = rows = asset_level_filtered(r, P.mask, tuple(a.fracs))
+        print("asset-level PBO by minimum membership share in every block:")
+        for x in rows:
+            print(f"  >= {x['min_member_frac']:4.0%}: {x['assets']:4d} assets, {x['strategies']:7d} strategies  PBO "
+                  f"{x['pbo']:.3f}  median SR IS {x['median_sr_is'] * math.sqrt(ppy):5.2f} OOS "
+                  f"{x['median_sr_oos'] * math.sqrt(ppy):5.2f}/yr  best absent OOS {x['share_best_absent_oos']:.1%}  "
+                  f"PBO when present {x['pbo_best_present_oos']:.3f}")
+    out["seconds"] = time.perf_counter() - t0
+    if a.json:
+        Path(a.json).write_text(json.dumps({**out, "meta": _meta("python-robustness", a, results=a.results, data=a.data)},
+                                           indent=1, default=str))
+
+
 def cmd_scaling_summary(a) -> None:
     from .scaling import summarize
 
@@ -369,6 +424,19 @@ def main(argv=None) -> None:
     g.add_argument("--blocks", type=int, default=16)
     g.add_argument("--periods-per-year", type=float, default=0.0)
     g.set_defaults(fn=cmd_agents)
+
+    g = sub.add_parser("robustness", help="DSR sensitivity, Reality Check/SPA, PBO bootstrap and null, "
+                                          "asset-level PBO of well-sampled strategies")
+    g.add_argument("--results", required=True)
+    g.add_argument("--data", required=True, help="the sweep's dataset (membership mask, buy-and-hold benchmark)")
+    g.add_argument("--json")
+    g.add_argument("--boot-block", type=int, default=0, help="bootstrap block in bars (0 = 21 daily / 168 hourly)")
+    g.add_argument("--n-boot", type=int, default=2000, help="Reality Check / SPA resamples")
+    g.add_argument("--n-boot-pbo", type=int, default=200, help="PBO bootstrap resamples (each is a full CSCV)")
+    g.add_argument("--asset", action="store_true", help="also the asset-level PBO by membership filter (slow)")
+    g.add_argument("--fracs", type=float, nargs="+", default=[0.25, 0.5, 0.9])
+    g.add_argument("--seed", type=int, default=0)
+    g.set_defaults(fn=cmd_robustness)
 
     g = sub.add_parser("compare", help="differences between two results files (kernel agreement)")
     g.add_argument("a")

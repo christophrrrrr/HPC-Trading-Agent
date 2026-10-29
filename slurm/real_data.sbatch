@@ -44,4 +44,7 @@ run --cscv portfolio --cscv-csv "$OUT/cscv_portfolio_splits.csv" --timing-json "
 python -m hpcta summary --results "$SCRATCH/results.h5" --top 20 | tee "$OUT/top20.txt"
 python -m hpcta cscv --results "$SCRATCH/results.h5" --level portfolio --json "$OUT/cscv_portfolio_python.json" > /dev/null
 python -m hpcta agents --results "$SCRATCH/results.h5" --data "$SCRATCH/data.h5" --json "$OUT/agents.json" | tee "$OUT/agents.txt"
+# DSR sensitivity, Reality Check/SPA, PBO bootstrap + no-skill null, asset-level PBO of well-sampled strategies
+python -m hpcta robustness --results "$SCRATCH/results.h5" --data "$SCRATCH/data.h5" --asset \
+  --json "$OUT/robustness.json" | tee "$OUT/robustness.txt"
 echo "done: $OUT"

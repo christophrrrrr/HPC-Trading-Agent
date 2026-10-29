@@ -114,14 +114,16 @@ def hedge(M, wf, eta: float, first=0) -> AgentResult:
     the textbook rate sqrt(8 ln N / T) for gains scaled to [0, 1] (about 10 typical returns wide)
     is eta ≈ 0.01 for N ≈ 10^3 variants and T ≈ 7·10^3 bars, so the default grid is 1/3×, 1×, 3× that."""
     V, T = M.shape
-    scale = float(np.nanmedian(np.abs(M[:, first:][M[:, first:] != 0]))) or 1e-3
-    e = eta / scale
     dec = wf.decisions(T, first)
     oos = np.full(T, np.nan)
     if not dec:
         return AgentResult(f"hedge{eta:g}", oos, 0.0, extra=dict(eta=eta))
     t0 = dec[0]
-    cum = M[:, first:max(first, t0 - wf.embargo + 1)].sum(axis=1)  # warm-up on the first training window
+    train = M[:, first:max(first, t0 - wf.embargo + 1)]  # the first training window only (no look-ahead)
+    nz = np.abs(train[train != 0])
+    scale = float(np.median(nz)) if nz.size else 1e-3
+    e = eta / scale
+    cum = train.sum(axis=1)  # warm-up on the first training window
     turn, prev = 0.0, None
     for t in range(t0 + 1, T):
         lw = e * cum

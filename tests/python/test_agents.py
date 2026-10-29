@@ -109,3 +109,16 @@ def test_evaluate_reports_paired_tests():
     assert rows["equal"]["vs_equal"]["p"] == 1.0
     assert all(0 <= r["vs_buy_hold"]["p"] <= 1 for r in out["agents"])
     assert out["bootstrap"]["block"] == 21
+
+
+def test_hedge_uses_only_the_past():
+    """Same check as for best(): rescaling the future (which changed Hedge's learning-rate scale when it
+    was the median |return| over the whole sample) must not change earlier OOS returns."""
+    M = _market()
+    wf = WalkForward(lookback=200, step=50, embargo=5)
+    t0 = wf.decisions(M.shape[1])[0]
+    a = hedge(M, wf, 0.03)
+    M2 = M.copy()
+    M2[:, t0 + 30:] *= 5.0
+    b = hedge(M2, wf, 0.03)
+    assert np.allclose(a.oos[t0 + 1:t0 + 30], b.oos[t0 + 1:t0 + 30])
