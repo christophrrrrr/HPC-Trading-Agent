@@ -4,10 +4,11 @@
 # results/slurm/summary.txt (ASSIGNMENT M5/M6).
 # Usage (Git Bash on the PC):  tools/slurm_accounting.sh
 set -euo pipefail
+SSH=${HPCTA_SSH:-ssh scitech}  # cluster access command (an alias in your ~/.ssh/config)
 cd "$(dirname "$0")/.."
 ids=$(ls results/logs | sed -nE 's/.*_([0-9]+)\.out$/\1/p' | sort -un | paste -sd, -)
 mkdir -p results/slurm
-~/.ssh/sci "sacct -j $ids -P --format=JobID,JobName%20,Partition,NodeList,AllocCPUS,AllocTRES%60,ReqMem,Elapsed,TotalCPU,MaxRSS,State" \
+$SSH "sacct -j $ids -P --format=JobID,JobName%20,Partition,NodeList,AllocCPUS,AllocTRES%60,ReqMem,Elapsed,TotalCPU,MaxRSS,State" \
   > results/slurm/sacct.csv
 python - <<'EOF'
 import csv

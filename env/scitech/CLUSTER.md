@@ -1,20 +1,17 @@
 # SciTech cluster — facts and implications
 
 Sources: probe jobs 25424 (julia) and 25426 (haskell), `probe_login.txt`, `sacctmgr`, and the login MOTD
-(2026-10-28). Raw outputs are in this folder. GPU probes are still to come (jobs 25425/25427, queued
-because the GPUs are busy).
+(2026-10-28). Raw outputs are in this folder. GPU facts come from the GPU benchmark jobs
+(`results/gpu/`, e.g. 25537, 25556).
 
 ## Access
-- Gateway `colossus` (`ssh.iesci.tech` = 90.166.9.105): **gateway only**. No home directory, no shell, so
-  key login is impossible there and it always needs a password. Login node **`rust`** (10.205.20.10)
-  accepts our key.
-- From Christoph's PC: `ssh scitech` (see `~/.ssh/config`). For non-interactive tooling there is a
-  wrapper, `~/.ssh/sci` (gateway password via askpass).
+- Access goes through the course SSH gateway to the login node **`rust`** (see the course
+  instructions). The helper scripts in `tools/` reach the cluster through the command in `$HPCTA_SSH`
+  (default `ssh scitech`, an alias in your own `~/.ssh/config`).
 - `rust`: 4 vCPU VM, 31 GB RAM, Debian 13. Build there, but run nothing heavy.
 - `/home`: 30 TB NFS (ZFS), shared, 23 TB free. No per-user quota visible. **Professor's rule: keep
   large datasets on our own machine.**
 - Internet works from both the login and compute nodes (pypi reachable).
-- Support: https://support.iesci.tech:8085
 
 ## ⚠ Limits for our account (QoS `student`, association `hpcclass`)
 | Limit | Value |

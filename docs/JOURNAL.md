@@ -331,7 +331,7 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   path. The remaining CSCV gap to ideal (27× vs 32×) is not communication (≤ 0.3 s at 4×8). Candidates
   for Phase 4: memory traffic of the B × N OOS buffer and the per-batch re-read of all statistics.
 - Decision: production settings are dynamic distribution, rebalance on, batch 16–64, ob1/TCP. Hybrid
-  2×16 or 4×8 (one rank per socket/L3 group) is the default layout. Figures: `docs/figures/mpi_hybrid_matrix`,
+  2×16 or 4×8 (one rank per socket/L3 group) is the default layout. Figures: `docs/figures/mpi_hybrid_matrix.pdf`,
   `mpi_two_node`, `mpi_cscv_batch`.
 
 ### 2026-10-29 — Real-data pipeline; Yahoo's ticker reuse; first real PBO numbers            [type: experiment]
@@ -496,8 +496,8 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Failure: Nsight Compute stops with `ERR_NVGPUCTRPERM`: GPU performance counters are restricted to
   administrators on SciTech (like `perf_event_paranoid=4` on the CPUs). Nsight Systems needs no counters;
   a timeline job (`slurm/gpu_nsys.sbatch`, 25688) is queued.
-- Side note: an expired password file made the queue watcher's logins fail; the failed attempts got
-  our IP temporarily blocked by the gateway for ~2 h. The ssh wrapper now allows a single password prompt.
+- Side note: cluster access was interrupted for ~2 h (a gateway lockout after repeated failed logins from
+  an expired credential in our tooling). Our ssh helper now stops after one failed attempt.
 - Figure: `docs/figures/gpu_sizes.pdf` (appendix A2).
 
 ### 2026-10-29 — Buy-and-hold benchmark; comparison with the literature            [type: analysis]

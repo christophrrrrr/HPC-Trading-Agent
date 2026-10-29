@@ -4,11 +4,16 @@ A parallel engine that backtests large grids of trading strategies on stock and 
 how overfit picking the best one is: Combinatorially Symmetric Cross-Validation (CSCV), the Probability of
 Backtest Overfitting (PBO), the Deflated Sharpe Ratio, and walk-forward selection agents.
 C++20 with OpenMP, MPI (hybrid, 1–2 nodes) and GPUs (CUDA, OpenACC), run through Slurm on the SciTech
-cluster. Group 06 HPC assignment.
+cluster.
 
-**Report:** [docs/report/main.tex](docs/report/main.tex) (build: `tectonic docs/report/main.tex`) ·
-**Slides:** [docs/slides/Group06_Final_Presentation.pptx](docs/slides/Group06_Final_Presentation.pptx) ·
-**Reproduce:** [REPRODUCE.md](REPRODUCE.md) · **Journal (what worked, what didn't):** [docs/JOURNAL.md](docs/JOURNAL.md)
+**Group 06:** Hernán Chacón Villaverde, Jad El Aawar, Adrià Fijo Garriga, Alex Antonio Garcia Perdriau,
+Nicolás González Erales, Christoph Rintz.
+
+**Report (PDF):** [docs/submission/Group06_Part2_Final_Report.pdf](docs/submission/Group06_Part2_Final_Report.pdf)
+(source [docs/report/main.tex](docs/report/main.tex)) ·
+**Slides:** [PDF](docs/slides/Group06_Final_Presentation.pdf) / [PowerPoint](docs/slides/Group06_Final_Presentation.pptx) ·
+**Reproduce:** [REPRODUCE.md](REPRODUCE.md) · **Journal (what worked, what didn't):** [docs/JOURNAL.md](docs/JOURNAL.md) ·
+**Licence:** [MIT](LICENSE)
 
 ## Results at a glance
 
@@ -18,7 +23,7 @@ cluster. Group 06 HPC assignment.
 | Distributed CSCV, 918k strategies × 12,870 splits | 134 s → **4.96 s** on 32 cores (MPI × OpenMP, custom `Allreduce`); 184,756 splits in 47.6 s |
 | Two nodes (Ethernet) | as fast as one node with dynamic distribution; ob1/TCP instead of UCX: 23 MB/s → 1.17 GB/s |
 | US stocks 2000–2026, best stock × strategy picked in-sample | **PBO 0.80**; best backtest Sharpe 1.53 in-sample → 0.33 out of sample |
-| Walk-forward agents | selecting on backtests trails equal weight and Hedge in every case (not individually significant); none beats buy-and-hold; Hedge is the most cost-robust |
+| Walk-forward agents | selecting the single best backtest trails equal weight and Hedge (not individually significant); none beats buy-and-hold; Hedge is the most cost-robust |
 | Reproducibility | every result JSON records git SHA, compiler, flags, modules, Slurm variables, input hashes and an order-independent results hash; `slurm/repro_check.sbatch` reproduces the hash and PBO bit for bit from a fresh clone |
 
 Figures: [docs/figures/](docs/figures/) (each made by a script in [tools/](tools/) from committed results).
@@ -26,7 +31,7 @@ Figures: [docs/figures/](docs/figures/) (each made by a script in [tools/](tools
 ## Quick start (SciTech)
 
 ```bash
-git clone git@github.com:christophrrrrr/HPC-Trading-Agent.git ~/hpcta && cd ~/hpcta
+git clone https://github.com/christophrrrrr/HPC-Trading-Agent.git ~/hpcta && cd ~/hpcta
 b=$(sbatch --parsable slurm/build.sbatch)                    # builds on a compute node (EESSI 2023.06 toolchain)
 sbatch --dependency=afterok:$b slurm/tests.sbatch             # C++ golden test + pytest incl. C++/MPI oracles
 sbatch --dependency=afterok:$b slurm/repro_check.sbatch       # prints REPRODUCED

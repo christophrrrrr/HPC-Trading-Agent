@@ -9,7 +9,7 @@ the CPU set and a hash of all results. This file lists the commands. Job IDs are
 On the SciTech login node (`rust`):
 
 ```bash
-git clone git@github.com:christophrrrrr/HPC-Trading-Agent.git ~/hpcta && cd ~/hpcta
+git clone https://github.com/christophrrrrr/HPC-Trading-Agent.git ~/hpcta && cd ~/hpcta
 sbatch slurm/build.sbatch                          # builds on a compute node (EESSI serves per-CPU stacks)
 sbatch --dependency=afterok:<build> slurm/tests.sbatch   # C++ golden test + full pytest incl. C++/MPI oracles
 sbatch --dependency=afterok:<build> slurm/repro_check.sbatch   # prints REPRODUCED: results hash + PBO bit for bit

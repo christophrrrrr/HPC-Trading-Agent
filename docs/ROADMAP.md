@@ -1,14 +1,14 @@
 # ROADMAP
 
-> Draft v1 (2026-10-28). The deadline is not yet known. The plan assumes **~6 weeks** and front-loads
+> Plan written 2026-10-28; all phases are complete (status below). The plan assumed **~6 weeks** and front-loaded
 > everything that earns HPC marks. Each phase has an exit check, so we always know whether we're done.
 > IDs in brackets refer to [`ASSIGNMENT.md`](ASSIGNMENT.md).
 
 ## Phase 0 — Foundations (days 1–3)
 - [x] Cluster access works; probe outputs saved to `env/scitech/` (unblocks D8, D11)
-- [x] Repo scaffold: `src/ env/ slurm/ data/ results/ docs/ tests/`, README, .gitignore (licence still open)
+- [x] Repo scaffold: `src/ env/ slurm/ data/ results/ docs/ tests/`, README, .gitignore (MIT licence)
 - [~] Local dev environment: Python venv done; WSL2 blocked (virtualisation disabled in BIOS), so C++ is built on the cluster
-- [~] CMake project with presets (`release`, `scitech`, `debug`, `ci`) done; CI on GitHub Actions still open
+- [x] CMake project with presets (`release`, `scitech`, `debug`, `ci`); CI on GitHub Actions (`.github/workflows/`)
 - [x] Run-metadata module (JSON: git SHA, modules, flags, Slurm env, seed, dataset hash)
 
 **Exit:** a "hello" C++ binary built on SciTech via module env, run with `sbatch`, writes metadata. [R3, G3–G6]
@@ -59,10 +59,10 @@
 **Exit:** a defensible scientific result: how overfit naive selection is vs ensembles.
 
 ## Phase 6 — Communicate (last ~10 days, started early)
-- [ ] `REPRODUCE.md` tested from a clean clone on the cluster; release tag `v1.0` [G11–G13]
-- [ ] LaTeX report (5–7 pp) with the technology matrix [A6]
-- [ ] EuroHPC scale-up plan for MN5 GPP/ACC (node-hours derived from measured scaling) [A7]
-- [ ] 5 slides [A8]; final PDF `Group06_Part2_Final_Report.pdf` [A9]
+- [x] `REPRODUCE.md` tested from a clean clone on the cluster (25576–25578); release tag `v1.0` [G11–G13]
+- [x] LaTeX report (7 pp) with the technology matrix [A6]
+- [x] EuroHPC scale-up plan for MN5 GPP/ACC (node-hours derived from measured scaling) [A7]
+- [x] 5 slides [A8]; final PDF `docs/submission/Group06_Part2_Final_Report.pdf` [A9]
 
 ## Writing as we go
 Each phase ends by adding its paragraph and figure(s) to `docs/report/` while the details are fresh.

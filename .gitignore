@@ -49,3 +49,6 @@ Thumbs.db
 
 # Report build output (the final PDF is committed separately at submission)
 docs/report/*.pdf
+
+# slide build dependencies
+node_modules/

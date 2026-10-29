@@ -255,6 +255,10 @@ def universe_coverage(out: Path) -> None:
 
     from hpcta import io
 
+    need = [Path("data/processed") / f"{n}.h5" for n in (STOCKS, CRYPTO)]
+    if not all(p.exists() for p in need):  # the processed datasets are not in git (python -m hpcta data-build)
+        print("skip universe_coverage: needs", ", ".join(str(p) for p in need))
+        return
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 2.6))
     for ax, (name, title, c) in zip(axes, ((STOCKS, "US stocks: point-in-time universe", SERIES[0]),
                                            (CRYPTO, "Crypto: pairs trading", SERIES[1]))):

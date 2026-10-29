@@ -154,7 +154,7 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
    reported from tagged commits.
 3. **Nothing heavy on the login node.** Every benchmark is a script in `slurm/`.
 4. **No vendor data in git.** The repo holds download scripts, checksums, manifests and synthetic samples.
-5. **Commits are by Christoph Rintz only.** No co-author or "generated with" lines.
+5. **One integration branch.** Changes land on `main` after the tests pass; results name their commit.
 6. **Cluster-portable.** No hard-coded paths. Module names live in `env/<cluster>.sh` (SciTech, MN5).
 7. **Log what worked and what didn't.** Every experiment outcome, failure and pivot goes into
    [`JOURNAL.md`](JOURNAL.md) on the same day. The professor asked for this explicitly.
@@ -166,17 +166,17 @@ it runs unchanged on the OpenMP, MPI and CUDA paths.
 | D2 | Core language | C++20 core + Python for data, analysis, agents and the baseline | **DECIDED** |
 | D3 | Main HPC pair | MPI + OpenMP (+ HDF5 library) | **DECIDED** |
 | D4 | Additional tech | CUDA sweep kernel (promised); OpenACC if NVHPC exists; PyTorch for L3 (stretch) | **DECIDED** |
-| D5 | Data | Synthetic (generated inside jobs; scaling/CI) + Binance 1m (large scale; includes ETH) + **EODHD, one month at the student rate (~€10), incl. delisted names**, with a self-built point-in-time top-N dollar-volume universe (fja05680 S&P 500 as cross-check) + yfinance for dev only. Large raw data is stored **locally, not on the cluster** (professor). No WRDS. Sharadar rejected (30-day deletion clause). H3: equities first, then ETH | **DECIDED** (pending EODHD's written retention confirmation) |
+| D5 | Data | Synthetic (generated inside jobs; scaling/CI) + Binance 1m (large scale; includes ETH) + **EODHD, one month at the student rate (~€10), incl. delisted names**, with a self-built point-in-time top-N dollar-volume universe (fja05680 S&P 500 as cross-check) + yfinance for dev only. Large raw data is stored **locally, not on the cluster** (professor). No WRDS. Sharadar rejected (30-day deletion clause). H3: equities first, then ETH | **DECIDED**, EODHD not bought: survivorship bias measured against RSP/SPY instead (report §9) |
 | D6 | Strategy unit | Per-asset time-series first; cross-sectional + pairs as v2 | **DECIDED** |
 | D7 | Agents | L0 best-IS, L1 top-k, L2 Hedge/EG, L3 ML (stretch); all walk-forward and scored by PBO/DSR | **DECIDED** |
-| D8 | Storage | HDF5 canonical store, time-major layout | PROPOSED (confirm after cluster probe) |
+| D8 | Storage | HDF5 canonical store, time-major layout; kernels work on asset-major copies (Phase 4) | **DECIDED** |
 | D9 | Report | LaTeX in repo, figures generated from results | **DECIDED** |
-| D10 | Team | Christoph alone builds; group may help with the presentation | **DECIDED** |
+| D10 | Team | Group 06; work split across implementation, experiments, report and presentation | **DECIDED** |
 | D11 | Problem size | Scaling problem: `configs/grids/scaling.toml` (918 variants) × 1,000 assets × 5,040 bars (~4–5 min serial with naive kernels, ~8 s at 32 cores). Weak scaling: 28 variants per thread (`--take`). After Opt 1 (O(1) windows) the problem must grow again to keep runs ≥ 10 s. Usable: **32 physical cores (64 HW threads) + 1 GPU per user** (QoS), on 2 different nodes (Zen 5c / Zen 5), Ethernet between them | **DECIDED** (2026-10-28, job 25448) |
 | D13 | Intra-node decomposition | Hybrid MPI rank per NUMA domain / L3 group × OpenMP inside, compared with pure OpenMP; placement experiments (1 vs 2 sockets, L3 packing, SMT) | PROPOSED (experiment decides) |
 | D15 | Profiling toolset | No perf/LIKWID (paranoid=4): app timers + STREAM-based roofline + Valgrind cachegrind/callgrind + OSU + gprof + Nsight (GPU); perf only if support enables it | **DECIDED** |
 | D14 | GPU precision | float32 kernels (workstation GPUs have weak FP64); fp64 vs fp32 as a sensitivity experiment | **DECIDED** |
-| D12 | Local dev environment | WSL2 Ubuntu (gcc, CMake, OpenMPI, HDF5, CUDA for the local RTX 2060 / sm_75). Local PC: i7-9700F 8 cores, 16 GB RAM, ~100 GB free. **WSL2 is installed but can't start: CPU virtualisation is disabled** (BIOS + "Virtual Machine Platform") | BLOCKED on user action |
+| D12 | Local dev environment | WSL2 Ubuntu (gcc, CMake, OpenMPI, HDF5, CUDA for the local RTX 2060 / sm_75). Local PC: i7-9700F 8 cores, 16 GB RAM, ~100 GB free. **WSL2 is installed but can't start: CPU virtualisation is disabled** (BIOS + "Virtual Machine Platform"), so all C++ is built and tested on the cluster and in CI | **RESOLVED** (cluster + CI) |
 
 ## 11. Non-goals for H1
 Live order execution, order-book or HFT simulation, fundamentals data, a GUI.
