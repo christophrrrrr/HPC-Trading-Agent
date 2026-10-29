@@ -15,8 +15,8 @@
 
 ## Phase 1 — Data + baseline (→ Milestone 2)
 - [x] Synthetic generator (counter-based RNG, market factor, ground-truth groups) → HDF5
-- [ ] Binance 1m downloader (checksums, manifest) + converter → HDF5; daily/hourly resampling
-- [ ] Equities via yfinance (dev) + fja05680 constituents; buy or obtain the rigorous source later
+- [x] Binance downloader (monthly zips, SHA-256 checks, manifest) + converter → HDF5; small set (10 pairs, 1h) per Christoph's choice
+- [~] Equities: Yahoo dev panel (fja05680 candidates, membership clipping, QC, top-N universe) done; EODHD adapter ready (demo-verified), purchase decision pending
 - [x] **NumPy reference engine** (naive, single core): all 5 families, cost model, metrics, CSCV/PBO, DSR
 - [x] **Serial C++ engine**, same families, naive O(L) rolling
 - [~] Tests: C++ == NumPy oracle (bit-identical) done; vectorbt cross-check still open
@@ -37,7 +37,7 @@
 - [~] Distributed CSCV/PBO (batched Allreduce, custom MAXLOC op) + count rebalance; bit-identical to the NumPy reference (DSR stays in Python; external check vs pypbo open)
 - [x] Hybrid ranks × threads matrix; 1 vs 2 nodes; compute vs communication timers; transport (UCX vs TCP) and CSCV batch sensitivity (jobs 25491–25502)
 
-**Exit:** two-node runs, initial measurement set, PBO numbers on synthetic + one real dataset. [R4, R7, M3]
+**Exit:** two-node runs, initial measurement set, PBO numbers on synthetic + one real dataset. [R4, R7, M3] ✅ (real: stocks PBO 0.13/0.80, crypto 0.05/0.13; jobs 25513/25514)
 
 ## Phase 4 — Profile + optimize (→ Milestone 5)
 - [ ] `perf stat` / LIKWID / roofline on the sweep kernel; identify the bottleneck with evidence [P1–P3]

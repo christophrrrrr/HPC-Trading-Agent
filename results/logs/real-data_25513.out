@@ -1,0 +1,34 @@
+=== job 25513 (real-data) on julia at 2026-10-29T01:24:13Z
+git: ff29f4a9fd01bcee011d70bf278b3d13f6ebef0a dirty=0
+slurm: nodes=julia ntasks=4 cpus/task=16 mem/node=65536
+cpu: AMD EPYC 9745 128-Core Processor  allowed=64
+CPUAlloc=72 CPULoad=1.00 AllocMem=81920 FreeMem=27646 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+a49a08ef5709c5599893a5ef0aee0cd78a55339332f0703d7de97b107de2c4b5  /tmp/hpcta_25513/data.h5
+wrote /tmp/hpcta_25513/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
+mpi: ranks=4 nodes=1 threads=8 dist=dynamic V=918 A=648 T=6745 load=0.05s compute=4.744s rank-imbalance=1.003 cscv=asset 3.319s (comm 0.135s, 806 collectives) pbo=0.8019 hash=ab51f13d8a93ccb6
+mpi: ranks=4 nodes=1 threads=8 dist=dynamic V=918 A=648 T=6745 load=0.05s compute=4.734s rank-imbalance=1.004 cscv=portfolio 0.061s (comm 0.028s, 806 collectives) pbo=0.1280 hash=ab51f13d8a93ccb6
+918 variants, 6745 bars, 252 bars/year; DSR with N = 918 trials, Var[SR] = 0.0004 (per bar)
+rank   sharpe   maxDD    DSR  variant
+   1    0.782   21.5%  0.107  tsmom(L=160)/long_only
+   2    0.782   18.5%  0.107  ma_cross(F=10,S=130)/long_only
+   3    0.782   18.3%  0.107  donchian(N=120)/long_only
+   4    0.779   18.3%  0.104  ma_cross(F=10,S=140)/long_only
+   5    0.777   21.3%  0.102  tsmom(L=155)/long_only
+   6    0.776   19.4%  0.101  ma_cross(F=10,S=120)/long_only
+   7    0.775   18.4%  0.100  ma_cross(F=10,S=170)/long_only
+   8    0.774   19.4%  0.099  ma_cross(F=15,S=130)/long_only
+   9    0.774   19.8%  0.100  donchian(N=110)/long_only
+  10    0.773   18.1%  0.098  ma_cross(F=10,S=150)/long_only
+  11    0.772   18.5%  0.098  ma_cross(F=10,S=180)/long_only
+  12    0.772   21.2%  0.097  tsmom(L=165)/long_only
+  13    0.771   17.8%  0.097  ma_cross(F=15,S=140)/long_only
+  14    0.770   19.1%  0.096  ma_cross(F=10,S=200)/long_only
+  15    0.769   19.3%  0.096  donchian(N=140)/long_only
+  16    0.768   19.2%  0.095  donchian(N=100)/long_only
+  17    0.768   18.7%  0.095  donchian(N=130)/long_only
+  18    0.768   20.2%  0.094  ma_cross(F=15,S=120)/long_only
+  19    0.767   18.5%  0.094  ma_cross(F=10,S=160)/long_only
+  20    0.766   19.0%  0.093  donchian(N=150)/long_only
+done: results/real/us_yahoo_sp500hist_top500/julia_25513

@@ -333,3 +333,50 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Decision: production settings are dynamic distribution, rebalance on, batch 16–64, ob1/TCP. Hybrid
   2×16 or 4×8 (one rank per socket/L3 group) is the default layout. Figures: `docs/figures/mpi_hybrid_matrix`,
   `mpi_two_node`, `mpi_cscv_batch`.
+
+### 2026-10-29 — Real-data pipeline; Yahoo's ticker reuse; first real PBO numbers            [type: experiment]
+- Context: EODHD did not answer the retention question, and Christoph decided to build with free data
+  now and decide about buying later. Focus is stocks; crypto is a small side set (10 Binance USDT pairs,
+  hourly).
+- Built (`src/hpcta/data/`):
+  - a per-symbol raw store with a manifest (SHA-256, date ranges, failures);
+  - source adapters for Yahoo (development), EODHD (verified with the free demo key; ready for a paid
+    month) and Binance (monthly zips, checksum-verified);
+  - quality checks: bad rows dropped; unadjusted splits repaired only with the open-gap, persistence
+    and inverse-volume signature; extreme and stale runs flagged;
+  - a point-in-time universe: top N by trailing 60-day median dollar volume, monthly, as-traded prices,
+    $5 floor;
+  - a panel builder: total-return prices, gaps > 10 bars split into separate instruments.
+
+  Raw and processed data stay on the PC (`data/`, git-ignored). Only manifests are committed
+  (`data/manifests/`). Datasets go to the cluster per job and are deleted afterwards
+  (`tools/upload_dataset.sh`, `slurm/real_data.sbatch`).
+- Failures found and fixed on the way:
+  1. **QC false positives:** EODHD's AMZN data (2001) triggered two "5:4 split" repairs that were real
+     ±25% days. 3:2 and 5:4 ratios were removed, and the volume shift must now be at least half the
+     split factor.
+  2. **Ticker reuse on Yahoo:** Yahoo serves a historical ticker with the data of whoever owns it
+     *today*. COMS (3Com) and CPWR (Compuware) are now unrelated penny stocks: 32× and 22× one-day
+     jumps, 187 extreme moves in total. Fix: each ticker is clipped to its S&P 500 membership windows
+     (fja05680, 1 year before to 1 month after), symbols with > 2 extreme moves are excluded (CPWR, EP,
+     GR, PARA), and long gaps split instruments. EODHD avoids this natively (`_old` suffix).
+  3. **A job stuck in the queue:** a 96 GB request did not fit haskell, which had 311 of 406 GB
+     allocated to others. It was moved to julia with 64 GB.
+  4. **Wrong Sharpe annualisation for hourly crypto:** results now carry `periods_per_year`.
+- Survivorship, quantified: Yahoo has **718 of the 1,097** tickers that were S&P 500 members since 2000.
+  **35% are missing** (delisted or renamed), and the dev universe has only 242 eligible names in 2000
+  (500 by 2025).
+- Result (scaling grid, 918 variants; jobs 25513 stocks, 25514 crypto):
+
+  | | stocks (648 names, 2000–2026, daily) | crypto (10 pairs, 2018–2026, hourly) |
+  |---|---|---|
+  | sweep on 32 cores | 4.85 s (4.0 × 10⁹ bar updates) | 1.3 s |
+  | PBO, portfolio level (918 strategies) | **0.13** | 0.05 |
+  | PBO, asset level | **0.80** (595k strategies) | 0.13 (9.2k) |
+  | best Sharpe (annualised) | 0.78 (long-only trend filters) | 1.46 (MA cross 15/100, long only) |
+  | Deflated Sharpe of the best | 0.11 | 0.00 |
+
+- Interpretation: choosing the best *single stock × strategy* in-sample is overfit 80% of the time.
+  Choosing among whole portfolios is fairly robust (PBO 0.13). But after deflating for 918 trials, no
+  winner is significant. The stock winners are long-only trend filters, i.e. mostly market beta on a
+  survivorship-biased universe. This is exactly the kind of finding the tool exists for.
