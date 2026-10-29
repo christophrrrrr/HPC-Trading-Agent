@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -93,6 +94,67 @@ def cmd_summary(a) -> None:
         print(f"{i:>4}  {sr[v]:7.3f}  {mdd[v]:6.1%}  {describe(int(vt.family[v]), vt.params[v], int(vt.mode[v]))}")
 
 
+def cmd_data_fetch(a) -> None:
+    from .data import sources
+    from .data.raw import RawStore
+
+    store = RawStore(a.raw, a.source)
+    if a.source == "binance":
+        sources.fetch_binance(a.symbols.split(","), store, interval=a.interval, start=a.start[:7],
+                              refresh=a.refresh)
+        return
+    if a.symbols:
+        tickers = a.symbols.split(",")
+    elif a.candidates == "sp500-history":
+        tickers = sources.sp500_history_tickers(a.start, cache=Path(a.raw) / "sp500_ticker_start_end.csv")
+    elif a.candidates == "eodhd-us":
+        rows = sources.eodhd_symbols("US")
+        tickers = sorted({r["Code"] for r in rows})
+    else:
+        tickers = [ln.strip() for ln in Path(a.candidates).read_text().splitlines() if ln.strip()]
+    if a.limit:
+        tickers = tickers[: a.limit]
+    if a.source == "yahoo":
+        sources.fetch_yahoo(tickers, store, start=a.start, refresh=a.refresh)
+    else:
+        sources.fetch_eodhd(tickers, store, start=a.start, refresh=a.refresh)
+    print(f"store {a.raw}: {len(store.symbols())} symbols, {len(store.manifest['failed'])} failed")
+
+
+def cmd_data_build(a) -> None:
+    from . import io
+    from .data.build import build_panel, load_checked
+    from .data.raw import RawStore
+
+    store = RawStore(a.raw, a.source or "")
+    series, qc_reports = load_checked(store)
+    equity = a.kind == "equity"
+    panel, info = build_panel(
+        series, start=a.start, end=a.end, top=a.top if a.top > 0 else None, lookback=a.lookback,
+        min_obs=a.min_obs, min_price=a.min_price if equity else 0.0,
+        periods_per_year=a.periods_per_year or (252.0 if equity else 8760.0), name=a.name,
+        source=store.manifest.get("source", ""), equity_calendar=equity,
+        extra_attrs=dict(survivorship_biased=bool(a.survivorship_biased)))
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    io.save_dataset(a.out, panel)
+    report = dict(name=a.name, out=str(a.out), raw=str(a.raw), sha256=_sha256(a.out), attrs=panel.attrs, **info,
+                  failed_symbols=store.manifest.get("failed", {}), qc=qc_reports)
+    if a.report:
+        Path(a.report).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.report).write_text(json.dumps(report, indent=1, default=str))
+    print(f"wrote {a.out} ({Path(a.out).stat().st_size / 1e6:.1f} MB), report {a.report}")
+
+
+def _sha256(path) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def cmd_scaling_summary(a) -> None:
     from .scaling import summarize
 
@@ -142,6 +204,34 @@ def main(argv=None) -> None:
     g.add_argument("--top", type=int, default=15)
     g.add_argument("--periods-per-year", type=float, default=252.0)
     g.set_defaults(fn=cmd_summary)
+
+    g = sub.add_parser("data-fetch", help="download raw bars into a local raw store (data/raw/...)")
+    g.add_argument("--source", required=True, choices=["yahoo", "eodhd", "binance"])
+    g.add_argument("--raw", required=True, help="raw store directory, e.g. data/raw/yahoo")
+    g.add_argument("--candidates", default="sp500-history", help="sp500-history | eodhd-us | file with tickers")
+    g.add_argument("--symbols", default="", help="comma-separated symbols/pairs (overrides --candidates)")
+    g.add_argument("--start", default="2000-01-01")
+    g.add_argument("--interval", default="1h", help="binance kline interval")
+    g.add_argument("--limit", type=int, default=0)
+    g.add_argument("--refresh", action="store_true")
+    g.set_defaults(fn=cmd_data_fetch)
+
+    g = sub.add_parser("data-build", help="raw store -> canonical panel HDF5 (+ JSON report)")
+    g.add_argument("--raw", required=True)
+    g.add_argument("--source", default="")
+    g.add_argument("--kind", default="equity", choices=["equity", "crypto"])
+    g.add_argument("--out", required=True)
+    g.add_argument("--report", default="")
+    g.add_argument("--name", default="")
+    g.add_argument("--start", default="2000-01-01")
+    g.add_argument("--end", default=None)
+    g.add_argument("--top", type=int, default=1000, help="universe size (0 = every listed asset)")
+    g.add_argument("--lookback", type=int, default=60)
+    g.add_argument("--min-obs", type=int, default=40)
+    g.add_argument("--min-price", type=float, default=5.0)
+    g.add_argument("--periods-per-year", type=float, default=0.0)
+    g.add_argument("--survivorship-biased", action="store_true")
+    g.set_defaults(fn=cmd_data_build)
 
     g = sub.add_parser("scaling-summary", help="aggregate a scaling job's timing JSONs (writes scaling.csv)")
     g.add_argument("dir")

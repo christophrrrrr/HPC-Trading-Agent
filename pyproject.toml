@@ -12,6 +12,7 @@ dependencies = ["numpy>=1.24", "h5py>=3.8"]
 [project.optional-dependencies]
 dev = ["pytest>=7.4"]
 plot = ["matplotlib>=3.7"]
+data = ["pandas>=2.0", "yfinance>=0.2.40", "requests>=2.31"]
 
 [project.scripts]
 hpcta = "hpcta.__main__:main"
