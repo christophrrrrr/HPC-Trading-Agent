@@ -380,3 +380,45 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   Choosing among whole portfolios is fairly robust (PBO 0.13). But after deflating for 918 trials, no
   winner is significant. The stock winners are long-only trend filters, i.e. mostly market beta on a
   survivorship-biased universe. This is exactly the kind of finding the tool exists for.
+
+### 2026-10-29 — Phase 4 (CPU): layout, O(1) windows, STREAM ceiling, sufficient statistics            [type: experiment]
+- Tried:
+  - three kernels behind `--kernel` (same scaling problem, julia, job 25517):
+    - `naive` (the reference);
+    - `transposed`: asset-major copies, same arithmetic;
+    - `fast`: O(1) windows from compensated running sums with an exact refresh every L bars, and
+      monotonic deques for Donchian;
+  - a STREAM triad benchmark (`hpcta_stream`) for the bandwidth ceiling, since there are no hardware
+    counters;
+  - Python CSCV brute force vs sufficient statistics for Opt 3.
+- Result:
+
+  | | 1 core | 32 cores | vs naive serial |
+  |---|---|---|---|
+  | naive | 242.5 s | 8.34 s (eff. 90.8%) | 29× |
+  | + asset-major layout | 225.7 s | 7.35 s (eff. **96.0%**) | 33× |
+  | + O(1) windows | **53.4 s** | **1.86 s** | **130×** |
+
+  - Per family, naive → fast: MA cross 9.3×, z-score 5.5×, Donchian 3.4×, RSI 2.4×, TSMOM 2.0×. RSI's
+    windows are only 2–30 bars, so it was never window-bound; it is now the most expensive family.
+  - STREAM triad (julia, our 32 cores): 48 GB/s on 1 core, **90 GB/s on 32**. Even if every input byte
+    came from DRAM, the naive kernel would need ≤ 9 GB/s and the fast kernel ≤ 42 GB/s.
+  - CSCV sufficient statistics vs brute force (Python, PC): **33× at N=100, 67× at N=200**, with
+    identical PBO and identical best strategy per split. It approaches T/S ≈ 157× as N grows.
+  - Real panels (jobs 25519/25520): fast vs naive is 124× (stocks) and 122× (crypto) faster at 32 cores.
+- Interpretation (the bottleneck section):
+  - The naive kernel is compute-bound (O(L) window work), not memory-bound: it needs only ~10% of the
+    bandwidth. Its residual parallel inefficiency (91%) came from shared-cache pressure of the strided
+    reads, and the asset-major layout removes most of it (96%). That confirms the Phase 2 hypothesis.
+  - The O(1) rewrite attacks the actual bottleneck (algorithmic window cost). The fast kernel now sits
+    within ~2× of the bandwidth ceiling, so further CPU gains would need less data per bar: float32
+    prices, byte masks packed into bits, or several variants per asset scan (reuse in L1/L2).
+- Correctness: the fast kernel's results are **bit-identical on synthetic data** (returns depend only on
+  discrete decisions, and none flipped). On real data a few decisions flip: 99.9999% of block sums are
+  identical for stocks and 98.3% for crypto.
+- Failure → fix: the crypto disagreements came from the **reference itself**. With tick-quantised or
+  flat prices, two MAs or a window's standard deviation are mathematically equal or zero, and the naive
+  decision is driven by the last bit of rounding (z = noise/noise). A relative tie tolerance ε = 1e-10
+  was added to the spec and all implementations (ENGINE.md §5). After it: crypto 99.73% identical,
+  PBO identical, the same best strategy in all 12,870 splits (job 25526). Python ↔ C++ stay bit-identical
+  (job 25522).

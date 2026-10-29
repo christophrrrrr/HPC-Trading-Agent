@@ -1,0 +1,6 @@
+{"threads": 1, "n": 100000000, "reps": 10, "copy_GBs": 46.29, "scale_GBs": 46.22, "add_GBs": 47.83, "triad_GBs": 47.95, "check": 9226406250000.000}
+{"threads": 2, "n": 100000000, "reps": 10, "copy_GBs": 52.56, "scale_GBs": 52.37, "add_GBs": 57.67, "triad_GBs": 58.00, "check": 9226406250000.000}
+{"threads": 4, "n": 100000000, "reps": 10, "copy_GBs": 52.64, "scale_GBs": 52.48, "add_GBs": 57.74, "triad_GBs": 57.82, "check": 9226406250000.000}
+{"threads": 8, "n": 100000000, "reps": 10, "copy_GBs": 52.87, "scale_GBs": 52.71, "add_GBs": 58.41, "triad_GBs": 58.54, "check": 9226406250000.000}
+{"threads": 16, "n": 100000000, "reps": 10, "copy_GBs": 58.01, "scale_GBs": 57.75, "add_GBs": 63.92, "triad_GBs": 64.07, "check": 9226406250000.000}
+{"threads": 32, "n": 100000000, "reps": 10, "copy_GBs": 80.97, "scale_GBs": 80.19, "add_GBs": 89.19, "triad_GBs": 89.64, "check": 9226406250000.000}

@@ -40,13 +40,13 @@
 **Exit:** two-node runs, initial measurement set, PBO numbers on synthetic + one real dataset. [R4, R7, M3] ✅ (real: stocks PBO 0.13/0.80, crypto 0.05/0.13; jobs 25513/25514)
 
 ## Phase 4 — Profile + optimize (→ Milestone 5)
-- [ ] `perf stat` / LIKWID / roofline on the sweep kernel; identify the bottleneck with evidence [P1–P3]
-- [ ] Opt 1: O(1) rolling windows (before/after)
-- [ ] Opt 2: dynamic load balancing (before/after)
-- [ ] Opt 3: CSCV sufficient-statistics (O(N·T) → O(N·S)) (before/after)
-- [ ] Opt 4: layout / SIMD / float32 (before/after)
-- [ ] CUDA kernel + Nsight; CPU vs GPU incl. transfer time [R5]
-- [ ] (if NVHPC) OpenACC port of the same kernel [R5]
+- [x] Bottleneck evidence without counters (perf/LIKWID blocked): STREAM ceiling 90 GB/s vs kernel demand ≤ 9 GB/s (naive) → compute-bound; layout experiment confirms cache pressure [P1–P3]
+- [x] Opt 1: O(1) rolling windows (before/after): 4.5× serial, 130× vs naive serial at 32 cores (job 25517)
+- [x] Opt 2: dynamic load balancing (before/after): 2.15× at 32 threads (job 25448); MPI dynamic vs block 2.4× (job 25501); CSCV rebalance −10–12%
+- [x] Opt 3: CSCV sufficient-statistics (O(N·T) → O(N·S)) (before/after): 33–67× in Python, identical PBO
+- [~] Opt 4: layout (asset-major) done: eff. 91% → 96% at 32 cores; float32 on the GPU (D14)
+- [~] CUDA kernel written (standalone, raw bundles); waiting for a free GPU (all 3 occupied by other users) [R5]
+- [~] OpenACC port written (NVHPC 25.7 available); runs in the same GPU job [R5]
 
 **Exit:** before/after table for each optimization; bottleneck section evidence collected. [E4]
 
