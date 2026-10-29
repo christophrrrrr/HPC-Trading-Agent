@@ -499,3 +499,19 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Interpretation: the engine reproduces the published picture, with PBO/DSR numbers on one reproducible
   grid. The survivorship bias flatters buy-and-hold most, so the comparison is optimistic for the market,
   not for the strategies.
+
+### 2026-10-29 — Significance: the direction holds, single differences do not            [type: analysis]
+- Tried: a paired circular block bootstrap of Sharpe differences, `metrics.sharpe_diff_bootstrap`,
+  comparing each agent with equal weight and with buy-and-hold. Settings: blocks of 21 days / 168 hours,
+  2,000 resamples, centred two-sided p. In a null simulation with volatility clustering it rejects 5.3% at
+  the 5% level, so it is well calibrated. Jobs 25570 (stocks) and 25571 (crypto).
+- Result, stocks: best / top-5 / top-20 / top-50 trail equal weight by −0.33 / −0.28 / −0.16 / −0.12.
+  None of these is significant: best vs equal has CI [−0.70, +0.09], p = 0.10. Best vs buy-and-hold is
+  p = 0.05.
+- Result, crypto:
+  - best, top-20 and top-50 trail buy-and-hold at p ≈ 0.03;
+  - Hedge (η = 0.003) beats equal weight at p = 0.03;
+  - none of these survives Holm over the 8 comparisons.
+- Interpretation: 25 years of daily data cannot separate Sharpe ratios closer than about 0.4. The report
+  now claims the consistent *direction* across agents and markets, not individual wins. This matches the
+  literature: DeMiguel et al. also mostly could not reject equality with 1/N.

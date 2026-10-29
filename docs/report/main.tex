@@ -40,9 +40,10 @@ OpenACC). On 32 cores the sweep reaches 29--31\x\ over the serial engine; algori
 optimizations add another 4.5\x, giving 130\x\ over the naive serial baseline. One GPU (CUDA, float32)
 is another 24\x\ faster including transfers, with an identical PBO. A distributed CSCV over
 918{,}000 candidate strategies and 12{,}870 splits takes 5\,s instead of 134\,s. On 26 years of US
-stocks, picking the best single stock\,\x\,strategy in-sample is overfit 80\% of the time;
-walk-forward agents that select less (equal weight, online Hedge) beat the best-backtest rule out of
-sample, but none beats buy-and-hold of the universe, in line with the literature on technical trading.
+stocks, picking the best single stock\,\x\,strategy in-sample is overfit 80\% of the time. Walk-forward
+agents that select less (equal weight, online Hedge) do better out of sample than the best-backtest
+rule, though no single difference is significant on 26 years of daily data, and no agent beats
+buy-and-hold of the universe, in line with the literature on technical trading.
 \end{abstract}
 
 % ------------------------------------------------------------------------------------------------
@@ -291,11 +292,22 @@ smallest drawdown (13\%), and online Hedge 0.50--0.68. Which agent configuration
 coin flip (PBO across the 8 configurations: 0.42). On crypto the best backtest collapses from 3.74
 in-sample to 0.09 (\(-41\%\) total) while Hedge reaches 0.45--0.88, and here the choice among agents is
 robust (PBO 0.10). Re-weighting is charged 5\,bp per unit of weight change; without it the ordering is
-identical. \textbf{No agent beats buy-and-hold} of the same universe (equal weight, same lag and costs):
-0.72 on stocks and 0.91 on crypto; Hedge comes closest (0.68 / 0.88), with a smaller crypto drawdown
-(63\% vs 81\%). The equity universe is survivorship-biased (35\% of historical S\&P\,500 tickers
-missing), which flatters buy-and-hold most, so absolute numbers are optimistic; the \emph{ordering}---selection
-hurts, averaging and regret-bounded online weighting help---is the result.
+identical. No agent beats buy-and-hold of the same universe (equal weight, same lag and costs): 0.72
+on stocks and 0.91 on crypto; Hedge comes closest (0.68 / 0.88), with a smaller crypto drawdown (63\%
+vs 81\%).
+
+\paragraph{Are the differences significant?} We test every agent against equal weight and against
+buy-and-hold with a paired circular block bootstrap of the Sharpe difference (blocks of one month of
+days or one week of hours, 2{,}000 resamples; size 5.3\% at the 5\% level in a null simulation). On
+stocks all four selecting agents trail equal weight ($-0.33$, $-0.28$, $-0.16$, $-0.12$), but \textbf{no
+single difference is significant}: best vs equal has a 95\% interval of $[-0.70, +0.09]$ ($p=0.10$),
+and best vs buy-and-hold $p=0.05$. Twenty-five years of daily returns cannot separate Sharpe ratios
+closer than about 0.4. On crypto the best backtest and top-20/50 trail buy-and-hold at $p\approx0.03$
+and Hedge ($\eta=0.003$) beats equal weight at $p=0.03$, but with 8 comparisons per reference none
+survives a Holm correction. The honest summary: the \emph{direction} is consistent across agents and
+markets---selecting on backtests hurts, averaging and online weighting do not---while the evidence for
+any single comparison is weak. The equity universe is survivorship-biased (35\% of historical
+S\&P\,500 tickers missing), which flatters buy-and-hold most, so absolute numbers are optimistic.
 
 \paragraph{Comparison with the literature.} The best backtest's haircut from in-sample to OOS
 (1.53\,$\to$\,0.33, $-78\%$) matches the median 73\% Sharpe decline that Suhonen et al.\ (2017) found
@@ -303,12 +315,15 @@ between backtests and live results of 215 bank-sponsored strategies (80\% for eq
 far larger than the 26\% OOS decay of published anomalies (McLean and Pontiff, 2016), as expected for
 the maximum over 918 unfiltered trials. That the future best rule cannot be picked ex ante, and that
 technical rules on US equities do not beat buy-and-hold after costs, agrees with Sullivan et al.\ (1999)
-and Bajgrowicz and Scaillet (2012). That $1/N$ over strategies beats selecting among them mirrors
-DeMiguel et al.\ (2009) for asset allocation, and the weak link between in-sample and OOS Sharpe matches
+and Bajgrowicz and Scaillet (2012). That $1/N$ over strategies does at least as well as selecting
+among them mirrors DeMiguel et al.\ (2009) for asset allocation, whose differences were likewise rarely
+significant, and the weak link between in-sample and OOS Sharpe matches
 Wiecki et al.\ (2016), who found $R^2<0.025$ over 888 live algorithms. For crypto, Hudson and Urquhart
 (2021) report profitable rules in every class but no OOS predictability for Bitcoin. We likewise find
 no reliably selectable rule: the best backtest collapses, and only diversified agents approach
-buy-and-hold. Our PBO and DSR values put numbers on these findings for a single, reproducible grid.
+buy-and-hold. We do not claim more than consistency with these studies: they use larger universes,
+survivorship-free data and formal multiple-testing procedures; our contribution is a fast, reproducible
+pipeline that puts PBO, DSR and bootstrap numbers on the same effects for one grid.
 
 % ------------------------------------------------------------------------------------------------
 \section{Conclusions}
