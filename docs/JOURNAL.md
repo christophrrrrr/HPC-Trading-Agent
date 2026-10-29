@@ -515,3 +515,13 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Interpretation: 25 years of daily data cannot separate Sharpe ratios closer than about 0.4. The report
   now claims the consistent *direction* across agents and markets, not individual wins. This matches the
   literature: DeMiguel et al. also mostly could not reject equality with 1/N.
+
+### 2026-10-29 — Survivorship bias measured instead of assumed            [type: analysis]
+- Tried: `tools/survivorship_check.py`. It compares our panel's equal-weight buy-and-hold (close to close,
+  no costs) with RSP (the investable equal-weight S&P 500, total return) and SPY, 2003-05 to 2026-10.
+- Result: ours has CAGR 14.0% and Sharpe 0.75; RSP has 11.3% and 0.64; SPY has 11.5% and 0.68. The daily
+  correlation with RSP is 0.992.
+- Interpretation: the bias is at most +2.7% a year (+0.11 Sharpe); the gap also contains our
+  liquidity-based selection and daily vs quarterly rebalancing. Corrected, buy-and-hold (~0.61) ties with
+  equal weight and Hedge. EODHD would turn the bound into an exact number, but it can't change the
+  conclusions.

@@ -306,8 +306,16 @@ closer than about 0.4. On crypto the best backtest and top-20/50 trail buy-and-h
 and Hedge ($\eta=0.003$) beats equal weight at $p=0.03$, but with 8 comparisons per reference none
 survives a Holm correction. The honest summary: the \emph{direction} is consistent across agents and
 markets---selecting on backtests hurts, averaging and online weighting do not---while the evidence for
-any single comparison is weak. The equity universe is survivorship-biased (35\% of historical
-S\&P\,500 tickers missing), which flatters buy-and-hold most, so absolute numbers are optimistic.
+any single comparison is weak.
+
+\paragraph{How large is the survivorship bias?} Yahoo lacks 35\% of the historical S\&P\,500 tickers,
+mostly delisted losers. We measured the effect against the investable equal-weight S\&P\,500 (the RSP
+ETF, total return, 2003--2026): our panel's equal-weight buy-and-hold earns 14.0\% a year against
+11.3\% (Sharpe 0.75 vs 0.64, daily correlation 0.992). The gap, \textbf{+2.7\% a year and +0.11
+Sharpe}, is an upper bound on the bias (it also contains our liquidity-based selection). Corrected by
+it, buy-and-hold ($\approx$0.61) ties with equal weight (0.66) and Hedge (0.68). Comparisons among the
+agents are less exposed, since all of them trade the same universe, though long-only variants profit
+more from the bias than long/short ones.
 
 \paragraph{Comparison with the literature.} The best backtest's haircut from in-sample to OOS
 (1.53\,$\to$\,0.33, $-78\%$) matches the median 73\% Sharpe decline that Suhonen et al.\ (2017) found
@@ -335,7 +343,8 @@ through load balance and the choice of network path. \textbf{Lessons} (documente
 slower path); a pipeline with two phases needs two decompositions; bit-reproducibility needs a fixed
 summation order (NumPy's changes between versions), no FMA contraction, and tolerance for transcendental
 functions; free market data reuses tickers. \textbf{Limitations}: two shared nodes, Ethernet only, no
-hardware counters, survivorship-biased equities. \textbf{Next steps}: survivorship-free
+hardware counters on the CPU, survivorship-biased equities (measured: at most +2.7\% a year).
+\textbf{Next steps}: survivorship-free
 equities, a learned (L3) agent, multi-GPU sweeps, MareNostrum\,5.
 
 \paragraph{Reproducibility.} Code, configuration, Slurm scripts, raw timing JSONs and logs are in the
