@@ -205,6 +205,29 @@ def cmd_import_bundle(a) -> None:
     print(f"wrote {a.out}")
 
 
+def cmd_agents(a) -> None:
+    from .agents import WalkForward, evaluate
+
+    r = io.load_results(a.results)
+    ppy = a.periods_per_year or float(r.metadata.get("periods_per_year", 252.0))
+    daily = ppy <= 400
+    wf = WalkForward(lookback=a.lookback or (504 if daily else 24 * 90),
+                     step=a.step or (63 if daily else 24 * 7), embargo=a.embargo)
+    out = evaluate(r.portfolio_returns, ppy, wf, ks=tuple(a.k), etas=tuple(a.eta), blocks=a.blocks)
+    O = out.pop("oos")
+    # equity curves (log), sampled once per rebalance, for plotting
+    logeq = np.cumsum(np.log1p(O), axis=1)[:, :: wf.step]
+    out["equity_log_sampled"] = {row["agent"]: [round(float(x), 6) for x in eq] for row, eq in zip(out["agents"], logeq)}
+    print(f"walk-forward: lookback {wf.lookback}, step {wf.step}, embargo {wf.embargo}; {out['walk_forward']['test_bars']} "
+          f"OOS bars; PBO across {len(out['agents'])} agent configurations = {out['pbo_across_agents']:.3f}")
+    print(f"{'agent':>9} {'OOS SR':>7} {'total':>8} {'maxDD':>6} {'DSR':>5} {'IS SR of pick':>13} {'turnover':>8}")
+    for row in out["agents"]:
+        print(f"{row['agent']:>9} {row['oos_sharpe']:7.3f} {row['oos_total_return']:8.1%} {row['oos_max_drawdown']:6.1%} "
+              f"{row['dsr']:5.3f} {row['chosen_is_sharpe']:13.3f} {row['turnover_per_rebalance']:8.3f}")
+    if a.json:
+        Path(a.json).write_text(json.dumps(out, indent=1))
+
+
 def cmd_scaling_summary(a) -> None:
     from .scaling import summarize
 
@@ -302,6 +325,18 @@ def main(argv=None) -> None:
     g.add_argument("--data", required=True)
     g.add_argument("--out", required=True)
     g.set_defaults(fn=cmd_import_bundle)
+
+    g = sub.add_parser("agents", help="walk-forward selection agents on a sweep's portfolio returns")
+    g.add_argument("--results", required=True)
+    g.add_argument("--json")
+    g.add_argument("--lookback", type=int, default=0, help="training bars (0 = 2 years daily / 90 days hourly)")
+    g.add_argument("--step", type=int, default=0, help="rebalance bars (0 = quarterly daily / weekly hourly)")
+    g.add_argument("--embargo", type=int, default=5)
+    g.add_argument("--k", type=int, nargs="+", default=[5, 20, 50])
+    g.add_argument("--eta", type=float, nargs="+", default=[0.003, 0.01, 0.03])
+    g.add_argument("--blocks", type=int, default=16)
+    g.add_argument("--periods-per-year", type=float, default=0.0)
+    g.set_defaults(fn=cmd_agents)
 
     g = sub.add_parser("compare", help="differences between two results files (kernel agreement)")
     g.add_argument("a")
