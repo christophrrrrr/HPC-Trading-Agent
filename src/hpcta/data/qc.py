@@ -4,8 +4,8 @@
 2. **Unadjusted splits** (EODHD documents missing split records for names delisted before 2018):
    an adjusted close-to-close ratio within 1.5% of a split ratio, with the *open* gapping the same
    way (a split moves the open, not just the close), the level persisting for 5 bars (not reverted),
-   and the traded volume moving inversely by roughly the same factor (more shares after a forward
-   split). Repaired by scaling the adjustment factor of all earlier bars. A crash of ~50% without the
+   and the traded volume moving inversely by at least half the split factor (more shares after a
+   forward split). Repaired by scaling the adjustment factor of all earlier bars. A crash of ~50% without the
    volume signature is left alone.
 3. Extreme moves (|r − 1| > 75% in one bar) that are not splits: flagged only.
 4. Stale prices: ≥ 10 identical closes in a row with zero volume: flagged only.
@@ -19,8 +19,9 @@ import numpy as np
 
 from .raw import RawSeries
 
-SPLIT_RATIOS = np.array([2, 3, 4, 5, 8, 10, 20, 1.5, 1.25, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 8, 1 / 10, 1 / 20,
-                         2 / 3, 4 / 5])
+# Common split / reverse-split ratios only. 3:2 and 5:4 are left out on purpose: ±25–50% daily moves are
+# common for volatile stocks, and the AMZN demo data (2001) produced false repairs with them.
+SPLIT_RATIOS = np.array([2, 3, 4, 5, 8, 10, 20, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 8, 1 / 10, 1 / 20])
 
 
 @dataclass
@@ -66,8 +67,9 @@ def check(s: RawSeries, tol: float = 0.015, persist: int = 5, vol_window: int = 
             v0 = _median(s.volume[max(0, t - vol_window):t])
             v1 = _median(s.volume[t:t + vol_window])
             vol_ratio = v1 / v0 if v0 and v0 > 0 else np.nan
+            # Volume must shift inversely by at least half the split factor (log scale).
             if (abs(gap / k - 1) <= 3 * tol and abs(np.log(later / k)) < np.log(1.5)
-                    and np.isfinite(vol_ratio) and abs(np.log(vol_ratio * k)) < np.log(1.8)):
+                    and np.isfinite(vol_ratio) and abs(np.log(vol_ratio * k)) < 0.5 * abs(np.log(k))):
                 s.adj[:t] *= k  # earlier bars were left in pre-split units
                 c[:t] *= k
                 rep.split_repairs.append((int(s.time[t]), float(k)))

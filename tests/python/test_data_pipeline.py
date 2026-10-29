@@ -74,6 +74,14 @@ def test_qc_repairs_unadjusted_split_only_with_volume_signature():
     assert np.allclose(crash.adj_close, close)
 
 
+def test_qc_ignores_large_moves_without_split_signature():
+    # +25% and -50% days with modest volume changes (like AMZN 2001) must not be "repaired".
+    close = np.r_[np.full(30, 40.0), np.full(30, 50.0), np.full(30, 25.0)]
+    vol = np.r_[np.full(30, 1e6), np.full(30, 1.3e6), np.full(30, 1.2e6)]
+    s, rep = qc.check(series("VOLATILE", close, vol))
+    assert rep.split_repairs == [] and np.allclose(s.adj_close, close)
+
+
 def test_qc_drops_bad_rows_and_flags_extremes():
     close = np.r_[np.full(10, 10.0), [0.0, np.nan], np.full(10, 10.0), np.full(10, 1.0)]
     s, rep = qc.check(series("BAD", close))
