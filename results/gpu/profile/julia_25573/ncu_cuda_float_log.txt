@@ -1,0 +1,4 @@
+==PROF== Connected to process 3025370 (/home/hpca38/hpcta/.scratch/25573/hpcta_cuda)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+cuda float on NVIDIA RTX PRO 6000 Blackwell Server Edition (sm_120): V=918 A=1000 T=5040 kernel=0.084s h2d=0.012s d2h=0.066s bar-updates/s=5.539e+10
+==PROF== Disconnected from process 3025370

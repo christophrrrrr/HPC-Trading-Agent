@@ -1,0 +1,88 @@
+std::fabs(float):
+     19, include "cmath"
+          17, include "cmath"
+              239, Generating implicit acc routine seq
+                   Generating implicit acc routine seq
+                   Generating NVIDIA GPU code
+std::sqrt(float):
+     19, include "cmath"
+          17, include "cmath"
+              443, Generating implicit acc routine seq
+                   Generating implicit acc routine seq
+                   Generating NVIDIA GPU code
+__gnu_cxx::__enable_if<std::__is_scalar<double>::__value, void>::__type std::__fill_a1<double*, double>(double*, double*, double const&):
+     19, include "cmath"
+__gnu_cxx::__enable_if<std::__is_scalar<long long>::__value, void>::__type std::__fill_a1<long long*, long long>(long long*, long long*, long long const&):
+     19, include "cmath"
+__gnu_cxx::__enable_if<std::__is_scalar<int>::__value, void>::__type std::__fill_a1<int*, int>(int*, int*, int const&):
+     19, include "cmath"
+double* std::__copy_move_a<false, __gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, double*>(__gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, __gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, double*):
+     19, include "cmath"
+float* std::__copy_move_a<false, __gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, float*>(__gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, __gnu_cxx::__normal_iterator<double const*, std::vector<double, std::allocator<double>>>, float*):
+     19, include "cmath"
+_INTERNAL_32_src_engine_openacc_hpcta_acc_cpp_main::(anonymous namespace)::Times _INTERNAL_32_src_engine_openacc_hpcta_acc_cpp_main::(anonymous namespace)::run<double>(int, int, int, int, int, int, double, double, std::vector<double, std::allocator<double>> const&, std::vector<double, std::allocator<double>> const&, std::vector<unsigned char, std::allocator<unsigned char>> const&, std::vector<long long, std::allocator<long long>> const&, std::vector<long long, std::allocator<long long>> const&, std::vector<int, std::allocator<int>> const&, std::vector<int, std::allocator<int>> const&, std::vector<double, std::allocator<double>> const&, int, std::vector<double, std::allocator<double>>&, std::vector<double, std::allocator<double>>&, std::vector<double, std::allocator<double>>&):
+     97, Generating enter data create(bsq[:S*(A*V)])
+         Generating enter data copyin(params[:V*4],mode[:V],mask[:TA],close[:TA],first[:A],family[:V],last[:A],x[:TA])
+         Generating enter data create(port[:T*V],bsum[:S*(A*V)])
+    101, Generating present(bsum[:],x[:],params[:],last[:],family[:],first[:],close[:],mask[:],mode[:],bsq[:])
+         Generating implicit firstprivate(A,T,S)
+         Generating NVIDIA GPU code
+        107, #pragma acc loop gang, vector(128) collapse(2) /* blockIdx.x threadIdx.x */
+        108,   /* blockIdx.x threadIdx.x collapsed */
+        120, #pragma acc loop seq
+        126, #pragma acc loop seq
+        136, #pragma acc loop seq
+        144, #pragma acc loop seq
+        155, #pragma acc loop seq
+        166, #pragma acc loop seq
+        171, #pragma acc loop seq
+        193, #pragma acc loop seq
+        230, #pragma acc loop seq
+    101, Local memory used for bs,bq
+    108, Generating implicit firstprivate(v0)
+    126, Generating implicit firstprivate(borrow,blen,offset,k,cost)
+    235, Generating present(port[:])
+         Generating implicit firstprivate(T,A)
+         Generating NVIDIA GPU code
+        237, #pragma acc loop gang collapse(2) /* blockIdx.x */
+        238,   /* blockIdx.x collapsed */
+        241, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating reduction(+:sum)
+    238, Generating implicit firstprivate(v0)
+    241, Loop is parallelizable
+    252, Generating exit data delete(mode[:1],mask[:1],close[:1],first[:1],family[:1],last[:1],x[:1])
+         Generating exit data copyout(port[:T*V],bsum[:S*(A*V)],bsq[:S*(A*V)])
+         Generating exit data delete(params[:1])
+_INTERNAL_32_src_engine_openacc_hpcta_acc_cpp_main::(anonymous namespace)::Times _INTERNAL_32_src_engine_openacc_hpcta_acc_cpp_main::(anonymous namespace)::run<float>(int, int, int, int, int, int, double, double, std::vector<double, std::allocator<double>> const&, std::vector<double, std::allocator<double>> const&, std::vector<unsigned char, std::allocator<unsigned char>> const&, std::vector<long long, std::allocator<long long>> const&, std::vector<long long, std::allocator<long long>> const&, std::vector<int, std::allocator<int>> const&, std::vector<int, std::allocator<int>> const&, std::vector<double, std::allocator<double>> const&, int, std::vector<double, std::allocator<double>>&, std::vector<double, std::allocator<double>>&, std::vector<double, std::allocator<double>>&):
+     97, Generating enter data create(bsq[:S*(A*V)])
+         Generating enter data copyin(params[:V*4],mode[:V],mask[:TA],close[:TA],first[:A],family[:V],last[:A],x[:TA])
+         Generating enter data create(port[:T*V],bsum[:S*(A*V)])
+    101, Generating present(bsum[:],x[:],params[:],last[:],family[:],first[:],close[:],mask[:],mode[:],bsq[:])
+         Generating implicit firstprivate(A,T,S)
+         Generating NVIDIA GPU code
+        107, #pragma acc loop gang, vector(128) collapse(2) /* blockIdx.x threadIdx.x */
+        108,   /* blockIdx.x threadIdx.x collapsed */
+        120, #pragma acc loop seq
+        126, #pragma acc loop seq
+        136, #pragma acc loop seq
+        144, #pragma acc loop seq
+        155, #pragma acc loop seq
+        166, #pragma acc loop seq
+        171, #pragma acc loop seq
+        193, #pragma acc loop seq
+        230, #pragma acc loop seq
+    101, Local memory used for bs,bq
+    108, Generating implicit firstprivate(v0)
+    126, Generating implicit firstprivate(borrow,blen,offset,k,cost)
+    235, Generating present(port[:])
+         Generating implicit firstprivate(T,A)
+         Generating NVIDIA GPU code
+        237, #pragma acc loop gang collapse(2) /* blockIdx.x */
+        238,   /* blockIdx.x collapsed */
+        241, #pragma acc loop vector(128) /* threadIdx.x */
+             Generating reduction(+:sum)
+    238, Generating implicit firstprivate(v0)
+    241, Loop is parallelizable
+    252, Generating exit data delete(mode[:1],mask[:1],close[:1],first[:1],family[:1],last[:1],x[:1])
+         Generating exit data copyout(port[:T*V],bsum[:S*(A*V)],bsq[:S*(A*V)])
+         Generating exit data delete(params[:1])
