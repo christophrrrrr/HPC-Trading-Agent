@@ -40,3 +40,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.egg-info/
+
+# Temporary job inputs on the cluster (deleted by the jobs)
+.scratch/
