@@ -1,0 +1,3 @@
+kernel,engine,threads,schedule,V,reps,compute_med_s,compute_min_s,compute_max_s,total_med_s,imbalance_med,speedup,efficiency,vs_naive_serial
+naive,serial,1,serial,918,3,255.006541,254.082419,257.290582,255.092843,1.0000,1.0000,1.0000,1.0000
+naive,omp,32,"dynamic,1",918,3,8.572141,8.528280,8.837813,8.660213,1.0172,29.7483,0.9296,29.7483

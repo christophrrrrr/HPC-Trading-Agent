@@ -1,0 +1,268 @@
+{
+ "periods_per_year": 252.0,
+ "bootstrap_block": 21,
+ "n_blocks": 16,
+ "dsr": {
+  "best": 63,
+  "sharpe_annual": 0.78239179678265,
+  "effective": {
+   "M": 918,
+   "mean_corr": 0.21777303718777888,
+   "n_hat": 718.3021248988067,
+   "participation_ratio": 3.195978412198092
+  },
+  "rows": [
+   {
+    "trials": "all variants",
+    "n_trials": 918.0,
+    "variance": "cross-sectional",
+    "var_sr": 0.00039961497069048704,
+    "sr0_annual": 1.0252251906397918,
+    "dsr": 0.10708489166077662
+   },
+   {
+    "trials": "all variants",
+    "n_trials": 918.0,
+    "variance": "null 1/T",
+    "var_sr": 0.00014825796886582654,
+    "sr0_annual": 0.6244640145937925,
+    "dsr": 0.7904138253598687
+   },
+   {
+    "trials": "N_hat (avg corr)",
+    "n_trials": 718.3021248988067,
+    "variance": "cross-sectional",
+    "var_sr": 0.00039961497069048704,
+    "sr0_annual": 1.002727975732438,
+    "dsr": 0.12985018889002642
+   },
+   {
+    "trials": "N_hat (avg corr)",
+    "n_trials": 718.3021248988067,
+    "variance": "null 1/T",
+    "var_sr": 0.00014825796886582654,
+    "sr0_annual": 0.610760975235719,
+    "dsr": 0.8100156568754697
+   },
+   {
+    "trials": "participation ratio",
+    "n_trials": 3.195978412198092,
+    "variance": "cross-sectional",
+    "var_sr": 0.00039961497069048704,
+    "sr0_annual": 0.28519911545309173,
+    "dsr": 0.9945097874153749
+   },
+   {
+    "trials": "participation ratio",
+    "n_trials": 3.195978412198092,
+    "variance": "null 1/T",
+    "var_sr": 0.00014825796886582654,
+    "sr0_annual": 0.17371460067548186,
+    "dsr": 0.9990759161550404
+   }
+  ]
+ },
+ "reality_check": {
+  "vs_buy_hold": {
+   "K": 918,
+   "n": 6743,
+   "block": 21,
+   "n_boot": 2000,
+   "best": 757,
+   "best_t": -2.8253991898351236,
+   "rc_p": 1.0,
+   "spa_c_p": 1.0,
+   "spa_l_p": 1.0,
+   "n_positive": 0
+  },
+  "vs_buy_hold_vol_matched": {
+   "K": 918,
+   "n": 6743,
+   "block": 21,
+   "n_boot": 2000,
+   "best": 63,
+   "best_t": 0.38728540639959474,
+   "rc_p": 0.9905,
+   "spa_c_p": 0.9675,
+   "spa_l_p": 0.792,
+   "n_positive": 79
+  },
+  "vs_cash": {
+   "K": 918,
+   "n": 6743,
+   "block": 21,
+   "n_boot": 2000,
+   "best": 757,
+   "best_t": 4.460170907507705,
+   "rc_p": 0.001,
+   "spa_c_p": 0.002,
+   "spa_l_p": 0.002,
+   "n_positive": 790
+  }
+ },
+ "pbo_portfolio": {
+  "block": 21,
+  "n_boot": 200,
+  "observed": 0.12804972804972806,
+  "bootstrap": {
+   "mean": 0.08180924630924631,
+   "sd": 0.07553883862956493,
+   "q05": 0.002505827505827507,
+   "q95": 0.2253146853146853
+  },
+  "null": {
+   "mean": 0.3871398601398602,
+   "sd": 0.3317414405282994,
+   "q05": 0.0,
+   "q95": 0.8803379953379954
+  }
+ },
+ "asset_level": [
+  {
+   "min_member_frac": 0.0,
+   "assets": 648,
+   "strategies": 594864,
+   "pbo": 0.8019425019425019,
+   "n_splits": 12870,
+   "n_strategies": 594864,
+   "n_blocks": 16,
+   "prob_oos_loss": 0.45726495726495725,
+   "degradation_slope": -0.1928004434384002,
+   "median_sr_is": 0.3463305822779959,
+   "median_sr_oos": 0.0,
+   "median_lambda": -0.6105062753678839,
+   "share_best_absent_oos": 0.34001554001554,
+   "pbo_best_present_oos": 0.6999058158700259
+  },
+  {
+   "min_member_frac": 0.25,
+   "assets": 189,
+   "strategies": 173502,
+   "pbo": 0.21041181041181042,
+   "n_splits": 12870,
+   "n_strategies": 173502,
+   "n_blocks": 16,
+   "prob_oos_loss": 0.09230769230769231,
+   "degradation_slope": -0.06829783778886911,
+   "median_sr_is": 0.07858757002002989,
+   "median_sr_oos": 0.025394031095845482,
+   "median_lambda": 1.5150024503918675,
+   "share_best_absent_oos": 0.0,
+   "pbo_best_present_oos": 0.21041181041181042
+  },
+  {
+   "min_member_frac": 0.5,
+   "assets": 184,
+   "strategies": 168912,
+   "pbo": 0.3067599067599068,
+   "n_splits": 12870,
+   "n_strategies": 168912,
+   "n_blocks": 16,
+   "prob_oos_loss": 0.13006993006993006,
+   "degradation_slope": 0.14496672993748702,
+   "median_sr_is": 0.07666330114823429,
+   "median_sr_oos": 0.018821620593031177,
+   "median_lambda": 0.8728123619373278,
+   "share_best_absent_oos": 0.0,
+   "pbo_best_present_oos": 0.3067599067599068
+  },
+  {
+   "min_member_frac": 0.9,
+   "assets": 169,
+   "strategies": 155142,
+   "pbo": 0.29052059052059054,
+   "n_splits": 12870,
+   "n_strategies": 155142,
+   "n_blocks": 16,
+   "prob_oos_loss": 0.1191919191919192,
+   "degradation_slope": 0.14851946935435387,
+   "median_sr_is": 0.0764541414142664,
+   "median_sr_oos": 0.019861048574339377,
+   "median_lambda": 0.9465900946529395,
+   "share_best_absent_oos": 0.0,
+   "pbo_best_present_oos": 0.29052059052059054
+  }
+ ],
+ "seconds": 2141.6823063069023,
+ "meta": {
+  "implementation": "python-robustness",
+  "git_sha": "aafcdabf89a7a526dac7a4e15eef97e7098b470b",
+  "git_dirty": false,
+  "hostname": "julia",
+  "platform": "Linux-6.17.2-1-pve-x86_64-AMD_EPYC_9745_128-Core_Processor-with-glibc2.37",
+  "cpu": "AMD EPYC 9745 128-Core Processor",
+  "command": "/home/hpca38/hpcta/src/hpcta/__main__.py robustness --results /tmp/hpcta_25694/results.h5 --data /tmp/hpcta_25694/data.h5 --asset --json results/real/us_yahoo_sp500hist_top500/julia_25694/robustness.json",
+  "python": "3.11.5",
+  "numpy": "1.26.2",
+  "h5py": "3.11.0",
+  "env": {
+   "SLURM_JOB_USER": "hpca38",
+   "SLURM_TASKS_PER_NODE": "4",
+   "SLURM_JOB_UID": "1000175",
+   "SLURM_TASK_PID": "3078820",
+   "SLURM_LOCALID": "0",
+   "SLURM_SUBMIT_DIR": "/home/hpca38/hpcta",
+   "SLURM_JOB_START_TIME": "1793314163",
+   "SLURM_CLUSTER_NAME": "scitech",
+   "SLURM_JOB_END_TIME": "1793321363",
+   "SLURM_CPUS_ON_NODE": "64",
+   "SLURM_JOB_CPUS_PER_NODE": "64",
+   "OMP_PLACES": "cores",
+   "SLURM_GTIDS": "0",
+   "SLURM_JOB_PARTITION": "cpu",
+   "SLURM_TRES_PER_TASK": "cpu=16",
+   "SLURM_OOM_KILL_STEP": "0",
+   "SLURM_JOB_NUM_NODES": "1",
+   "SLURM_JOBID": "25694",
+   "SLURM_JOB_QOS": "student",
+   "SLURM_PROCID": "0",
+   "SLURM_CPUS_PER_TASK": "16",
+   "SLURM_NTASKS": "4",
+   "SLURM_TOPOLOGY_ADDR": "julia",
+   "OMP_PROC_BIND": "close",
+   "SLURM_TOPOLOGY_ADDR_PATTERN": "node",
+   "SLURM_MEM_PER_NODE": "65536",
+   "SLURM_NODELIST": "julia",
+   "LOADEDMODULES": "GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b",
+   "SLURM_JOB_ACCOUNT": "hpcclass",
+   "SLURM_PRIO_PROCESS": "0",
+   "SLURM_NPROCS": "4",
+   "SLURM_NNODES": "1",
+   "SLURM_SUBMIT_HOST": "rust",
+   "SLURM_JOB_ID": "25694",
+   "SLURM_NODEID": "0",
+   "SLURM_CONF": "/etc/slurm/slurm.conf",
+   "SLURM_JOB_NAME": "real-data",
+   "SLURM_JOB_GID": "1000000",
+   "SLURM_JOB_NODELIST": "julia"
+  },
+  "params": {
+   "cmd": "robustness",
+   "results": "/tmp/hpcta_25694/results.h5",
+   "data": "/tmp/hpcta_25694/data.h5",
+   "json": "results/real/us_yahoo_sp500hist_top500/julia_25694/robustness.json",
+   "boot_block": 0,
+   "n_boot": 2000,
+   "n_boot_pbo": 200,
+   "asset": true,
+   "fracs": [
+    0.25,
+    0.5,
+    0.9
+   ],
+   "seed": 0
+  },
+  "inputs": {
+   "results": {
+    "path": "/tmp/hpcta_25694/results.h5",
+    "sha256": "ab130fb3ca323eadd547d830a4141b977dc44cbebef606f3a1bed230badb9331"
+   },
+   "data": {
+    "path": "/tmp/hpcta_25694/data.h5",
+    "sha256": "a49a08ef5709c5599893a5ef0aee0cd78a55339332f0703d7de97b107de2c4b5"
+   }
+  },
+  "started": "2026-10-29T23:25:23+00:00",
+  "finished": "2026-10-29T23:25:23+00:00"
+ }
+}

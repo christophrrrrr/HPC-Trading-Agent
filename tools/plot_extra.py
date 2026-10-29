@@ -143,8 +143,8 @@ def gpu_sizes(out: Path) -> None:
 
 
 def agents_significance(out: Path) -> None:
-    sets = [("US stocks (daily)", R / f"real/{STOCKS}/julia_25570/agents.json"),
-            ("Crypto (hourly)", R / f"real/{CRYPTO}/julia_25571/agents.json")]
+    sets = [("US stocks (daily)", R / f"real/{STOCKS}/julia_25694/agents.json"),
+            ("Crypto (hourly)", R / f"real/{CRYPTO}/julia_25695/agents.json")]
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.4), sharey=True)
     for ax, (title, p) in zip(axes, sets):
         res = json.loads(p.read_text())
@@ -184,7 +184,7 @@ def read_splits(p: Path) -> dict:
 
 
 def cscv_diagnostics(out: Path) -> None:
-    sets = [("US stocks", R / f"real/{STOCKS}/julia_25570", 252.0), ("Crypto", R / f"real/{CRYPTO}/julia_25571", None)]
+    sets = [("US stocks", R / f"real/{STOCKS}/julia_25694", 252.0), ("Crypto", R / f"real/{CRYPTO}/julia_25695", None)]
     fig, axes = plt.subplots(2, 2, figsize=(8.6, 5.4))
     for col, (title, d, ppy) in enumerate(sets):
         ppy = ppy or json.loads((d / "agents.json").read_text())["periods_per_year"]

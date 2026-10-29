@@ -1,6 +1,6 @@
 """Figure for the sensitivity study (slurm/sensitivity.sbatch, E3).
 
-    python tools/plot_sensitivity.py --dir results/sensitivity --job 25613 --out docs/figures
+    python tools/plot_sensitivity.py --dir results/sensitivity --job 25707 --out docs/figures
 
 (a) PBO vs transaction costs at the asset and portfolio level; (b) CSCV wall time vs the number of splits
 C(S, S/2) with the PBO at each S; (c, d) walk-forward agents' OOS Sharpe vs costs, with buy-and-hold.

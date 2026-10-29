@@ -20,7 +20,7 @@ Nicolás González Erales, Christoph Rintz.
 | | |
 |---|---|
 | Sweep: 918 variants × 1,000 assets × 5,040 bars (4.6·10⁹ bar updates) | 242.5 s serial → 8.3 s on 32 cores (29×, OpenMP) → 1.86 s with the O(1) kernel (130×) → **0.077 s on one GPU** (CUDA float32, incl. transfers) |
-| Distributed CSCV, 918k strategies × 12,870 splits | 134 s → **4.96 s** on 32 cores (MPI × OpenMP, custom `Allreduce`); 184,756 splits in 47.6 s |
+| Distributed CSCV, 918k strategies × 12,870 splits | 134 s → **4.96 s** on 32 cores (MPI × OpenMP, custom `Allreduce`); 184,756 splits in 52 s |
 | Two nodes (Ethernet) | as fast as one node with dynamic distribution; ob1/TCP instead of UCX: 23 MB/s → 1.17 GB/s |
 | US stocks 2000–2026, best stock × strategy picked in-sample | **PBO 0.80**; best backtest Sharpe 1.53 in-sample → 0.33 out of sample |
 | Walk-forward agents | selecting the single best backtest trails equal weight and Hedge (not individually significant); none beats buy-and-hold; Hedge is the most cost-robust |

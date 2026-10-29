@@ -42,9 +42,10 @@ optimizations add another 4.5\x, giving 130\x\ over the naive serial baseline. O
 is another 24\x\ faster including transfers, with an identical PBO. A distributed CSCV over
 918{,}000 candidate strategies and 12{,}870 splits takes 5\,s instead of 134\,s, after which the CSCV,
 not the sweep, is the bottleneck. On 25 years of US stocks, picking the best single stock\,\x\,strategy
-in-sample looks overfit 80\% of the time, but half of that comes from thinly sampled stocks
-(\todo{x} for well-sampled ones); no variant beats buy-and-hold of the universe after data-snooping
-correction, in line with the literature on technical trading.
+in-sample looks overfit 80\% of the time, but mostly because of thinly sampled stocks (0.31 for
+well-sampled ones). After a data-snooping correction (Reality Check, SPA) no variant beats buy-and-hold
+of the universe, in line with the literature on technical trading; online Hedge beats naive averaging
+on crypto.
 \end{abstract}
 
 % ------------------------------------------------------------------------------------------------
@@ -158,8 +159,8 @@ only 13.7\x: its curve is a pure load-imbalance curve (slowest/mean thread time 
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.92\linewidth]{mpi_hybrid_matrix.pdf}\\[4pt]
-\includegraphics[width=0.92\linewidth]{mpi_two_node.pdf}
+\includegraphics[width=0.8\linewidth]{mpi_hybrid_matrix.pdf}\\[2pt]
+\includegraphics[width=0.8\linewidth]{mpi_two_node.pdf}
 \caption{Top: ranks\,\x\,threads at 32 cores on one node; CSCV with and without strategy rebalance.
 Bottom: two nodes (16+16 cores): work distribution and network transport.}
 \label{fig:mpi}
@@ -192,7 +193,7 @@ OpenACC float64 & 0.655 + 0.015\,s & 0.654 + 0.019\,s \\
 \end{table}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.9\linewidth]{gpu_sizes.pdf}
+\includegraphics[width=0.78\linewidth]{gpu_sizes.pdf}
 \caption{CPU (O(1) kernel, 32 cores, measured in the same GPU job) vs CUDA float32 over problem size
 (Blackwell, 918 variants, job 25573). The speedup grows until the grid fills the GPU; the long, narrow
 crypto shape (10 assets \x\ 76{,}646 bars) gains little because time is sequential within a thread.}
@@ -219,7 +220,7 @@ holds resident) the GPU time barely grows with the problem.
 \centering
 \includegraphics[width=0.53\linewidth]{variant_costs.pdf}\hfill
 \includegraphics[width=0.45\linewidth]{stream_roofline.pdf}\\[4pt]
-\includegraphics[width=0.8\linewidth]{time_breakdown.pdf}
+\includegraphics[width=0.7\linewidth]{time_breakdown.pdf}
 \caption{Top left: serial cost of each variant (26\x\ spread, family-major order). Top right: STREAM
 bandwidth ceiling of our 32 cores vs the bandwidth each kernel would need if every input byte came from
 DRAM. Bottom: where an end-to-end run spends its time (4 ranks \x\ 8 threads, asset-level CSCV).}
@@ -237,7 +238,7 @@ counters we simulated the caches with Valgrind cachegrind (serial, 1{,}000 asset
 \todo{cachegrind numbers}. The julia/haskell gap also reflects clock speed and julia's fragmented CPU set,
 so we do not attribute it to the L3 alone. (4)~\textbf{The CSCV}: once the sweep is fast, the CSCV takes
 71\% of a run on real stocks, and its cost grows linearly with the number of splits (184{,}756 splits
-over 595k strategies in 47.6\,s, Fig.~\ref{fig:sens}); with only 9k strategies (crypto) gathering the
+over 595k strategies in 51.7\,s, Fig.~\ref{fig:sens}); with only 9k strategies (crypto) gathering the
 results dominates. In the MPI CSCV, waiting time at the collectives came from unequal strategy counts,
 not from the network.
 
@@ -245,8 +246,8 @@ not from the network.
 \section{Optimization (before/after)}\label{sec:opt}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.8\linewidth]{optimization_ladder.pdf}\\[4pt]
-\includegraphics[width=0.8\linewidth]{omp_schedules.pdf}
+\includegraphics[width=0.7\linewidth]{optimization_ladder.pdf}\\[2pt]
+\includegraphics[width=0.72\linewidth]{omp_schedules.pdf}
 \caption{Top: kernel optimizations on 1 and 32 cores. Bottom: OpenMP schedule sensitivity at 32 threads
 (median of 3, whiskers min--max; label: slowest/mean thread busy time).}
 \label{fig:schedules}
@@ -306,8 +307,8 @@ the short window loops inside, so each pair ran its time loop on one thread of a
 \textbf{Binaries built on the login node} (a VM with a different CPU) failed on the compute nodes;
 all builds now run in a Slurm job (\texttt{slurm/build.sbatch}). \textbf{A weak-scaling bug} gave
 116--138\% efficiency because \texttt{--take} silently capped the variant count; it is now an error.
-\textbf{Hardware assumptions}: we first planned for 256 cores and up to 128-core scaling; the QoS caps a
-user at 32 cores, so experiments were redesigned around 1--32 cores, SMT and two nodes.
+\textbf{Hardware}: we planned for up to 128 cores; the QoS caps a user at 32, so experiments were
+redesigned around 1--32 cores, SMT and two nodes.
 \textbf{Pivots from the proposal}: C++ instead of Python/Numba (P1), tiered data instead of one daily
 data set (P2), a ladder of selection agents instead of one (P3), CSCV sufficient statistics and GPU
 offload added to the optimizations (P4), and OpenACC as a second GPU model (P6).
@@ -320,40 +321,62 @@ offload added to the optimizations (P4), and OpenACC as a second GPU model (P6).
 \toprule
  & \textbf{US stocks (daily)} & \textbf{Crypto (hourly)} \\
 \midrule
-PBO, best variant (portfolio level, 918 candidates) & \todo{} & \todo{} \\
-\quad bootstrap 90\% band / no-skill null 90\% band & \todo{} & \todo{} \\
-PBO, best asset\,\x\,variant (all candidates) & 0.80 (595k) & \todo{} \\
-\quad only assets in the universe $\ge$\,50\% of every block & \todo{} & \todo{} \\
-Best variant: Sharpe; DSR with $N=918$ / $N=718$ / $N=3$ effective trials & \todo{} & \todo{} \\
-Reality Check $p$ (best of 918) vs buy-and-hold: mean / volatility-matched & \todo{} & \todo{} \\
-Walk-forward OOS Sharpe: best backtest / equal weight / Hedge / buy-and-hold & \todo{} & \todo{} \\
+PBO of the best variant (portfolio level, 918 candidates) & 0.13 & 0.05 \\
+\quad 90\% band: block bootstrap / no-skill null & 0.00--0.23 / 0.00--0.88 & 0.00--0.09 / 0.11--0.85 \\
+PBO of the best asset\,\x\,variant (all candidates) & 0.80 (595k) & 0.12 (9k) \\
+\quad only assets in the universe for $\ge$\,50\% of every block & 0.31 (169k) & 0.06 (3.7k) \\
+Best variant: Sharpe; DSR with 918 / $\hat N$ / participation-ratio trials & 0.78; 0.11 / 0.13 / 0.99 & 1.46; 0.00 / 0.00 / 0.95 \\
+Reality Check (SPA$_c$) $p$ vs buy-and-hold: mean / vol.-matched & 1.00 / 0.99 (1.00 / 0.97) & 0.90 / 0.46 (0.83 / 0.06) \\
+Walk-forward OOS Sharpe: best backtest / equal / Hedge / buy-and-hold & 0.33 / 0.66 / 0.52--0.68 / 0.72 & 0.09 / 0.49 / 0.41--0.97 / 0.91 \\
 \bottomrule
 \end{tabular}
-\caption{Overfitting statistics and their robustness (jobs \todo{ids}; $S=16$ blocks, 5\,bp costs).
-Bands: 200 circular block bootstraps of the variants' returns (21 days / 168 hours), raw and demeaned.}
+\caption{Overfitting statistics (jobs 25694/25695; $S=16$, 5\,bp). Bands: 200 block bootstraps of the
+variants' returns, raw and demeaned. $\hat N=\bar\rho+(1-\bar\rho)M$ = 718 / 757; participation ratio 3.2 / 3.9.}
 \label{tab:science}
 \end{table}
-\todo{science text}
+\noindent Picking the best single stock\,\x\,strategy in-sample lands below the OOS median in 80\% of
+the splits, but this is mostly an artefact of thinly sampled candidates: in 34\% of the splits the
+winner's stock is not in the universe out of sample, and its in-sample Sharpe (median 5.5) rests on a
+few bars. Restricting the candidates to stocks that are members for at least 25--90\% of every block
+gives 0.21--0.31, still a large haircut (median Sharpe 1.2 in-sample, 0.3 out of sample). To interpret
+the portfolio-level PBO we computed it under a no-skill null (every variant demeaned, then block
+bootstrapped): it averages 0.39 (stocks) and 0.49 (crypto) with very wide bands, because the 918
+correlated variants behave like 3--4 independent bets. Crypto's 0.05 lies below that band, so its
+in-sample ranking carries over; the stock value cannot be told apart from no skill. The same
+correlation makes the Deflated Sharpe Ratio fragile (0.11--0.99 for the best stock variant, depending on
+the trial count and variance). White's (2000) Reality Check and Hansen's (2005) SPA, which bootstrap
+all 918 variants jointly, give a clear answer: the strategies beat cash ($p\le0.01$) but none beats
+buy-and-hold of the universe, neither in mean return nor at matched volatility (crypto: SPA $p=0.06$).
+
+Walk-forward agents turn this into a selection question (Fig.~\ref{fig:agents}): the trailing best
+backtest keeps a fifth of its in-sample Sharpe on stocks ($1.53\to0.33$) and almost nothing on crypto
+($3.74\to0.09$), below equal weight over all variants and online Hedge (Freund and Schapire, 1997). On
+stocks no difference is significant (best vs equal $-0.33$, 95\% CI $[-0.70,+0.09]$, paired circular
+block bootstrap; Fig.~\ref{fig:signif}); on crypto Hedge ($\eta=0.003$) beats equal weight by $+0.48$
+($p=0.002$, surviving a Holm correction over the 8 agents) and ties with buy-and-hold (0.97 vs 0.91,
+$p=0.86$). Costs decide the ranking (Fig.~\ref{fig:sens}): without them Hedge and equal weight beat buy-and-hold (crypto 2.2 and 1.7); at 20\,bp Hedge holds 0.51--0.60 (stocks) and 0.51--0.72 (crypto) because it moves weight to low-turnover variants, while equal weight falls to 0.18 and $-3.2$. Our equity panel lacks delisted stocks; against the investable equal-weight
+S\&P\,500 (RSP) its buy-and-hold earns about 2.7\% a year more (Fig.~\ref{fig:surv}), which matters for
+comparisons with buy-and-hold more than among agents. This agrees with Sullivan et al.\ (1999) and
+Bajgrowicz and Scaillet (2012) (no technical rule beats buy-and-hold after a data-snooping correction),
+the 73\% backtest-to-live Sharpe decline of Suhonen et al.\ (2017) and DeMiguel et al.\ (2009) on naive
+diversification; with their larger, survivorship-free universes, we claim consistency, not more.
 
 % ------------------------------------------------------------------------------------------------
 \section{Conclusions}
 \textbf{Findings.} The sweep scales near-linearly on a node once load imbalance is handled; the
 remaining loss is cache pressure, which a layout change removes. The largest gain came from the
 algorithm (O(1) windows), not from more cores; one GPU then adds 24\x. Communication only matters for
-the CSCV, and there mostly through load balance and the choice of network path; after all
-optimizations the CSCV is the bottleneck. \textbf{Lessons}: measure the network before blaming it; a
-pipeline with two phases needs two decompositions; read the compiler's mapping report; bit-reproducibility
-needs a fixed summation order (NumPy's changes between versions), no FMA contraction, and tolerance for
-transcendental functions. \textbf{Limitations}: two shared nodes, Ethernet only, no hardware counters,
-survivorship-biased equities (measured: about +2.7\% a year). \textbf{Next steps}: survivorship-free
-equities, multi-GPU sweeps, a parallel CSCV on GPUs, MareNostrum\,5.
+the CSCV, mostly through load balance and the network path; after all optimizations the CSCV is the
+bottleneck. \textbf{Lessons}: measure the network before blaming it; two phases need two
+decompositions; read the compiler's mapping report; bit-reproducibility needs a fixed summation order
+and no FMA contraction. \textbf{Limitations}: two shared nodes, Ethernet, no hardware counters,
+survivorship-biased equities (+2.7\% a year). \textbf{Next}: survivorship-free equities, multi-GPU
+sweeps, a GPU CSCV, MareNostrum\,5.
 
-\paragraph{Reproducibility.} Code, configuration, Slurm scripts, raw timing JSONs and logs are in the
-repository at tag \texttt{v1.0}; \texttt{REPRODUCE.md} lists the command and our Slurm job ID behind
-every figure and table, and every result JSON records the git commit, compiler, flags, modules, Slurm
-variables, input hashes and an order-independent results hash. A fresh clone reproduced the results
-hash and PBO bit for bit (\texttt{slurm/repro\_check.sbatch}, jobs 25576--25578). CI builds all CPU
-engines and runs the oracle and MPI tests on every push.
+\paragraph{Reproducibility.} Code, Slurm scripts, raw timings and logs are in the repository (tag
+\texttt{v1.0}); \texttt{REPRODUCE.md} lists the command and job ID behind every figure and table; every
+result JSON records commit, compiler, flags, modules, Slurm variables, input hashes and an
+order-independent results hash. A fresh clone reproduced hash and PBO bit for bit (jobs 25576--25578).
 
 % ------------------------------------------------------------------------------------------------
 \newpage
@@ -448,8 +471,8 @@ transfers become 25--27\%.}
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{sensitivity.pdf}
-\caption{Sensitivity (job \todo{sens}). Top left: PBO against transaction costs. Top right: CSCV time is
-linear in the number of splits ($2.3\cdot10^9$ strategy-splits/s on 32 cores, communication 6\%), while
+\caption{Sensitivity (job 25707). Top left: PBO against transaction costs. Top right: CSCV time is
+linear in the number of splits ($2.1\cdot10^9$ strategy-splits/s on 32 cores, communication 3\%), while
 the PBO itself varies with $S$. Bottom: OOS Sharpe of the agents against costs.}
 \label{fig:sens}
 \end{figure}

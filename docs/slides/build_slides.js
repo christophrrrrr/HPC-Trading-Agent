@@ -189,9 +189,10 @@ s.addChart(pres.charts.LINE, [
   showTitle: true, title: "OpenMP speedup over the serial engine", titleFontSize: 12, titleColor: K.dk1, titleFontFace: "+mn-lt",
   showLegend: true, legendPos: "b", legendFontSize: 10, legendFontFace: "+mn-lt", legendColor: K.dk1,
   catAxisTitle: "threads (= cores)", showCatAxisTitle: true, catAxisTitleFontSize: 10, catAxisTitleColor: K.accent4,
-  valAxisTitle: "speedup", showValAxisTitle: true, valAxisTitleFontSize: 10, valAxisTitleColor: K.accent4,
+  valAxisTitle: "speedup (log scale)", showValAxisTitle: true, valAxisTitleFontSize: 10, valAxisTitleColor: K.accent4,
   catAxisLabelColor: K.accent4, valAxisLabelColor: K.accent4, catAxisLabelFontSize: 10, valAxisLabelFontSize: 10,
-  catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", valAxisMaxVal: 32, valAxisMajorUnit: 8,
+  catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", valAxisLogScaleBase: 2, valAxisMinVal: 1,
+  valAxisMaxVal: 32,
   valGridLine: { color: K.lt2, size: 0.75 }, catGridLine: { style: "none" }, objectName: "Strong scaling chart" });
 stat(s, "29×", "on 32 cores, 91–92% efficiency; static scheduling stalls at 14× (load imbalance)", 6.5, 1.15, 3.0, "OMP");
 stat(s, "27×", "distributed CSCV with MPI: 134 s → 5 s; two nodes as fast as one", 6.5, 2.45, 3.0, "MPI");
@@ -209,9 +210,9 @@ s.addText("Bottlenecks → fixes: 242 s down to 0.08 s", { placeholder: "title" 
 s.addChart(pres.charts.BAR, [{
   name: "time per sweep (s)",
   // values sit in the category labels: data labels on a log axis are misplaced by some renderers
-  labels: ["serial, naive: 242.5 s", "32 cores, static: 17.7 s", "32 cores, dynamic: 8.3 s",
+  labels: ["serial, naive: 242.5 s", "32 cores, static: 17.5 s", "32 cores, dynamic: 8.1 s",
     "+ asset-major layout: 7.35 s", "+ O(1) windows: 1.86 s", "GPU, CUDA float32: 0.077 s"],
-  values: [242.5, 17.7, 8.30, 7.35, 1.86, 0.077],
+  values: [242.5, 17.5, 8.10, 7.35, 1.86, 0.077],
 }], { x: 0.5, y: 1.15, w: 5.4, h: 3.85, barDir: "bar", catAxisOrientation: "maxMin", valAxisLogScaleBase: 10,
   valAxisMinVal: 0.01, valAxisMaxVal: 1000, chartColors: [K.dk2], barGapWidthPct: 60,
   showTitle: true, title: "Time per sweep, seconds (log scale)", titleFontSize: 12, titleColor: K.dk1, titleFontFace: "+mn-lt",
@@ -220,7 +221,7 @@ s.addChart(pres.charts.BAR, [{
   valGridLine: { color: K.lt2, size: 0.75 }, catGridLine: { style: "none" }, objectName: "Optimization ladder chart" });
 const fixes = [
   ["Load imbalance", "strategy costs differ 26× → dynamic scheduling: 2.2× at 32 threads"],
-  ["Compute, not memory", "kernel needs ≤ 9 of 90 GB/s (STREAM) → O(1) rolling windows: 4.5×"],
+  ["Compute, not memory", "kernel needs ≤ 9 of 90 GB/s (STREAM) → layout + O(1) windows: 4.5×"],
   ["Network path", "default UCX: 23 MB/s → OpenMPI TCP on the fast subnet: 1.17 GB/s"],
 ];
 fixes.forEach(([h, d], i) => {
