@@ -351,30 +351,6 @@ equities, a learned (L3) agent, multi-GPU sweeps, MareNostrum\,5.
 repository; \texttt{REPRODUCE.md} lists the command (and our Slurm job ID) behind every figure and table. CI builds all CPU
 engines and runs the oracle and MPI tests on every push.
 
-{\small
-\paragraph{References.}
-\begin{itemize}[label={}, leftmargin=1em, itemindent=-1em]
-\item Bailey, D.\,H., Borwein, J., López de Prado, M., Zhu, Q.\,J. (2017). The probability of backtest
-  overfitting. \emph{J.\ Computational Finance} 20(4).
-\item Bailey, D.\,H., López de Prado, M. (2014). The deflated Sharpe ratio. \emph{J.\ Portfolio Management} 40(5).
-\item Bajgrowicz, P., Scaillet, O. (2012). Technical trading revisited: false discoveries, persistence
-  tests, and transaction costs. \emph{J.\ Financial Economics} 106(3), 473--491.
-\item DeMiguel, V., Garlappi, L., Uppal, R. (2009). Optimal versus naive diversification: how
-  inefficient is the 1/N portfolio strategy? \emph{Review of Financial Studies} 22(5), 1915--1953.
-\item Freund, Y., Schapire, R.\,E. (1997). A decision-theoretic generalization of on-line learning and
-  an application to boosting. \emph{J.\ Computer and System Sciences} 55(1), 119--139.
-\item Hudson, R., Urquhart, A. (2021). Technical trading and cryptocurrencies. \emph{Annals of
-  Operations Research} 297, 191--220.
-\item McLean, R.\,D., Pontiff, J. (2016). Does academic research destroy stock return predictability?
-  \emph{J.\ Finance} 71(1), 5--32.
-\item Suhonen, A., Lennkh, M., Perez, F. (2017). Quantifying backtest overfitting in alternative beta
-  strategies. \emph{J.\ Portfolio Management} 43(2), 90--104.
-\item Sullivan, R., Timmermann, A., White, H. (1999). Data-snooping, technical trading rule
-  performance, and the bootstrap. \emph{J.\ Finance} 54(5), 1647--1691.
-\item Wiecki, T., Campbell, A., Lent, J., Stauth, J. (2016). All that glitters is not gold: comparing
-  backtest and out-of-sample performance on a large cohort of trading algorithms. SSRN 2745220.
-\end{itemize}}
-
 % ------------------------------------------------------------------------------------------------
 \newpage
 \section*{EuroHPC scale-up plan (MareNostrum\,5)}
@@ -413,5 +389,29 @@ distribution required, demonstrated); the CSCV needs $2\lceil J/B\rceil$ allredu
 rebalance, which on NDR200 (latency $\sim$1\,\textmu s, 25\,GB/s) is far cheaper than on our Ethernet;
 memory per rank grows with $N/P$; I/O of raw data (tens of GB) favours a parallel file system and
 per-node staging. \textbf{Support}: help with module selection and Singularity GPU images.
+
+\section*{References}
+{\small
+\begin{itemize}[label={}, leftmargin=1em, itemindent=-1em]
+\item Bailey, D.\,H., Borwein, J., López de Prado, M., Zhu, Q.\,J. (2017). The probability of backtest
+  overfitting. \emph{J.\ Computational Finance} 20(4).
+\item Bailey, D.\,H., López de Prado, M. (2014). The deflated Sharpe ratio. \emph{J.\ Portfolio Management} 40(5).
+\item Bajgrowicz, P., Scaillet, O. (2012). Technical trading revisited: false discoveries, persistence
+  tests, and transaction costs. \emph{J.\ Financial Economics} 106(3), 473--491.
+\item DeMiguel, V., Garlappi, L., Uppal, R. (2009). Optimal versus naive diversification: how
+  inefficient is the 1/N portfolio strategy? \emph{Review of Financial Studies} 22(5), 1915--1953.
+\item Freund, Y., Schapire, R.\,E. (1997). A decision-theoretic generalization of on-line learning and
+  an application to boosting. \emph{J.\ Computer and System Sciences} 55(1), 119--139.
+\item Hudson, R., Urquhart, A. (2021). Technical trading and cryptocurrencies. \emph{Annals of
+  Operations Research} 297, 191--220.
+\item McLean, R.\,D., Pontiff, J. (2016). Does academic research destroy stock return predictability?
+  \emph{J.\ Finance} 71(1), 5--32.
+\item Suhonen, A., Lennkh, M., Perez, F. (2017). Quantifying backtest overfitting in alternative beta
+  strategies. \emph{J.\ Portfolio Management} 43(2), 90--104.
+\item Sullivan, R., Timmermann, A., White, H. (1999). Data-snooping, technical trading rule
+  performance, and the bootstrap. \emph{J.\ Finance} 54(5), 1647--1691.
+\item Wiecki, T., Campbell, A., Lent, J., Stauth, J. (2016). All that glitters is not gold: comparing
+  backtest and out-of-sample performance on a large cohort of trading algorithms. SSRN 2745220.
+\end{itemize}}
 
 \end{document}
