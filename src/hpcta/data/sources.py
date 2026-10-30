@@ -161,29 +161,51 @@ def eodhd_to_raw(symbol: str, rows: list[dict]) -> RawSeries:
 
 
 def fetch_eodhd(tickers: list[str], store: RawStore, start: str = "2000-01-01", token: str | None = None,
-                exchange: str = "US", refresh: bool = False, pause: float = 0.05, log=print) -> None:
-    """One /eod call per ticker (the paid plan allows 100k calls/day)."""
+                exchange: str = "US", refresh: bool = False, pause: float = 0.0, log=print, threads: int = 8) -> None:
+    """One /eod call per ticker (the paid plan allows 100k calls/day), `threads` in parallel; 429/5xx are
+    retried with backoff. Writes to the store from the main thread only."""
+    from concurrent.futures import ThreadPoolExecutor
+
     import requests
 
     tok = _eodhd_token(token)
     todo = [t for t in tickers if refresh or not store.has(t)]
     log(f"eodhd: {len(todo)} of {len(tickers)} tickers to fetch (token {'demo' if tok == 'demo' else 'set'})")
-    with requests.Session() as sess:
-        for i, t in enumerate(todo, 1):
+
+    def get(sess, t):
+        for attempt in range(6):
             try:
                 r = sess.get(f"{EODHD}/eod/{t}.{exchange}", params=dict(api_token=tok, fmt="json", period="d",
                                                                          **{"from": start}), timeout=60)
-                if r.status_code != 200:
-                    store.fail(t, f"HTTP {r.status_code}")
-                else:
-                    s = eodhd_to_raw(t, r.json())
+            except requests.RequestException as e:  # noqa: PERF203
+                if attempt == 5:
+                    return t, None, f"{type(e).__name__}: {e}"
+                time.sleep(2 ** attempt)
+                continue
+            if r.status_code in (429, 500, 502, 503, 504):
+                time.sleep(min(60, 2 ** attempt))
+                continue
+            if r.status_code != 200:
+                return t, None, f"HTTP {r.status_code}"
+            try:
+                return t, r.json(), None
+            except ValueError:
+                return t, None, "bad JSON"
+        return t, None, f"HTTP {r.status_code} after retries"
+
+    with requests.Session() as sess, ThreadPoolExecutor(threads) as pool:
+        for i, (t, rows, err) in enumerate(pool.map(lambda t: get(sess, t), todo), 1):
+            if err:
+                store.fail(t, err)
+            else:
+                try:
+                    s = eodhd_to_raw(t, rows)
                     store.write(s, note="eodhd eod; raw OHLCV + adjusted_close") if len(s) else store.fail(t, "no rows")
-            except Exception as e:  # noqa: BLE001
-                store.fail(t, f"{type(e).__name__}: {e}")
-            if i % 200 == 0 or i == len(todo):
+                except Exception as e:  # noqa: BLE001
+                    store.fail(t, f"{type(e).__name__}: {e}")
+            if i % 500 == 0 or i == len(todo):
                 store.save_manifest()
                 log(f"  {i}/{len(todo)} done, {len(store.manifest['failed'])} failed so far")
-            time.sleep(pause)
     store.save_manifest()
 
 

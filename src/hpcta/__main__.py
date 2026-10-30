@@ -129,7 +129,12 @@ def cmd_data_fetch(a) -> None:
         tickers = sources.sp500_history_tickers(a.start, cache=Path(a.raw) / "sp500_ticker_start_end.csv")
     elif a.candidates == "eodhd-us":
         rows = sources.eodhd_symbols("US")
+        if a.exchanges:
+            keep = set(a.exchanges.split(","))
+            rows = [r for r in rows if r.get("Exchange") in keep]
         tickers = sorted({r["Code"] for r in rows})
+        Path(a.raw).mkdir(parents=True, exist_ok=True)
+        (Path(a.raw) / "eodhd_symbols.json").write_text(json.dumps(rows), encoding="utf-8")
     else:
         tickers = [ln.strip() for ln in Path(a.candidates).read_text().splitlines() if ln.strip()]
     if a.limit:
@@ -137,7 +142,7 @@ def cmd_data_fetch(a) -> None:
     if a.source == "yahoo":
         sources.fetch_yahoo(tickers, store, start=a.start, refresh=a.refresh)
     else:
-        sources.fetch_eodhd(tickers, store, start=a.start, refresh=a.refresh)
+        sources.fetch_eodhd(tickers, store, start=a.start, refresh=a.refresh, threads=a.threads)
     print(f"store {a.raw}: {len(store.symbols())} symbols, {len(store.manifest['failed'])} failed")
 
 
@@ -386,6 +391,7 @@ def main(argv=None) -> None:
     g.add_argument("--start", default="2000-01-01")
     g.add_argument("--interval", default="1h", help="binance kline interval")
     g.add_argument("--limit", type=int, default=0)
+    g.add_argument("--exchanges", default="", help="eodhd-us: keep only these exchanges, e.g. NYSE,NASDAQ")
     g.add_argument("--refresh", action="store_true")
     g.set_defaults(fn=cmd_data_fetch)
 
