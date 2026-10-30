@@ -58,18 +58,16 @@ $\binom{S}{S/2}$ ways to choose half of them as in-sample (IS), the IS-best stra
 rank is recorded, and the PBO is the fraction of splits in which it falls below the OOS median. With
 $S=16$ that is 12{,}870 splits over $N$ candidate strategies, each needing IS and OOS Sharpe ratios.
 Both stages are large but not trivially parallel: strategy costs differ by 26\x, and CSCV needs global
-arg-max and rank reductions per split. Our goals: (i) a correct, reproducible engine; (ii) parallelize,
-measure and optimize it on the SciTech cluster; (iii) answer a real question---how overfit is naive
-selection on real data---and plan a EuroHPC scale-up.
+arg-max and rank reductions per split. Goals: a correct, reproducible engine, parallelized,
+measured and optimized on SciTech; how overfit naive selection is on real data; a EuroHPC plan.
 
 % ------------------------------------------------------------------------------------------------
 \section{Application architecture}
 \begin{itemize}
 \item \textbf{Data tier} (\texttt{src/hpcta/data}): a seeded synthetic market (factor model with planted
   momentum and mean-reversion), US equities from Yahoo (historical S\&P\,500 members) and 10 Binance
-  crypto pairs (hourly). Raw bars pass quality checks (split repair, ticker-reuse clipping, gap
-  splitting) and a point-in-time universe (monthly top-$N$ by trailing dollar volume) into one HDF5
-  panel (time-major $[T,A]$).
+  crypto pairs (hourly). Raw bars pass quality checks and a point-in-time universe (monthly top-$N$
+  by trailing dollar volume) into one HDF5 panel (time-major $[T,A]$).
 \item \textbf{Strategy grid}: five families (time-series momentum, MA cross, Donchian breakout, z-score
   and RSI mean reversion) \x\ parameters \x\ \{long/short, long-only\}: 918 variants.
 \item \textbf{Engines}: a NumPy reference (the oracle); C++ serial, OpenMP and hybrid MPI\,\x\,OpenMP
@@ -104,6 +102,10 @@ Because the sweep balances \emph{time} while CSCV cost scales with the \emph{num
 atomic per warp and bar; float32 or float64. The OpenACC port expresses the same algorithm with
 directives and replaces the atomics by a chunked return buffer and a gang/vector reduction. Both are
 standalone (raw binary problem bundles), because the cluster's CUDA toolchain lives in a container.
+
+\paragraph{Slurm.} Every run, including builds and tests, is a batch script in \texttt{slurm/}; hybrid
+runs use \texttt{srun -n R -c 2T -{}-cpu-bind=cores}, GPU jobs \texttt{-p gpu -{}-gres=gpu:1}. 80 jobs
+used 422 allocated core-hours (\texttt{sacct}, \texttt{tools/slurm\_accounting.sh}).
 
 % ------------------------------------------------------------------------------------------------
 \section{Experimental methodology}
@@ -144,8 +146,8 @@ reference (CI and cluster tests); runs within an experiment must produce identic
 \section{Results}\label{sec:results}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.58\linewidth]{omp_strong_scaling.pdf}\hspace{0.03\linewidth}
-\includegraphics[width=0.34\linewidth]{omp_weak_scaling.pdf}
+\includegraphics[width=0.54\linewidth]{omp_strong_scaling.pdf}\hspace{0.03\linewidth}
+\includegraphics[width=0.32\linewidth]{omp_weak_scaling.pdf}
 \caption{Left: OpenMP strong scaling on both nodes (speedup vs the serial engine; shaded: two threads per
 core). Right: weak scaling, 28 variants per thread.}
 \label{fig:strong}
@@ -209,7 +211,9 @@ runs at 1/64 rate on these workstation GPUs), still 3\x\ the CPU. Float64 reprod
 for bit; float32 flips decisions near thresholds and changes 86\% of the block statistics, yet the PBO is
 identical (0.348) and the IS-best strategy is the same in 99.9\% of the splits: for measuring
 overfitting, single precision is enough. Transfers are 25--27\% of the float32 time (Fig.~\ref{fig:gpu}).
-The OpenACC port, directives only, is 1.8--2.6\x\ slower than CUDA in float32 kernel time (1.5--2.1\x\
+Nsight Systems (job 25688) shows that copying results back is 88\% of the transfer time, and that
+OpenACC needs a separate reduction kernel (20\% of its GPU time) where CUDA reduces inside the kernel
+with warp shuffles. The OpenACC port, directives only, is 1.8--2.6\x\ slower than CUDA in float32 kernel time (1.5--2.1\x\
 with transfers) and within 10--20\% in float64. Over problem size the speedup rises from 2\x\ at 10 assets to
 31\x\ at 1{,}000: below $\sim$300 assets ($918\cdot300\approx2.8\cdot10^5$ threads, about what the GPU
 holds resident) the GPU time barely grows with the problem.
@@ -282,13 +286,13 @@ specification.
 \toprule
 \textbf{Technology} & \textbf{Tested} & \textbf{Final} & \textbf{Main observation} \\
 \midrule
+Slurm & yes & yes & all 80 jobs incl.\ builds; \texttt{sacct} accounting, placement via \texttt{srun} \\
 OpenMP & yes & yes & 29\x\ on 32 cores; schedule choice matters 2.15\x \\
 MPI (hybrid) & yes & yes & equal to OpenMP inside a node; needed for 2 nodes and the distributed CSCV \\
 UCX transport & yes & no & picked a slow network path (23\,MB/s) and crashed at 16 ranks/node \\
 CUDA & yes & yes (standalone) & 24\x\ the 32-core CPU in float32 incl.\ transfers; FP64 only 3\x\ on these GPUs \\
 OpenACC (NVHPC) & yes & no & directives only; 1.8--2.6\x\ slower than CUDA in float32 after fixing the loop mapping \\
-Python/Numba & design & no & little control over scheduling; replaced by C++ (pivot P1) \\
-perf / LIKWID / ncu & no & no & counters blocked (\texttt{perf\_event\_paranoid=4}, GPU counters admin-only); timers, STREAM, cachegrind instead \\
+perf / LIKWID / ncu & no & no & counters blocked (\texttt{perf\_event\_paranoid=4}, GPU counters admin-only); timers, STREAM, cachegrind, Nsight Systems instead \\
 Parallel HDF5 & no & no & results are 0.3\,GB; gather + serial write is enough on 1--2 nodes \\
 \bottomrule
 \end{tabularx}
@@ -356,11 +360,9 @@ buy-and-hold (0.97 vs 0.91, 95\% CI of the difference $[-0.57,+0.72]$). Costs de
 (Fig.~\ref{fig:sens}): without them equal weight and the best Hedge beat buy-and-hold (stocks 0.82 and
 0.80 vs 0.72; crypto 1.7 and 2.2 vs 0.91); at 20\,bp Hedge keeps 0.51--0.60 (stocks) and 0.51--0.72
 (crypto) by moving weight to low-turnover variants, while equal weight falls to 0.18 and $-3.2$. Our
-equity panel lacks delisted stocks; its buy-and-hold earns about 2.7\% a year more than the investable
-equal-weight S\&P\,500 (RSP, Fig.~\ref{fig:surv}), which matters for comparisons with buy-and-hold more
-than among agents. This agrees with Sullivan et al.\ (1999) and Bajgrowicz and Scaillet (2012)
-(technical rules that look profitable do not survive a data-snooping correction out of sample or after
-costs), with the 73\% backtest-to-live Sharpe decline of Suhonen et al.\ (2017) and with DeMiguel et
+equity panel lacks delisted stocks; its buy-and-hold beats the investable equal-weight S\&P\,500 (RSP)
+by about 2.7\% a year (Fig.~\ref{fig:surv}), which affects comparisons with buy-and-hold most. This agrees with Sullivan et al.\ (1999) and Bajgrowicz and Scaillet (2012)
+(profitable-looking technical rules fail data-snooping corrections, costs or new data), with the 73\% backtest-to-live Sharpe decline of Suhonen et al.\ (2017) and with DeMiguel et
 al.\ (2009) on naive diversification. Their universes are larger and survivorship-free, so we claim
 consistency with them, not more.
 
@@ -376,10 +378,9 @@ and no FMA contraction. \textbf{Limitations}: two shared nodes, Ethernet, no har
 survivorship-biased equities (+2.7\% a year). \textbf{Next}: survivorship-free equities, multi-GPU
 sweeps, a GPU CSCV, MareNostrum\,5.
 
-\paragraph{Reproducibility.} The repository (tag \texttt{v1.0}) holds code, Slurm scripts, timings and
-logs; \texttt{REPRODUCE.md} gives the command and job ID behind every figure and table; result JSONs
-record commit, compiler, flags, modules, Slurm variables and input/result hashes. A fresh clone
-reproduced the results hash and PBO bit for bit (jobs 25576--25578).
+\paragraph{Reproducibility.} At tag \texttt{v1.0}, \texttt{REPRODUCE.md} gives the command and job
+behind every figure and table; each result JSON records commit, compiler, flags, modules, Slurm
+variables and hashes; a fresh clone reproduced the results bit for bit (jobs 25576--25578).
 
 % ------------------------------------------------------------------------------------------------
 \newpage
