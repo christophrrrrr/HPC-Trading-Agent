@@ -69,7 +69,7 @@ Audited 2026-10-29.
 
 ### A7. EuroHPC scale-up plan (§10) — 1–2 pages
 - [x] Why, target system (MN5 GPP + ACC), CPU/GPU requirements, nodes, memory, duration, number of experiments, software, scaling challenges, support
-- [x] Compute request justified by measured throughput: 800 GPP + 80 ACC node-hours
+- [x] Compute request justified by measured throughput: 353 → 400 GPP + 72 → 80 ACC node-hours (brief's own example: 320)
 
 ### A8. Presentation (§11)
 - [x] 1 title + 5 slides in the suggested order, results-focused, speaker notes (`docs/slides/`)
