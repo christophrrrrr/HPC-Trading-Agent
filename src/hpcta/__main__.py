@@ -141,6 +141,14 @@ def cmd_data_fetch(a) -> None:
     print(f"store {a.raw}: {len(store.symbols())} symbols, {len(store.manifest['failed'])} failed")
 
 
+def cmd_crypto_candidates(a) -> None:
+    from .data.crypto_universe import candidates
+
+    syms = candidates(a.raw, a.top, a.since, a.lookback_days)
+    Path(a.out).write_text("\n".join(syms) + "\n", encoding="utf-8")
+    print(f"wrote {a.out}")
+
+
 def cmd_data_build(a) -> None:
     from . import io
     from .data.build import build_panel, load_checked
@@ -152,7 +160,8 @@ def cmd_data_build(a) -> None:
         from .data.sources import sp500_membership_windows
 
         windows = sp500_membership_windows(cache=Path(a.raw) / "sp500_ticker_start_end.csv")
-    series, qc_reports = load_checked(store, windows=windows)
+    # crypto: >75% moves are real crashes (e.g. LUNA 2022), not reused tickers; keep them (no survivorship bias)
+    series, qc_reports = load_checked(store, windows=windows, max_extreme=2 if a.kind == "equity" else 10**9)
     equity = a.kind == "equity"
     panel, info = build_panel(
         series, start=a.start, end=a.end, top=a.top if a.top > 0 else None, lookback=a.lookback,
@@ -376,6 +385,14 @@ def main(argv=None) -> None:
     g.add_argument("--limit", type=int, default=0)
     g.add_argument("--refresh", action="store_true")
     g.set_defaults(fn=cmd_data_fetch)
+
+    g = sub.add_parser("crypto-candidates", help="pairs ever in the monthly top-N by volume (daily Binance store)")
+    g.add_argument("--raw", required=True)
+    g.add_argument("--top", type=int, required=True)
+    g.add_argument("--since", required=True)
+    g.add_argument("--lookback-days", type=int, default=30)
+    g.add_argument("--out", required=True)
+    g.set_defaults(fn=cmd_crypto_candidates)
 
     g = sub.add_parser("data-build", help="raw store -> canonical panel HDF5 (+ JSON report)")
     g.add_argument("--raw", required=True)
