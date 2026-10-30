@@ -301,10 +301,12 @@ s.addText([
 s.addNotes("Lessons: measure before blaming the network; a two-phase pipeline needs two data decompositions; " +
   "read the compiler's mapping report, one OpenACC directive cost 38 times; and test your claims: on " +
   "survivorship-free data a Reality Check over all 918 variants finds none that beats buy-and-hold in mean return, and the " +
-  "same crypto universe built from today's survivors turns a 47% loss into a 3,142% gain. On MareNostrum 5 " +
-  "we would run wider equity universes, minute-level " +
-  "crypto and larger grids, and test scaling to 64 nodes: 400 CPU and 80 GPU node-hours, derived from the " +
-  "throughput we measured; the chart shows that scaling studies, not production, are most of it. Thank you.");
+  "same crypto universe built from today's survivors turns a 47% loss into a 3,142% gain. Does this need HPC? " +
+  "The production runs fit one node in minutes; the cluster let us run the whole optimisation loop and the " +
+  "sensitivity sweeps in hours, and the split count of the statistics grows combinatorially. That is what the " +
+  "MareNostrum 5 request is for: wider equity universes, minute-level crypto, larger grids, and scaling to " +
+  "64 nodes: 400 CPU and 80 GPU node-hours, derived from the throughput we measured; the chart shows that " +
+  "scaling studies, not production, are most of it. Thank you.");
 
 // ---------------------------------------------------------------- write
 (async () => {

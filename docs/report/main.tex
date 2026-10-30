@@ -374,14 +374,14 @@ holds on survivorship-free data, and that the bias can reverse the sign of a mar
 
 % ------------------------------------------------------------------------------------------------
 \section{Conclusions}
-\textbf{Findings.} The sweep scales near-linearly on a node once load imbalance is handled; the
-remaining loss is L1/L2 refill traffic from strided reads, which a layout change removes. The largest
-gain came from the algorithm (O(1) windows), not from more cores; one GPU adds 24\x. Communication only matters for
-the CSCV, mostly through load balance and the network path; after all optimizations the CSCV is the
-bottleneck. \textbf{Lessons}: measure the network before blaming it; two phases need two
+\textbf{Findings.} The sweep scales near-linearly on a node once load is balanced; the
+remaining loss is L1/L2 refill traffic from strided reads, removed by the asset-major layout. The largest
+gain came from the algorithm (O(1) windows), not from more cores; one GPU adds 24\x. Communication matters only for
+the CSCV (load balance, network path), which is the final bottleneck. The engine is an instrument: one
+backtest is cheap; the compute goes into the statistics that test the selection. \textbf{Lessons}: measure the network before blaming it; two phases need two
 decompositions; read the compiler's mapping report; bit-reproducibility needs a fixed summation order. \textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid.
-\textbf{Next}: multi-GPU sweeps, a GPU CSCV, MareNostrum\,5. \textbf{Reproducibility}: tag
-\texttt{v1.0}; \texttt{REPRODUCE.md} maps every figure to its job; a fresh clone reproduced the results.
+\textbf{Next}: multi-GPU sweeps, a GPU CSCV, MareNostrum\,5 (below). \textbf{Reproducibility}: tag
+\texttt{v1.0}; \texttt{REPRODUCE.md} maps each figure to its job.
 
 % ------------------------------------------------------------------------------------------------
 \newpage
@@ -390,8 +390,11 @@ decompositions; read the compiler's mapping report; bit-reproducibility needs a 
 (a) wider universes (US top-1000 point-in-time: $\sim$3{,}000 instruments over 26 years),
 (b) intraday data (757 Binance pairs at 1-minute resolution, $\sim1.2\cdot10^9$ pair-bars; $3.6\cdot10^9$ cells as a dense panel), (c) larger
 grids with overlays ($V\approx10^4$ variants) and (d) the robustness studies of Sec.~\ref{sec:science} (costs,
-execution, block counts, bootstraps), each repeating sweep + CSCV. The HPC question is whether the
-dynamic sweep and the distributed CSCV keep scaling beyond two nodes, which we cannot test here.
+execution, block counts, bootstraps), each repeating sweep + CSCV. To be clear about the sizes: each
+production run below fits one GPP node or one GPU in minutes (the backtest is cheap; the cost is in the
+combinatorial statistics on top of it, which grow as $\binom{S}{S/2}$ and multiply by every bootstrap and
+configuration), so the request is dominated by the HPC question that SciTech cannot answer: whether the
+dynamic sweep and the distributed CSCV keep scaling beyond two nodes and 32 cores.
 
 \paragraph{Target system and software.} MareNostrum\,5 General Purpose Partition (GPP: 2\x\ Xeon
 Platinum 8480+, 112 cores, 256\,GB, NDR200 InfiniBand) for the CPU engines and the Accelerated
