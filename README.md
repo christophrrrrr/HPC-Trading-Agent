@@ -39,7 +39,8 @@ sbatch --dependency=afterok:$b slurm/tests.sbatch             # C++ golden test 
 sbatch --dependency=afterok:$b slurm/repro_check.sbatch       # prints REPRODUCED
 ```
 
-Locally (Linux/WSL): `pip install -e ".[dev,plot,data]"`, `cmake --preset release && cmake --build build/release`,
+Locally (Linux/WSL; needs g++ >= 13, CMake >= 3.21, libhdf5-dev, libopenmpi-dev, as in `.github/workflows/ci.yml`):
+`pip install -e ".[dev,plot,data]"`, `cmake --preset release && cmake --build build/release`,
 `pytest`. CI (GitHub Actions) builds all CPU engines and runs the tests on every push.
 
 ## Components

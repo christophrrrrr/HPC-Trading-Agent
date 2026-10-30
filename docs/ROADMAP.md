@@ -16,7 +16,7 @@
 ## Phase 1 — Data + baseline (→ Milestone 2)
 - [x] Synthetic generator (counter-based RNG, market factor, ground-truth groups) → HDF5
 - [x] Binance downloader (monthly zips, SHA-256 checks, manifest) + converter → HDF5; small set (10 pairs, 1h) per Christoph's choice
-- [~] Equities: Yahoo dev panel (fja05680 candidates, membership clipping, QC, top-N universe) done; EODHD adapter ready (demo-verified), purchase decision pending
+- [~] Equities: Yahoo dev panel (fja05680 candidates, membership clipping, QC, top-N universe) done; EODHD panel built (survivorship-free, point-in-time top 500)
 - [x] **NumPy reference engine** (naive, single core): all 5 families, cost model, metrics, CSCV/PBO, DSR
 - [x] **Serial C++ engine**, same families, naive O(L) rolling
 - [~] Tests: C++ == NumPy oracle (bit-identical) done; vectorbt cross-check still open

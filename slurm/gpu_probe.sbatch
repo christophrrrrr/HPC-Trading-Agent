@@ -6,6 +6,8 @@
 #SBATCH --output=results/logs/%x_%j.out
 #SBATCH --time=00:10:00
 #SBATCH --nodes=1
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=4G

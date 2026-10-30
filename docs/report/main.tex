@@ -45,8 +45,8 @@ not the sweep, is the bottleneck. On survivorship-free panels (US stocks 2000--2
 2018--2026; point-in-time top-$N$ universes keeping the delisted names), picking the best single
 asset\,\x\,strategy in-sample is overfit 46\% / 38\% of the time, selecting on backtests loses
 significantly to naive averaging, and after a data-snooping correction no variant beats buy-and-hold
-in mean return; online Hedge is the only agent that beats buy-and-hold on both markets. Built from today's survivors instead, the crypto market turns from $-47\%$
-into $+3{,}100\%$.
+in mean return; online Hedge alone ends above buy-and-hold on both markets. Built from today's survivors instead, the crypto market turns from $-47\%$
+into $+3{,}142\%$.
 \end{abstract}
 
 % ------------------------------------------------------------------------------------------------
@@ -120,29 +120,30 @@ CPU & 2\x\ AMD EPYC 9745 (Zen\,5c), 256 cores & 2\x\ AMD EPYC 9755 (Zen\,5), 256
 L3 & 32\,MB per 16 cores & 32\,MB per 8 cores \\
 GPU & RTX PRO 6000 Blackwell (sm\_120) & 2\x\ RTX 6000 Ada (sm\_89) \\
 Network & \multicolumn{2}{l}{bonded Ethernet; measured 16\,\textmu s / 1.17\,GB/s with ob1/TCP (Sec.~\ref{sec:opt})} \\
-Software & \multicolumn{2}{l}{EESSI 2023.06: GCC 13.2 (\texttt{-O3 -march=znver4 -ffp-contract=off}), OpenMPI 4.1.6, HDF5 1.14.3} \\
+Software & \multicolumn{2}{l}{EESSI 2023.06: GCC 13.2 (\texttt{-O3 -march=znver4 -ffp-contract=off}), Open MPI 4.1.6, HDF5 1.14.3; NVHPC 25.7, CUDA 12.8} \\
+ & \multicolumn{2}{l}{(container); Python 3.11.5, NumPy 1.26; seed 42; command lines in \texttt{REPRODUCE.md}} \\
 \bottomrule
 \end{tabular}
 \caption{Hardware and software. Nodes are shared with other course groups; the student QoS allows 64
 hardware threads (32 physical cores) and one GPU per user.}
 \end{table}
 \noindent\textbf{Problems.} Scaling problem: synthetic, 918 variants \x\ 1{,}000 assets \x\ 5{,}040 bars
-($4.6\cdot10^9$ bar updates; 242\,s serial). Real panels, survivorship-free (point-in-time top-$N$ by trailing dollar volume over all listed
-and delisted names): US stocks 2000--2026 (top 500; 2{,}090 names over time, 6{,}726 days) and crypto
-2018--2026 (top 10 of all USDT pairs, 157 ever candidates; 94 over time, 76{,}656 hours).
-\textbf{Timers.} Wall-clock time of the compute phase (\texttt{steady\_clock} / \texttt{MPI\_Wtime});
+($4.6\cdot10^9$ bar updates; 242\,s serial). Real panels, survivorship-free (point-in-time top-$N$ by
+dollar volume over all listed and delisted names): US stocks 2000--2026 (top 500; 2{,}090 names,
+6{,}726 days), crypto 2018--2026 (top 10 of all USDT pairs; 94 names, 76{,}656 hours).
+\textbf{Timers.} Wall-clock time of the compute phase (\texttt{steady\_clock}, \texttt{MPI\_Wtime});
 loading, setup and output are recorded separately in every run's JSON. On the GPU, CUDA events time the
 kernel and each transfer direction. \textbf{Metrics.} Speedup $S_p=T_1/T_p$ and efficiency $E_p=S_p/p$
 against the serial engine (for MPI: 1 rank\,\x\,1 thread) measured \emph{in the same allocation};
 Karp--Flatt (1990) serial fraction $e_p=(1/S_p-1/p)/(1-1/p)$; with SMT, $p$ counts physical cores.
 \textbf{Repetitions.} All configurations of an experiment run in one allocation, 3 repetitions
 interleaved so that load drift on the shared node hits all of them alike (median, whiskers min--max;
-two UCX configurations have 2). Between allocations the same 32-core sweep varies by 5\%
+two UCX configurations: 2). Between allocations the same 32-core sweep varies by 5\%
 (8.30--8.73\,s over 4 jobs: 25449, 25692, 25696, 25697; the serial run by 5.5\%), but the speedup
 computed within each job only by 3\% (28.8--29.7\x), so configurations are only compared within a job.
-Weak scaling takes 28 variants per thread, evenly strided over the family-major grid, so every thread
-count sees the same mix of strategy costs. \textbf{Correctness}: every engine is checked against the
-reference (CI and cluster tests); runs within an experiment must produce identical result hashes.
+Weak scaling takes 28 variants per thread, evenly strided over the family-major grid (same cost mix at
+every thread count). \textbf{Correctness}: every engine is checked against the reference (CI and
+cluster tests); runs within an experiment must produce identical result hashes.
 
 % ------------------------------------------------------------------------------------------------
 \section{Results}\label{sec:results}
@@ -201,7 +202,7 @@ OpenACC float64 & 0.655 + 0.015\,s & 0.654 + 0.019\,s \\
 \includegraphics[width=0.72\linewidth]{gpu_sizes.pdf}
 \caption{CPU (O(1) kernel, 32 cores, measured in the same GPU job) vs CUDA float32 over problem size
 (Blackwell, 918 variants, job 25573). The speedup grows until the grid fills the GPU; the long, narrow
-crypto shape (10 assets \x\ 76{,}646 bars) gains little because time is sequential within a thread.}
+crypto shape (10 assets \x\ 76{,}646 bars, the earlier 10-coin panel) gains little because time is sequential within a thread.}
 \label{fig:gpusizes}
 \end{figure}
 \paragraph{GPU (Table~\ref{tab:gpu}, Fig.~\ref{fig:gpusizes}).} Including transfers, CUDA float32 runs
@@ -229,7 +230,8 @@ holds resident) the GPU time barely grows with the problem.
 \includegraphics[width=0.64\linewidth]{time_breakdown.pdf}
 \caption{Top left: serial cost of each variant (26\x\ spread, family-major order). Top right: STREAM
 bandwidth ceiling of our 32 cores vs the bandwidth each kernel would need if every input byte came from
-DRAM (a roofline-style bound; Williams et al., 2009). Bottom: where an end-to-end run spends its time (4 ranks \x\ 8 threads, asset-level CSCV).}
+DRAM (a roofline-style bound; Williams et al., 2009). Bottom: where an end-to-end run spends its time (4 ranks \x\ 8 threads, asset-level CSCV; US stocks:
+the earlier 648-stock survivors panel).}
 \label{fig:bottleneck}
 \end{figure}
 Four bottlenecks were identified with evidence (Fig.~\ref{fig:bottleneck}). (1)~\textbf{Load
@@ -241,7 +243,7 @@ cost}: the naive kernel recomputes every window (O($L$) per bar) and needs at mo
 refills} from strided panel reads: with near-perfect balance (imbalance 1.008) 9\% efficiency is still
 lost at 32 cores, and the asset-major layout recovers most of it (Sec.~\ref{sec:opt}). Without hardware counters we simulated the caches with Valgrind cachegrind (serial, 1{,}000 assets, 18 variants; jobs 25712--25716): the strided naive kernel misses L1 on 3.1\% of its $8.9\cdot10^9$ reads, the asset-major one on 0.5\% (7.3\x\ fewer misses), while last-level misses are the same for both ($2.8\cdot10^7$, with a simulated L3 of 2 or 32\,MB): both stream the panel once per variant, so the loss is L1/L2 refill traffic, not L3 capacity. The julia/haskell gap in weak scaling (86.5\% vs 92.8\%) may reflect clock speed and julia's fragmented CPU set as much as caches. (4)~\textbf{The CSCV}: once the sweep is fast, the CSCV takes
 71\% of a run on real stocks, and its cost grows linearly with the number of splits (184{,}756 splits
-over 595k strategies in 51.7\,s, Fig.~\ref{fig:sens}); with only 9k strategies (crypto) gathering the
+over 1.9M strategies in 163\,s, Fig.~\ref{fig:sens}); with only 9k strategies (crypto) gathering the
 results dominates. In the MPI CSCV, waiting time at the collectives came from unequal strategy counts,
 not from the network.
 
@@ -267,10 +269,10 @@ O(1) windows & compensated running sums, exact refresh, monotonic deques (1 core
 CSCV sufficient stats & O($N\cdot S$) instead of O($N\cdot T$) per split (Python, $N=200$, desktop) & 54.5\,s & 0.81\,s \\
 CSCV rebalance & \texttt{MPI\_Alltoallv} by strategy count (32 ranks, julia) & 6.84\,s & 6.01\,s \\
 MPI transport & ob1/TCP on the fast subnet instead of default UCX (2 nodes, 4\,MB messages; CSCV at 2\x16: 10.2\,s\,$\to$\,5.8\,s) & 23\,MB/s & 1{,}171\,MB/s \\
-OpenACC mapping & \texttt{gang vector} over (variant, asset), inner loops \texttt{seq} (float32 kernel, Ada, chunk 64) & 5.41\,s & 0.142\,s \\
+OpenACC mapping & \texttt{gang vector} over (variant, asset), inner loops \texttt{seq} (float32 kernel, Ada, chunk 256) & 5.41\,s & 0.140\,s \\
 \bottomrule
 \end{tabularx}
-\caption{Optimizations with before/after measurements. Combined: 1.86\,s on 32 cores, \textbf{130\x\
+\caption{Optimizations with before/after measurements (Fig.~\ref{fig:schedules}, top). Combined: 1.86\,s on 32 cores, \textbf{130\x\
 faster than the naive serial engine} (242.5\,s).}
 \end{table}
 \noindent The O(1) kernel is not bit-identical by construction, yet on synthetic data all results
@@ -286,7 +288,7 @@ specification.
 \centering\small
 \begin{tabularx}{\linewidth}{@{}llcX@{}}
 \toprule
-\textbf{Technology} & \textbf{Tested} & \textbf{Final} & \textbf{Main observation} \\
+\textbf{Technology} & \textbf{Tested} & \textbf{Used in final} & \textbf{Main observation} \\
 \midrule
 Slurm & yes & yes & all 80 jobs incl.\ builds; \texttt{sacct} accounting, placement via \texttt{srun} \\
 OpenMP & yes & yes & 29\x\ on 32 cores; schedule choice matters 2.15\x \\
@@ -322,11 +324,11 @@ agents instead of one (P3), sufficient statistics and GPU offload (P4), OpenACC 
 \toprule
  & \textbf{US stocks (daily)} & \textbf{Crypto (hourly)} \\
 \midrule
-PBO, best of 918 variants; bootstrap / no-skill 5--95\% bands & 0.13; 0.01--0.32 / 0.00--0.89 & 0.05; 0.00--0.16 / 0.00--0.91 \\
+PBO, best of 918 variants; bootstrap / no-skill 5--95\% bands & 0.13; 0.01--0.32 / 0.00--0.89 & 0.04; 0.00--0.16 / 0.00--0.91 \\
 PBO of selecting the best asset\,\x\,variant (all candidates) & 0.46 (1.9M) & 0.38 (86k) \\
 \quad only assets in the universe for $\ge$\,50\% of every block & 0.15 (115k) & 0.09 (2.8k) \\
 Best variant Sharpe; DSR with 918 / $\hat N$ / PR trials & 0.74; 0.25 / 0.28 / 0.99 & 0.96; 0.00 / 0.00 / 0.76 \\
-Reality Check (SPA$_c$) $p$ vs B\&H: mean / vol.-matched & 1.00 / 0.70 (1.00 / 0.44) & 0.37 / 0.37 (0.38 / 0.03) \\
+RC $p$ (SPA$_c$ $p$) vs B\&H: mean / vol.-matched & 1.00 / 0.70 (1.00 / 0.44) & 0.37 / 0.37 (0.38 / 0.03) \\
 Walk-forward OOS Sharpe: best / equal / Hedge / B\&H & 0.20 / 0.72 / 0.54--0.70 / 0.65 & $-0.59$ / 0.07 / 0.51--0.60 / 0.34 \\
 \quad same, on panels of today's survivors only & 0.33 / 0.66 / 0.52--0.68 / 0.72 & 0.09 / 0.49 / 0.41--0.97 / 0.91 \\
 \bottomrule
@@ -334,7 +336,7 @@ Walk-forward OOS Sharpe: best / equal / Hedge / B\&H & 0.20 / 0.72 / 0.54--0.70 
 \caption{Overfitting statistics on the survivorship-free panels (jobs 25819/25776; $S=16$, 5\,bp); last
 row: panels of Yahoo's surviving S\&P\,500 members and 10 hand-picked coins (jobs 25694/25695). Bands:
 200 block bootstraps, raw and demeaned. $\hat N=\bar\rho+(1-\bar\rho)M$ = 714 / 762; PR: participation
-ratio, 3.2 / 3.6. B\&H: buy-and-hold of the universe.}
+ratio, 3.2 / 3.6. RC: White's Reality Check; SPA$_c$: Hansen's test. B\&H: buy-and-hold of the universe.}
 \label{tab:science}
 \end{table}
 \noindent Selecting the best single asset\,\x\,strategy in-sample lands below the OOS median in 46\%
@@ -377,12 +379,9 @@ remaining loss is L1/L2 refill traffic from strided reads, which a layout change
 gain came from the algorithm (O(1) windows), not from more cores; one GPU adds 24\x. Communication only matters for
 the CSCV, mostly through load balance and the network path; after all optimizations the CSCV is the
 bottleneck. \textbf{Lessons}: measure the network before blaming it; two phases need two
-decompositions; read the compiler's mapping report; bit-reproducibility needs a fixed summation order
-and no FMA contraction. \textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid. \textbf{Next}: multi-GPU sweeps, a GPU CSCV, MareNostrum\,5.
-
-\paragraph{Reproducibility.} At tag \texttt{v1.0}, \texttt{REPRODUCE.md} gives the command and job
-behind every figure and table; result JSONs record commit, compiler, flags, modules, Slurm variables
-and hashes; a fresh clone reproduced them bit for bit.
+decompositions; read the compiler's mapping report; bit-reproducibility needs a fixed summation order. \textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid.
+\textbf{Next}: multi-GPU sweeps, a GPU CSCV, MareNostrum\,5. \textbf{Reproducibility}: tag
+\texttt{v1.0}; \texttt{REPRODUCE.md} maps every figure to its job; a fresh clone reproduced the results.
 
 % ------------------------------------------------------------------------------------------------
 \newpage
@@ -436,6 +435,9 @@ Porting, debugging, failed runs & & & 50 GPP / 15 ACC \\
 set \x\ one cost level \x\ one execution mode; 4 \x\ 5 \x\ 2 = 40). Scaling studies, not production,
 dominate the request.}
 \end{table}
+
+\noindent Production runs: a sweep on 8 GPP nodes takes about 4\,min of wall time (the intraday one) or
+2\,min on one ACC node; the US asset-level CSCV at $S=20$ about 1\,min on 16 GPP nodes.
 
 \paragraph{Memory, storage and data.} The dense intraday panel ($4.7\cdot10^6$ minutes \x\ 757 pairs,
 float32 + mask) is 18\,GB: it fits in every GPP node and in one H100. The per-variant minute returns

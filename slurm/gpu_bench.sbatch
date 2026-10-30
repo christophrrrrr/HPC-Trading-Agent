@@ -13,6 +13,8 @@
 #SBATCH --output=results/logs/%x_%j.out
 #SBATCH --time=01:00:00
 #SBATCH --nodes=1
+#SBATCH --partition=gpu
+#SBATCH --gres=gpu:1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=48G

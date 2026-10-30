@@ -8,7 +8,7 @@ Sources: probe jobs 25424 (julia) and 25426 (haskell), `probe_login.txt`, `sacct
 - Access goes through the course SSH gateway to the login node **`rust`** (see the course
   instructions). The helper scripts in `tools/` reach the cluster through the command in `$HPCTA_SSH`
   (default `ssh scitech`, an alias in your own `~/.ssh/config`).
-- `rust`: 4 vCPU VM, 31 GB RAM, Debian 13. Build there, but run nothing heavy.
+- `rust`: 4 vCPU VM, 31 GB RAM, Debian 13. Login only: builds run in `slurm/build.sbatch` (EESSI serves a per-CPU stack; binaries built on the VM fail on the compute nodes).
 - `/home`: 30 TB NFS (ZFS), shared, 23 TB free. No per-user quota visible. **Professor's rule: keep
   large datasets on our own machine.**
 - Internet works from both the login and compute nodes (pypi reachable).

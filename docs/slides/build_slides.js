@@ -114,8 +114,8 @@ steps.forEach(([h, d], i) => {
 });
 // CSCV diagnostic (US stocks, 12,870 splits): histogram of lambda = logit of the IS-best's OOS rank;
 // lambda <= 0 means the in-sample winner is below the OOS median (results/real/us_eodhd_pit_top500/julia_25819/cscv_*_splits.csv)
-const lamBins = ["-3", "-2.5", "-2", "-1.5", "-1", "-0.5", "0", "0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5",
-  "5", "5.5", "6", "6.5", "7"];
+const lamBins = ["-3", "", "-2", "", "-1", "", "0", "", "1", "", "2", "", "3", "", "4", "",
+  "5", "", "6", "", "7"];
 s.addChart(pres.charts.BAR, [
   { name: "best stock × strategy: PBO 0.46 (0.15 if well sampled)", labels: lamBins,
     values: [28, 287, 200, 1449, 267, 3695, 78, 438, 9, 3426, 23, 128, 0, 0, 413, 967, 186, 366, 617, 284, 9] },
@@ -124,7 +124,7 @@ s.addChart(pres.charts.BAR, [
 ], { x: 5.6, y: 1.15, w: 3.9, h: 3.0, barDir: "col", barGrouping: "clustered", barGapWidthPct: 20,
   chartColors: [K.accent3, K.accent2], showTitle: true, title: "Where the in-sample winner ranks OOS",
   titleFontSize: 11, titleColor: K.dk1, titleFontFace: "+mn-lt", showLegend: true, legendPos: "b", legendFontSize: 9,
-  legendFontFace: "+mn-lt", legendColor: K.dk1, catAxisTitle: "λ: left of 0 = below the OOS median (overfit)",
+  legendFontFace: "+mn-lt", legendColor: K.dk1, catAxisTitle: "λ = where the in-sample winner lands out of sample; PBO = share left of 0",
   showCatAxisTitle: true, catAxisTitleFontSize: 9, catAxisTitleColor: K.accent4, catAxisLabelColor: K.accent4,
   valAxisLabelColor: K.accent4, catAxisLabelFontSize: 8, valAxisLabelFontSize: 8, catAxisLabelFontFace: "+mn-lt",
   valAxisLabelFontFace: "+mn-lt", catAxisLabelFrequency: 2, valGridLine: { color: K.lt2, size: 0.75 },
@@ -140,7 +140,7 @@ s.addNotes("Every strategy has parameters. Test enough combinations and one alwa
   "CSCV over 918 thousand candidates, and walk-forward agents. On US stocks, picking the best stock-strategy " +
   "pair is overfit 46% of the time (red), and much of that is noise: stocks that are in the universe for " +
   "only a few days produce absurd in-sample Sharpe ratios. Restricting to well-sampled stocks gives 0.15. " +
-  "Picking the best strategy portfolio: 13% (teal). The best backtest keeps a fifth of its Sharpe ratio, in " +
+  "Picking the best strategy portfolio: 13% (teal). The best backtest keeps a seventh of its Sharpe ratio, in " +
   "line with published live-vs-backtest studies.");
 
 // ---------------------------------------------------------------- 3. architecture & technologies
@@ -179,25 +179,25 @@ s.addNotes("One per-variant kernel, validated bit for bit against a NumPy refere
 // ---------------------------------------------------------------- 4. performance & scaling
 pres.addSection({ title: "Performance and scaling" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Performance and scaling" });
-s.addText("29× on 32 cores, then 24× more on one GPU", { placeholder: "title" });
+s.addText("29× on 32 cores, 130× with a better algorithm, 24× more on a GPU", { placeholder: "title" });
 const threads = ["1", "2", "4", "8", "16", "32"];
 s.addChart(pres.charts.LINE, [
   { name: "ideal", labels: threads, values: [1, 2, 4, 8, 16, 32] },
-  { name: "julia, dynamic", labels: threads, values: [1.00, 2.00, 3.97, 7.88, 15.41, 29.13] },
-  { name: "haskell, dynamic", labels: threads, values: [1.00, 2.00, 3.94, 7.74, 15.20, 29.49] },
-  { name: "julia, static (default)", labels: threads, values: [1.00, 1.95, 3.02, 5.27, 9.25, 13.68] },
+  { name: "node A (Zen 5c), dynamic", labels: threads, values: [1.00, 2.00, 3.97, 7.88, 15.41, 29.13] },
+  { name: "node B (Zen 5), dynamic", labels: threads, values: [1.00, 2.00, 3.94, 7.74, 15.20, 29.49] },
+  { name: "node A, static (default)", labels: threads, values: [1.00, 1.95, 3.02, 5.27, 9.25, 13.68] },
 ], { x: 0.5, y: 1.15, w: 5.6, h: 3.85, chartColors: [K.accent4, K.accent2, K.dk2, K.accent3],
   lineSize: 2, lineDataSymbol: "circle", lineDataSymbolSize: 6,
-  showTitle: true, title: "OpenMP speedup over the serial engine", titleFontSize: 12, titleColor: K.dk1, titleFontFace: "+mn-lt",
+  showTitle: true, title: "OpenMP speedup over the serial engine, two SciTech nodes", titleFontSize: 12, titleColor: K.dk1, titleFontFace: "+mn-lt",
   showLegend: true, legendPos: "b", legendFontSize: 10, legendFontFace: "+mn-lt", legendColor: K.dk1,
   catAxisTitle: "threads (= cores)", showCatAxisTitle: true, catAxisTitleFontSize: 10, catAxisTitleColor: K.accent4,
-  valAxisTitle: "speedup (log scale)", showValAxisTitle: true, valAxisTitleFontSize: 10, valAxisTitleColor: K.accent4,
+  valAxisTitle: "speedup", showValAxisTitle: true, valAxisTitleFontSize: 10, valAxisTitleColor: K.accent4,
   catAxisLabelColor: K.accent4, valAxisLabelColor: K.accent4, catAxisLabelFontSize: 10, valAxisLabelFontSize: 10,
-  catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", valAxisLogScaleBase: 2, valAxisMinVal: 1,
-  valAxisMaxVal: 32,
+  catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", valAxisMinVal: 0, valAxisMaxVal: 48,
+  valAxisMajorUnit: 8,
   valGridLine: { color: K.lt2, size: 0.75 }, catGridLine: { style: "none" }, objectName: "Strong scaling chart" });
 stat(s, "29×", "on 32 cores, 91–92% efficiency; static scheduling stalls at 14× (load imbalance)", 6.5, 1.15, 3.0, "OMP");
-stat(s, "27×", "distributed CSCV with MPI: 134 s → 5 s; two nodes as fast as one", 6.5, 2.45, 3.0, "MPI");
+stat(s, "27×", "distributed CSCV with MPI: 134 s → 5 s; the sweep on two nodes as fast as on one", 6.5, 2.45, 3.0, "MPI");
 stat(s, "0.08 s", "whole sweep on one GPU incl. transfers: 24× the 32-core CPU, same PBO", 6.5, 3.75, 3.0, "GPU");
 s.addNotes("Strong scaling on both nodes: 29 times on 32 cores with dynamic scheduling. The red line is the default " +
   "static schedule: strategies differ 26 times in cost, so some threads get all the expensive ones. MPI matches " +
@@ -212,7 +212,7 @@ s.addText("Bottlenecks → fixes: 242 s down to 0.08 s", { placeholder: "title" 
 s.addChart(pres.charts.BAR, [{
   name: "time per sweep (s)",
   // values sit in the category labels: data labels on a log axis are misplaced by some renderers
-  labels: ["serial, naive: 242.5 s", "32 cores, static: 17.5 s", "32 cores, dynamic: 8.1 s",
+  labels: ["serial, naive: 242.5 s", "32 cores, static: 17.5 s", "32 cores, dynamic: 8.1–8.3 s",
     "+ asset-major layout: 7.35 s", "+ O(1) windows: 1.86 s", "GPU, CUDA float32: 0.077 s"],
   values: [242.5, 17.5, 8.10, 7.35, 1.86, 0.077],
 }], { x: 0.5, y: 1.15, w: 5.4, h: 3.85, barDir: "bar", catAxisOrientation: "maxMin", valAxisLogScaleBase: 10,
@@ -238,10 +238,9 @@ fixes.forEach(([h, d], i) => {
 s.addChart(pres.charts.BAR, [
   { name: "sweep", labels: ["synthetic, naive", "stocks, O(1)"], values: [8.83, 1.15] },
   { name: "CSCV compute", labels: ["synthetic, naive", "stocks, O(1)"], values: [5.80, 3.17] },
-  { name: "CSCV comm.", labels: ["synthetic, naive", "stocks, O(1)"], values: [0.21, 0.15] },
-  { name: "load + gather", labels: ["synthetic, naive", "stocks, O(1)"], values: [0.07, 0.20] },
+  { name: "other (comm., load, gather)", labels: ["synthetic, naive", "stocks, O(1)"], values: [0.28, 0.35] },
 ], { x: 6.1, y: 3.5, w: 3.4, h: 1.55, barDir: "bar", barGrouping: "stacked", catAxisOrientation: "maxMin",
-  chartColors: [K.dk2, K.accent3, K.accent1, K.accent4], barGapWidthPct: 40,
+  chartColors: [K.dk2, K.accent3, K.accent4], barGapWidthPct: 40,
   showTitle: true, title: "Next bottleneck: CSCV is 71% of a run", titleFontSize: 11, titleColor: K.dk1,
   titleFontFace: "+mn-lt", showLegend: true, legendPos: "b", legendFontSize: 8, legendFontFace: "+mn-lt",
   legendColor: K.dk1, catAxisLabelColor: K.dk1, valAxisLabelColor: K.accent4, catAxisLabelFontSize: 9,
@@ -263,7 +262,7 @@ const lessons = [
   ["Measure before blaming", "the network was a wrong path, not slow hardware"],
   ["Decompose per phase", "the sweep balances time, the CSCV balances counts"],
   ["Read the compiler", "one OpenACC loop mapping cost 38×"],
-  ["Test the claims", "survivorship-free data: no rule beats buy-and-hold; survivors-only crypto: −47% → +3,100%"],
+  ["Test the claims", "survivorship-free data: no rule beats buy-and-hold in mean return; survivors-only crypto: −47% → +3,142%"],
 ];
 lessons.forEach(([h, d], i) => {
   const y = 1.2 + i * 0.95;
@@ -280,7 +279,7 @@ s.addChart(pres.charts.BAR, [{
     "production + robustness", "strong scaling"],
   values: [190, 50, 50, 42, 21],
 }], { x: 3.65, y: 1.15, w: 3.15, h: 3.85, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [K.accent2],
-  barGapWidthPct: 50, showTitle: true, title: "Where 353 CPU node-hours go", titleFontSize: 11, titleColor: K.lt1,
+  barGapWidthPct: 50, showTitle: true, title: "Where 353 CPU node-hours go (+13% margin → 400)", titleFontSize: 11, titleColor: K.lt1,
   titleFontFace: "+mn-lt", showLegend: false, showValue: true, dataLabelColor: K.lt1, dataLabelFontSize: 9,
   catAxisLabelColor: K.lt2, valAxisLabelColor: K.lt2, catAxisLabelFontSize: 9, valAxisLabelFontSize: 9,
   catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", valAxisMinVal: 0, valAxisMaxVal: 220,
@@ -301,8 +300,8 @@ s.addText([
   isTextBox: true, objectName: "EuroHPC scope" });
 s.addNotes("Lessons: measure before blaming the network; a two-phase pipeline needs two data decompositions; " +
   "read the compiler's mapping report, one OpenACC directive cost 38 times; and test your claims: on " +
-  "survivorship-free data a Reality Check over all 918 variants finds none that beats buy-and-hold, and the " +
-  "same crypto universe built from today's survivors turns a 47% loss into a 3,100% gain. On MareNostrum 5 " +
+  "survivorship-free data a Reality Check over all 918 variants finds none that beats buy-and-hold in mean return, and the " +
+  "same crypto universe built from today's survivors turns a 47% loss into a 3,142% gain. On MareNostrum 5 " +
   "we would run wider equity universes, minute-level " +
   "crypto and larger grids, and test scaling to 64 nodes: 400 CPU and 80 GPU node-hours, derived from the " +
   "throughput we measured; the chart shows that scaling studies, not production, are most of it. Thank you.");

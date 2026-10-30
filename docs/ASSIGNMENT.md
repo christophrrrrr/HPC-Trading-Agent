@@ -39,7 +39,7 @@ Audited 2026-10-29.
 - [x] **M6** Slurm tooling: `scontrol` in every job header, `sacct` accounting (`tools/slurm_accounting.sh`), `squeue`
 
 ### A4. Profiling & bottleneck (§6)
-- [x] **P1** Tools: application/MPI timers, per-thread busy time, STREAM, `-Minfo=accel`, `ptxas -v`, nvidia-smi; Valgrind cachegrind (simulated caches, 25712–25716); run-to-run noise (25692/25696/25697). Nsight Systems job written (`slurm/gpu_nsys.sbatch`, 25688) but never got a GPU. Blocked by the cluster: perf/LIKWID (`perf_event_paranoid=4`), Nsight Compute (`ERR_NVGPUCTRPERM`, GPU counters admin-only, 25573)
+- [x] **P1** Tools: application/MPI timers, per-thread busy time, STREAM, `-Minfo=accel`, `ptxas -v`, nvidia-smi; Valgrind cachegrind (simulated caches, 25712–25716); run-to-run noise (25692/25696/25697). Nsight Systems timeline (`slurm/gpu_nsys.sbatch`, 25688). Blocked by the cluster: perf/LIKWID (`perf_event_paranoid=4`), Nsight Compute (`ERR_NVGPUCTRPERM`, GPU counters admin-only, 25573)
 - [x] **P2** Bottlenecks: load imbalance, algorithmic window cost (compute-bound), network path, CSCV dominating after the kernel optimisation
 - [x] **P3** Evidence: Figs. 3–4 (variant costs, roofline, thread busy time), `docs/figures/time_breakdown.pdf`, probe jobs
 

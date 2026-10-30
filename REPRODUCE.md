@@ -13,6 +13,7 @@ git clone https://github.com/christophrrrrr/HPC-Trading-Agent.git ~/hpcta && cd 
 sbatch slurm/build.sbatch                          # builds on a compute node (EESSI serves per-CPU stacks)
 sbatch --dependency=afterok:<build> slurm/tests.sbatch   # C++ golden test + full pytest incl. C++/MPI oracles
 sbatch --dependency=afterok:<build> slurm/repro_check.sbatch   # prints REPRODUCED: results hash + PBO bit for bit
+# our fresh-clone run: build 25576 (log stayed in the throw-away clone), tests 25577, repro-check 25578 (logs in results/logs/)
 ```
 
 Verified from a fresh clone on 2026-10-29 (jobs 25576 build, 25577 tests: 19 + 78 passed, 25578
@@ -105,6 +106,8 @@ python tools/binance_symbols.py --out data/manifests/binance_usdt_spot_symbols.t
 python -m hpcta data-fetch --source binance --raw data/raw/binance_1d_all --interval 1d --start 2017-08 \
   --symbols @data/manifests/binance_usdt_spot_symbols.txt
 python -m hpcta crypto-candidates --raw data/raw/binance_1d_all --top 10 --since 2018-01-01 --out data/manifests/crypto_top10_candidates.txt
+python -m hpcta crypto-candidates --raw data/raw/binance_1d_all --top 20 --since 2023-01-01 --out data/manifests/crypto_top20_since2023_candidates.txt
+sort -u data/manifests/crypto_top10_candidates.txt data/manifests/crypto_top20_since2023_candidates.txt > data/manifests/crypto_hourly_candidates.txt
 python -m hpcta data-fetch --source binance --raw data/raw/binance_1h_pit --interval 1h --start 2018-01 \
   --symbols @data/manifests/crypto_hourly_candidates.txt
 python -m hpcta data-build --raw data/raw/binance_1h_pit --kind crypto --top 10 --lookback 720 --min-obs 360 --start 2018-01-01 \
@@ -119,7 +122,8 @@ python -m hpcta data-fetch --source binance --raw data/raw/binance_1h --interval
   --symbols BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,ADAUSDT,DOGEUSDT,LTCUSDT,LINKUSDT,AVAXUSDT
 python -m hpcta data-build --raw data/raw/binance_1h --kind crypto --top 0 --start 2018-01-01 \
   --name crypto10_binance_1h --out data/processed/crypto10_binance_1h.h5 --report data/manifests/crypto10_binance_1h.json
-tools/upload_dataset.sh data/processed/us_yahoo_sp500hist_top500.h5      # the job deletes it afterwards
+for d in us_eodhd_pit_top500 crypto_top10_pit_binance_1h us_yahoo_sp500hist_top500 crypto10_binance_1h; do
+  tools/upload_dataset.sh data/processed/$d.h5; done       # KEEP=1 jobs leave the upload in place, others delete it
 # on the cluster
 # sweep, CSCV (asset + portfolio), agents with bootstrap tests, robustness (Table 5): 25819 (stocks) / 25776 (crypto)
 DATASET=us_eodhd_pit_top500 KERNEL=fast KEEP=1 sbatch --export=ALL -w julia --mem=96G slurm/real_data.sbatch
@@ -154,7 +158,7 @@ sbatch -p gpu --gres=gpu:1 -w julia slurm/gpu_bench.sbatch     # RTX PRO 6000 Bl
 sbatch -p gpu --gres=gpu:1 -w haskell slurm/gpu_bench.sbatch   # RTX 6000 Ada: 25537 (OpenACC before the mapping fix), 25557
 # both build the CUDA and OpenACC engines inside their toolchains and compare with the CPU reference
 sbatch -p gpu --gres=gpu:1 -w julia slurm/gpu_profile.sbatch   # problem sizes (Fig. 3) + Nsight Compute attempt: 25573
-sbatch -p gpu --gres=gpu:1 -w haskell slurm/gpu_nsys.sbatch    # Nsight Systems timeline: NSYS_JOB
+sbatch -p gpu --gres=gpu:1 -w haskell slurm/gpu_nsys.sbatch    # Nsight Systems timeline: 25688
 python tools/plot_extra.py --only gpu_comparison gpu_sizes     # Figs. A1 and 3
 ```
 
