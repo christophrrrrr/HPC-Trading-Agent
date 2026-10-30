@@ -1,0 +1,890 @@
+{
+ "name": "crypto_top10_pit_binance_1h",
+ "out": "data/processed/crypto_top10_pit_binance_1h.h5",
+ "raw": "data/raw/binance_1h_pit",
+ "sha256": "3a2c3256a631ac45c0d6356bce5f2366041c8f548ea7f165678f973baeb24cb1",
+ "attrs": {
+  "name": "crypto_top10_pit_binance_1h",
+  "source": "binance",
+  "periods_per_year": 8760.0,
+  "created": "2026-10-30",
+  "generator": "{\"builder\": \"hpcta.data.build\", \"start\": \"2018-01-01\", \"end\": \"2026-10-01\", \"top\": 10, \"lookback\": 720, \"min_obs\": 360, \"min_price\": 0.0, \"equity_calendar\": false, \"max_gap\": 10}",
+  "forward_filled_bars": 636,
+  "candidate_symbols": 157,
+  "survivorship_biased": false,
+  "clipped_to_sp500": false
+ },
+ "T": 76656,
+ "A": 94,
+ "candidates": 157,
+ "first": "2018-01-01",
+ "last": "2026-09-30",
+ "forward_filled_bars": 636,
+ "members_min": 1,
+ "members_max": 10,
+ "rebalances": [
+  {
+   "rank_bar": 742,
+   "time": 1517439600,
+   "eligible": 6,
+   "members": 6,
+   "cutoff_dollar_volume": 334239.34951315
+  },
+  {
+   "rank_bar": 1468,
+   "time": 1519858800,
+   "eligible": 6,
+   "members": 6,
+   "cutoff_dollar_volume": 336915.88616829994
+  },
+  {
+   "rank_bar": 2212,
+   "time": 1522537200,
+   "eligible": 6,
+   "members": 6,
+   "cutoff_dollar_volume": 210507.31726570003
+  },
+  {
+   "rank_bar": 2932,
+   "time": 1525129200,
+   "eligible": 7,
+   "members": 7,
+   "cutoff_dollar_volume": 95114.104345
+  },
+  {
+   "rank_bar": 3676,
+   "time": 1527807600,
+   "eligible": 9,
+   "members": 9,
+   "cutoff_dollar_volume": 92244.715181
+  },
+  {
+   "rank_bar": 4395,
+   "time": 1530399600,
+   "eligible": 14,
+   "members": 10,
+   "cutoff_dollar_volume": 460148.2687587
+  },
+  {
+   "rank_bar": 5132,
+   "time": 1533078000,
+   "eligible": 14,
+   "members": 10,
+   "cutoff_dollar_volume": 550905.7702285
+  },
+  {
+   "rank_bar": 5876,
+   "time": 1535756400,
+   "eligible": 15,
+   "members": 10,
+   "cutoff_dollar_volume": 489744.7109075
+  },
+  {
+   "rank_bar": 6596,
+   "time": 1538348400,
+   "eligible": 15,
+   "members": 10,
+   "cutoff_dollar_volume": 505740.209279
+  },
+  {
+   "rank_bar": 7337,
+   "time": 1541026800,
+   "eligible": 15,
+   "members": 10,
+   "cutoff_dollar_volume": 299454.37739449996
+  },
+  {
+   "rank_bar": 8050,
+   "time": 1543618800,
+   "eligible": 14,
+   "members": 10,
+   "cutoff_dollar_volume": 160640.154903
+  },
+  {
+   "rank_bar": 8794,
+   "time": 1546297200,
+   "eligible": 16,
+   "members": 10,
+   "cutoff_dollar_volume": 189881.4841845
+  },
+  {
+   "rank_bar": 9538,
+   "time": 1548975600,
+   "eligible": 17,
+   "members": 10,
+   "cutoff_dollar_volume": 143053.4790407
+  },
+  {
+   "rank_bar": 10210,
+   "time": 1551394800,
+   "eligible": 18,
+   "members": 10,
+   "cutoff_dollar_volume": 159652.3774245
+  },
+  {
+   "rank_bar": 10948,
+   "time": 1554073200,
+   "eligible": 20,
+   "members": 10,
+   "cutoff_dollar_volume": 205159.1150544
+  },
+  {
+   "rank_bar": 11668,
+   "time": 1556665200,
+   "eligible": 22,
+   "members": 10,
+   "cutoff_dollar_volume": 375410.5783285
+  },
+  {
+   "rank_bar": 12402,
+   "time": 1559343600,
+   "eligible": 25,
+   "members": 10,
+   "cutoff_dollar_volume": 600635.419984
+  },
+  {
+   "rank_bar": 13122,
+   "time": 1561935600,
+   "eligible": 26,
+   "members": 10,
+   "cutoff_dollar_volume": 511137.34173700004
+  },
+  {
+   "rank_bar": 13866,
+   "time": 1564614000,
+   "eligible": 27,
+   "members": 10,
+   "cutoff_dollar_volume": 216734.0874025
+  },
+  {
+   "rank_bar": 14602,
+   "time": 1567292400,
+   "eligible": 28,
+   "members": 10,
+   "cutoff_dollar_volume": 156167.69897899998
+  },
+  {
+   "rank_bar": 15322,
+   "time": 1569884400,
+   "eligible": 29,
+   "members": 10,
+   "cutoff_dollar_volume": 210999.41366815002
+  },
+  {
+   "rank_bar": 16066,
+   "time": 1572562800,
+   "eligible": 31,
+   "members": 10,
+   "cutoff_dollar_volume": 187251.0061905
+  },
+  {
+   "rank_bar": 16782,
+   "time": 1575154800,
+   "eligible": 31,
+   "members": 10,
+   "cutoff_dollar_volume": 190521.4899365
+  },
+  {
+   "rank_bar": 17526,
+   "time": 1577833200,
+   "eligible": 32,
+   "members": 10,
+   "cutoff_dollar_volume": 228863.914513
+  },
+  {
+   "rank_bar": 18270,
+   "time": 1580511600,
+   "eligible": 33,
+   "members": 10,
+   "cutoff_dollar_volume": 571802.588432
+  },
+  {
+   "rank_bar": 18960,
+   "time": 1583017200,
+   "eligible": 33,
+   "members": 10,
+   "cutoff_dollar_volume": 843412.392612
+  },
+  {
+   "rank_bar": 19703,
+   "time": 1585695600,
+   "eligible": 33,
+   "members": 10,
+   "cutoff_dollar_volume": 725493.6939915
+  },
+  {
+   "rank_bar": 20421,
+   "time": 1588287600,
+   "eligible": 33,
+   "members": 10,
+   "cutoff_dollar_volume": 345652.221503
+  },
+  {
+   "rank_bar": 21165,
+   "time": 1590966000,
+   "eligible": 33,
+   "members": 10,
+   "cutoff_dollar_volume": 483851.4357085
+  },
+  {
+   "rank_bar": 21882,
+   "time": 1593558000,
+   "eligible": 33,
+   "members": 10,
+   "cutoff_dollar_volume": 467345.423196
+  },
+  {
+   "rank_bar": 22626,
+   "time": 1596236400,
+   "eligible": 35,
+   "members": 10,
+   "cutoff_dollar_volume": 691681.978212
+  },
+  {
+   "rank_bar": 23370,
+   "time": 1598914800,
+   "eligible": 43,
+   "members": 10,
+   "cutoff_dollar_volume": 1367625.8630975
+  },
+  {
+   "rank_bar": 24090,
+   "time": 1601506800,
+   "eligible": 49,
+   "members": 10,
+   "cutoff_dollar_volume": 1339843.7414245
+  },
+  {
+   "rank_bar": 24834,
+   "time": 1604185200,
+   "eligible": 54,
+   "members": 10,
+   "cutoff_dollar_volume": 822513.1467204001
+  },
+  {
+   "rank_bar": 25553,
+   "time": 1606777200,
+   "eligible": 56,
+   "members": 10,
+   "cutoff_dollar_volume": 1595629.7800175
+  },
+  {
+   "rank_bar": 26293,
+   "time": 1609455600,
+   "eligible": 56,
+   "members": 10,
+   "cutoff_dollar_volume": 1710538.72908782
+  },
+  {
+   "rank_bar": 27037,
+   "time": 1612134000,
+   "eligible": 58,
+   "members": 10,
+   "cutoff_dollar_volume": 4906988.826537
+  },
+  {
+   "rank_bar": 27708,
+   "time": 1614553200,
+   "eligible": 58,
+   "members": 10,
+   "cutoff_dollar_volume": 6745719.39826965
+  },
+  {
+   "rank_bar": 28451,
+   "time": 1617231600,
+   "eligible": 60,
+   "members": 10,
+   "cutoff_dollar_volume": 5894694.4356345
+  },
+  {
+   "rank_bar": 29166,
+   "time": 1619823600,
+   "eligible": 63,
+   "members": 10,
+   "cutoff_dollar_volume": 16768146.602210501
+  },
+  {
+   "rank_bar": 29910,
+   "time": 1622502000,
+   "eligible": 65,
+   "members": 10,
+   "cutoff_dollar_volume": 21256096.2183575
+  },
+  {
+   "rank_bar": 30630,
+   "time": 1625094000,
+   "eligible": 66,
+   "members": 10,
+   "cutoff_dollar_volume": 6678023.9009535
+  },
+  {
+   "rank_bar": 31374,
+   "time": 1627772400,
+   "eligible": 66,
+   "members": 10,
+   "cutoff_dollar_volume": 4769724.8753105
+  },
+  {
+   "rank_bar": 32114,
+   "time": 1630450800,
+   "eligible": 67,
+   "members": 10,
+   "cutoff_dollar_volume": 8347728.843643999
+  },
+  {
+   "rank_bar": 32832,
+   "time": 1633042800,
+   "eligible": 69,
+   "members": 10,
+   "cutoff_dollar_volume": 11646223.101699999
+  },
+  {
+   "rank_bar": 33576,
+   "time": 1635721200,
+   "eligible": 70,
+   "members": 10,
+   "cutoff_dollar_volume": 10294247.025249999
+  },
+  {
+   "rank_bar": 34296,
+   "time": 1638313200,
+   "eligible": 71,
+   "members": 10,
+   "cutoff_dollar_volume": 14466145.345649999
+  },
+  {
+   "rank_bar": 35040,
+   "time": 1640991600,
+   "eligible": 72,
+   "members": 10,
+   "cutoff_dollar_volume": 10635638.3517
+  },
+  {
+   "rank_bar": 35784,
+   "time": 1643670000,
+   "eligible": 72,
+   "members": 10,
+   "cutoff_dollar_volume": 7315575.97275
+  },
+  {
+   "rank_bar": 36456,
+   "time": 1646089200,
+   "eligible": 72,
+   "members": 10,
+   "cutoff_dollar_volume": 6783253.71835
+  },
+  {
+   "rank_bar": 37200,
+   "time": 1648767600,
+   "eligible": 73,
+   "members": 10,
+   "cutoff_dollar_volume": 5681838.599835
+  },
+  {
+   "rank_bar": 37920,
+   "time": 1651359600,
+   "eligible": 74,
+   "members": 10,
+   "cutoff_dollar_volume": 5841088.58545
+  },
+  {
+   "rank_bar": 38664,
+   "time": 1654038000,
+   "eligible": 74,
+   "members": 10,
+   "cutoff_dollar_volume": 4541158.18022
+  },
+  {
+   "rank_bar": 39384,
+   "time": 1656630000,
+   "eligible": 76,
+   "members": 10,
+   "cutoff_dollar_volume": 2513060.409105
+  },
+  {
+   "rank_bar": 40128,
+   "time": 1659308400,
+   "eligible": 76,
+   "members": 10,
+   "cutoff_dollar_volume": 2047948.6064415001
+  },
+  {
+   "rank_bar": 40872,
+   "time": 1661986800,
+   "eligible": 76,
+   "members": 10,
+   "cutoff_dollar_volume": 2306691.3305
+  },
+  {
+   "rank_bar": 41592,
+   "time": 1664578800,
+   "eligible": 77,
+   "members": 10,
+   "cutoff_dollar_volume": 2331836.94045
+  },
+  {
+   "rank_bar": 42336,
+   "time": 1667257200,
+   "eligible": 77,
+   "members": 10,
+   "cutoff_dollar_volume": 974360.4502600001
+  },
+  {
+   "rank_bar": 43056,
+   "time": 1669849200,
+   "eligible": 77,
+   "members": 10,
+   "cutoff_dollar_volume": 1950961.629725
+  },
+  {
+   "rank_bar": 43800,
+   "time": 1672527600,
+   "eligible": 79,
+   "members": 10,
+   "cutoff_dollar_volume": 658651.5138300001
+  },
+  {
+   "rank_bar": 44544,
+   "time": 1675206000,
+   "eligible": 80,
+   "members": 10,
+   "cutoff_dollar_volume": 2032645.42763
+  },
+  {
+   "rank_bar": 45216,
+   "time": 1677625200,
+   "eligible": 80,
+   "members": 10,
+   "cutoff_dollar_volume": 2790735.2433350002
+  },
+  {
+   "rank_bar": 45959,
+   "time": 1680303600,
+   "eligible": 81,
+   "members": 10,
+   "cutoff_dollar_volume": 2185587.8641765
+  },
+  {
+   "rank_bar": 46679,
+   "time": 1682895600,
+   "eligible": 85,
+   "members": 10,
+   "cutoff_dollar_volume": 1802845.5613449998
+  },
+  {
+   "rank_bar": 47423,
+   "time": 1685574000,
+   "eligible": 89,
+   "members": 10,
+   "cutoff_dollar_volume": 1628695.7449
+  },
+  {
+   "rank_bar": 48143,
+   "time": 1688166000,
+   "eligible": 89,
+   "members": 10,
+   "cutoff_dollar_volume": 1334084.926505515
+  },
+  {
+   "rank_bar": 48887,
+   "time": 1690844400,
+   "eligible": 89,
+   "members": 10,
+   "cutoff_dollar_volume": 1387482.29172
+  },
+  {
+   "rank_bar": 49631,
+   "time": 1693522800,
+   "eligible": 91,
+   "members": 10,
+   "cutoff_dollar_volume": 909685.1603349999
+  },
+  {
+   "rank_bar": 50351,
+   "time": 1696114800,
+   "eligible": 91,
+   "members": 10,
+   "cutoff_dollar_volume": 733785.86379
+  },
+  {
+   "rank_bar": 51095,
+   "time": 1698793200,
+   "eligible": 92,
+   "members": 10,
+   "cutoff_dollar_volume": 797286.2858249999
+  },
+  {
+   "rank_bar": 51815,
+   "time": 1701385200,
+   "eligible": 95,
+   "members": 10,
+   "cutoff_dollar_volume": 3027496.7935379995
+  },
+  {
+   "rank_bar": 52559,
+   "time": 1704063600,
+   "eligible": 98,
+   "members": 10,
+   "cutoff_dollar_volume": 4211682.6468
+  },
+  {
+   "rank_bar": 53303,
+   "time": 1706742000,
+   "eligible": 100,
+   "members": 10,
+   "cutoff_dollar_volume": 3250240.7601349996
+  },
+  {
+   "rank_bar": 53999,
+   "time": 1709247600,
+   "eligible": 102,
+   "members": 10,
+   "cutoff_dollar_volume": 2830146.751125
+  },
+  {
+   "rank_bar": 54743,
+   "time": 1711926000,
+   "eligible": 104,
+   "members": 10,
+   "cutoff_dollar_volume": 9727449.064328
+  },
+  {
+   "rank_bar": 55463,
+   "time": 1714518000,
+   "eligible": 107,
+   "members": 10,
+   "cutoff_dollar_volume": 6267499.7425715
+  },
+  {
+   "rank_bar": 56207,
+   "time": 1717196400,
+   "eligible": 109,
+   "members": 10,
+   "cutoff_dollar_volume": 4434675.9709965
+  },
+  {
+   "rank_bar": 56927,
+   "time": 1719788400,
+   "eligible": 110,
+   "members": 10,
+   "cutoff_dollar_volume": 3223633.219101635
+  },
+  {
+   "rank_bar": 57671,
+   "time": 1722466800,
+   "eligible": 109,
+   "members": 10,
+   "cutoff_dollar_volume": 2757780.5715893
+  },
+  {
+   "rank_bar": 58415,
+   "time": 1725145200,
+   "eligible": 109,
+   "members": 10,
+   "cutoff_dollar_volume": 2192780.349115
+  },
+  {
+   "rank_bar": 59135,
+   "time": 1727737200,
+   "eligible": 109,
+   "members": 10,
+   "cutoff_dollar_volume": 2651678.0783
+  },
+  {
+   "rank_bar": 59879,
+   "time": 1730415600,
+   "eligible": 112,
+   "members": 10,
+   "cutoff_dollar_volume": 3354428.00835
+  },
+  {
+   "rank_bar": 60599,
+   "time": 1733007600,
+   "eligible": 114,
+   "members": 10,
+   "cutoff_dollar_volume": 10829243.59329
+  },
+  {
+   "rank_bar": 61343,
+   "time": 1735686000,
+   "eligible": 113,
+   "members": 10,
+   "cutoff_dollar_volume": 8787243.67814
+  },
+  {
+   "rank_bar": 62087,
+   "time": 1738364400,
+   "eligible": 116,
+   "members": 10,
+   "cutoff_dollar_volume": 5781908.43544
+  },
+  {
+   "rank_bar": 62759,
+   "time": 1740783600,
+   "eligible": 119,
+   "members": 10,
+   "cutoff_dollar_volume": 6025470.563495
+  },
+  {
+   "rank_bar": 63503,
+   "time": 1743462000,
+   "eligible": 118,
+   "members": 10,
+   "cutoff_dollar_volume": 3955130.90477
+  },
+  {
+   "rank_bar": 64223,
+   "time": 1746054000,
+   "eligible": 121,
+   "members": 10,
+   "cutoff_dollar_volume": 3111091.7188750003
+  },
+  {
+   "rank_bar": 64967,
+   "time": 1748732400,
+   "eligible": 121,
+   "members": 10,
+   "cutoff_dollar_volume": 3922756.998535
+  },
+  {
+   "rank_bar": 65687,
+   "time": 1751324400,
+   "eligible": 121,
+   "members": 10,
+   "cutoff_dollar_volume": 2266119.83603
+  },
+  {
+   "rank_bar": 66431,
+   "time": 1754002800,
+   "eligible": 121,
+   "members": 10,
+   "cutoff_dollar_volume": 5195555.086467626
+  },
+  {
+   "rank_bar": 67175,
+   "time": 1756681200,
+   "eligible": 122,
+   "members": 10,
+   "cutoff_dollar_volume": 5236474.897635
+  },
+  {
+   "rank_bar": 67895,
+   "time": 1759273200,
+   "eligible": 126,
+   "members": 10,
+   "cutoff_dollar_volume": 3744080.3464900004
+  },
+  {
+   "rank_bar": 68639,
+   "time": 1761951600,
+   "eligible": 128,
+   "members": 10,
+   "cutoff_dollar_volume": 4149207.80427
+  },
+  {
+   "rank_bar": 69359,
+   "time": 1764543600,
+   "eligible": 131,
+   "members": 10,
+   "cutoff_dollar_volume": 2850792.5610599997
+  },
+  {
+   "rank_bar": 70103,
+   "time": 1767222000,
+   "eligible": 132,
+   "members": 10,
+   "cutoff_dollar_volume": 1408096.09106
+  },
+  {
+   "rank_bar": 70847,
+   "time": 1769900400,
+   "eligible": 133,
+   "members": 10,
+   "cutoff_dollar_volume": 1956100.6756629096
+  },
+  {
+   "rank_bar": 71519,
+   "time": 1772319600,
+   "eligible": 134,
+   "members": 10,
+   "cutoff_dollar_volume": 1362164.37251106
+  },
+  {
+   "rank_bar": 72263,
+   "time": 1774998000,
+   "eligible": 136,
+   "members": 10,
+   "cutoff_dollar_volume": 1263070.6644350002
+  },
+  {
+   "rank_bar": 72983,
+   "time": 1777590000,
+   "eligible": 134,
+   "members": 10,
+   "cutoff_dollar_volume": 1118507.7651399998
+  },
+  {
+   "rank_bar": 73727,
+   "time": 1780268400,
+   "eligible": 134,
+   "members": 10,
+   "cutoff_dollar_volume": 1378441.447245
+  },
+  {
+   "rank_bar": 74447,
+   "time": 1782860400,
+   "eligible": 133,
+   "members": 10,
+   "cutoff_dollar_volume": 1284756.298035
+  },
+  {
+   "rank_bar": 75191,
+   "time": 1785538800,
+   "eligible": 133,
+   "members": 10,
+   "cutoff_dollar_volume": 665895.8157500001
+  },
+  {
+   "rank_bar": 75935,
+   "time": 1788217200,
+   "eligible": 134,
+   "members": 10,
+   "cutoff_dollar_volume": 722005.5125255
+  }
+ ],
+ "failed_symbols": {},
+ "qc": [
+  {
+   "symbol": "ALTUSDT",
+   "dropped_rows": 0,
+   "split_repairs": [],
+   "extreme_moves": [
+    [
+     1750064400,
+     1.7678909503975768
+    ]
+   ],
+   "stale_runs": []
+  },
+  {
+   "symbol": "CYBERUSDT",
+   "dropped_rows": 0,
+   "split_repairs": [],
+   "extreme_moves": [
+    [
+     1754982000,
+     2.043292357028327
+    ]
+   ],
+   "stale_runs": []
+  },
+  {
+   "symbol": "ETCUSDT",
+   "dropped_rows": 0,
+   "split_repairs": [],
+   "extreme_moves": [],
+   "stale_runs": [
+    [
+     1529974800,
+     11
+    ]
+   ]
+  },
+  {
+   "symbol": "LUNAUSDT",
+   "dropped_rows": 0,
+   "split_repairs": [],
+   "extreme_moves": [
+    [
+     1652274000,
+     3.8342919748014244
+    ],
+    [
+     1652349600,
+     3.35
+    ],
+    [
+     1652389200,
+     0.14798694232861806
+    ],
+    [
+     1652396400,
+     0.13333333333333336
+    ],
+    [
+     1652400000,
+     0.15625
+    ],
+    [
+     1653976800,
+     171115.99999999997
+    ],
+    [
+     1662721200,
+     2.20253164556962
+    ]
+   ],
+   "stale_runs": []
+  },
+  {
+   "symbol": "OGUSDT",
+   "dropped_rows": 0,
+   "split_repairs": [],
+   "extreme_moves": [
+    [
+     1656108000,
+     2.0437454808387563
+    ]
+   ],
+   "stale_runs": []
+  },
+  {
+   "symbol": "OMUSDT",
+   "dropped_rows": 0,
+   "split_repairs": [],
+   "extreme_moves": [
+    [
+     1744567200,
+     0.24099245634704322
+    ]
+   ],
+   "stale_runs": []
+  },
+  {
+   "symbol": "ONTUSDT",
+   "dropped_rows": 0,
+   "split_repairs": [],
+   "extreme_moves": [],
+   "stale_runs": [
+    [
+     1529974800,
+     11
+    ]
+   ]
+  },
+  {
+   "symbol": "SANDUSDT",
+   "dropped_rows": 0,
+   "split_repairs": [],
+   "extreme_moves": [
+    [
+     1611216000,
+     2.00164094149018
+    ]
+   ],
+   "stale_runs": []
+  },
+  {
+   "symbol": "SUSHIUSDT",
+   "dropped_rows": 0,
+   "split_repairs": [],
+   "extreme_moves": [
+    [
+     1599375600,
+     1.848235294117647
+    ]
+   ],
+   "stale_runs": []
+  }
+ ]
+}
