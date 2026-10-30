@@ -246,17 +246,26 @@ def fetch_binance(pairs: list[str], store: RawStore, interval: str = "1h", start
     cache = Path(cache) if cache else store.root / "_zips"
     cache.mkdir(parents=True, exist_ok=True)
 
+    def get(sess, url: str, timeout: int):
+        """GET with retries: the archive answers 429/5xx under load; back off and try again."""
+        for attempt in range(8):
+            r = sess.get(url, timeout=timeout)
+            if r.status_code not in (429, 500, 502, 503, 504):
+                return r
+            time.sleep(min(60, 2 ** attempt))
+        return r
+
     def download(sess, name: str) -> bool:
         """Fetch one monthly zip into the cache (checksum-verified); False if the archive has none."""
         zpath = cache / name
         if zpath.exists():
             return True
         url = f"{BINANCE}/{name.split('-')[0]}/{interval}/{name}"
-        r = sess.get(url, timeout=120)
+        r = get(sess, url, 120)
         if r.status_code == 404:
             return False
         r.raise_for_status()
-        c = sess.get(url + ".CHECKSUM", timeout=60)
+        c = get(sess, url + ".CHECKSUM", 60)
         c.raise_for_status()
         if hashlib.sha256(r.content).hexdigest() != c.text.split()[0]:
             raise RuntimeError(f"checksum mismatch for {name}")
