@@ -1,7 +1,7 @@
 """Figure for the selection agents (report section "Scientific result").
 
-    python tools/plot_agents.py --stocks results/real/us_yahoo_sp500hist_top500/julia_25694/agents.json \
-        --crypto results/real/crypto10_binance_1h/julia_25695/agents.json --out docs/figures
+    python tools/plot_agents.py --stocks results/real/us_eodhd_pit_top500/julia_25819/agents.json \
+        --crypto results/real/crypto_top10_pit_binance_1h/julia_25776/agents.json --out docs/figures
 
 Per data set: OOS Sharpe of every agent configuration with the in-sample Sharpe of what it picked
 (the degradation), and the OOS equity curves of the main agents.

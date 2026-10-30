@@ -1,0 +1,17 @@
+DSR of the best variant (Sharpe 0.74); mean pairwise correlation 0.223
+  N =   918.0 (all variants       ) Var[SR] cross-sectional SR0  0.87/yr  DSR 0.249
+  N =   918.0 (all variants       ) Var[SR] null 1/T        SR0  0.63/yr  DSR 0.713
+  N =   713.5 (N_hat (avg corr)   ) Var[SR] cross-sectional SR0  0.85/yr  DSR 0.282
+  N =   713.5 (N_hat (avg corr)   ) Var[SR] null 1/T        SR0  0.61/yr  DSR 0.737
+  N =     3.2 (participation ratio) Var[SR] cross-sectional SR0  0.24/yr  DSR 0.994
+  N =     3.2 (participation ratio) Var[SR] null 1/T        SR0  0.17/yr  DSR 0.998
+Reality Check / SPA, best of 918 variants (circular blocks of 21 bars, 2000 resamples):
+  vs_buy_hold              variants with higher mean    0  best t -1.48  RC p 0.998  SPA_c p 1.000  SPA_l p 1.000
+  vs_buy_hold_vol_matched  variants with higher mean  224  best t +1.81  RC p 0.699  SPA_c p 0.439  SPA_l p 0.248
+  vs_cash                  variants with higher mean  800  best t +4.45  RC p 0.007  SPA_c p 0.002  SPA_l p 0.002
+portfolio-level PBO 0.126; block bootstrap of the returns: mean 0.114 [0.010, 0.325]; no-skill null (demeaned): mean 0.424 [0.003, 0.894] (200 resamples, 5-95%)
+asset-level PBO by minimum membership share in every block:
+  >=   0%: 2090 assets, 1918620 strategies  PBO 0.460  median SR IS  6.00 OOS  0.15/yr  best absent OOS 22.7%  PBO when present 0.302
+  >=  25%:  145 assets,  133110 strategies  PBO 0.167  median SR IS  1.27 OOS  0.45/yr  best absent OOS 0.0%  PBO when present 0.167
+  >=  50%:  125 assets,  114750 strategies  PBO 0.151  median SR IS  1.26 OOS  0.47/yr  best absent OOS 0.0%  PBO when present 0.151
+  >=  90%:   93 assets,   85374 strategies  PBO 0.124  median SR IS  1.24 OOS  0.48/yr  best absent OOS 0.0%  PBO when present 0.124

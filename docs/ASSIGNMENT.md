@@ -27,7 +27,7 @@ Audited 2026-10-29.
 ### A2. Experiments (§4C)
 - [x] **E1 Baseline**: 1 core / unoptimised: naive serial 242.5 s (25517), Python reference (25428)
 - [x] **E2 Scaling**: threads 1–64 (strong + weak), ranks × threads, 1 vs 2 nodes, CPU vs GPU, block sizes, GPU problem size 10–3,000 assets (25573, `docs/figures/gpu_sizes.pdf`)
-- [x] **E3 Sensitivity**: OpenMP schedules (25448/25451), CSCV batch size, transport, rebalance; application: costs 0–20 bp and CSCV blocks S = 8–20 (25613, rerun 25707 after the Hedge fix; `docs/figures/sensitivity.pdf`); robustness of the overfitting statistics: PBO bootstrap + no-skill null, membership filter, DSR trial counts, Reality Check/SPA (25694/25695)
+- [x] **E3 Sensitivity**: OpenMP schedules (25448/25451), CSCV batch size, transport, rebalance; application: costs 0–20 bp and CSCV blocks S = 8–20 (25820/25821 on the survivorship-free panels; `docs/figures/sensitivity.pdf`); robustness of the overfitting statistics: PBO bootstrap + no-skill null, membership filter, DSR trial counts, Reality Check/SPA (25819/25776); survivorship bias measured by rerunning on survivors-only panels (25694/25695)
 - [x] **E4 Optimization**: before/after table in report §7 (dynamic scheduling, layout, O(1) windows, CSCV sufficient statistics, rebalance, transport, OpenACC mapping)
 
 ### A3. Metrics (§5)

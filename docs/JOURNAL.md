@@ -606,3 +606,30 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   corrected (e.g. GPU transfer share 25–27%, OpenACC ratio only for the float32 kernel, the GPU kernel is
   FP32-bound: the Ada/Blackwell time ratio 1.36 matches their FP32 peak ratio 1.32).
 - Repo: MIT licence, HTTPS clone URL, cluster access details removed, helper scripts take `$HPCTA_SSH`.
+
+### 2026-10-30 — Survivorship-free panels: EODHD stocks and point-in-time crypto            [type: experiment]
+- Context: the Yahoo panel only had today's S&P 500 members (36% of historical tickers missing) and the
+  crypto panel was 10 hand-picked coins. Both are survivorship-biased in the direction that flatters
+  buy-and-hold. Bought one month of EODHD ("All World"; 50,976 US common stocks incl. delisted) and
+  listed every USDT pair in Binance's public archive (757, delisted ones included).
+- Build: NYSE+NASDAQ only (21,846 tickers, 21,316 with prices; OTC/pink excluded), QC excludes 3,429
+  junk series (test tickers, warrants, series with 100+ wild jumps), point-in-time top 500 by trailing
+  60-day dollar volume: 2,090 names over 2000–2026, 76% of them gone by 2026. Crypto: 587 risk assets
+  after removing stablecoins, gold, leveraged and Binance's 2026 tokenized stocks (AAPLB, NVDAB, …);
+  point-in-time top 10 by 30-day quote volume: 94 series incl. BCC, LUNA, FTT. The equity QC rule
+  "> 2 moves of > 75% = reused ticker" had silently dropped LUNA; crypto now keeps real crashes.
+- Results (25819 stocks, 25776 crypto; sensitivity 25820/25821):
+  - Stocks: buy-and-hold Sharpe 0.72 → 0.65 (the year 2000: +34% → −18%); best backtest 0.33 → 0.20;
+    every selecting agent now loses to equal weight *significantly* (best −0.51, p = 0.011); equal weight
+    (0.72) and Hedge (0.70) are indistinguishable from buy-and-hold. Asset-level PBO 0.80 → 0.46 over
+    1.9M candidates (0.12–0.17 well-sampled). Reality Check vs buy-and-hold still p = 1.0.
+  - Crypto: buy-and-hold +3,142% → −47% (Sharpe 0.91 → 0.34, drawdown 95%). Best backtest −0.59 (−98%),
+    equal weight 0.07; Hedge 0.60 is the only positive agent (+0.53 vs equal, p = 0.017).
+  - The residual +2.3%/yr of the stock panel over RSP (2003–) is the volume tilt of a top-500 universe,
+    not missing failures (it was +2.7% with survivors only; the 2000–02 bust is outside RSP's history).
+- Conclusion: every qualitative claim survives; the comparisons with buy-and-hold become trustworthy;
+  the "selection hurts" result becomes significant on stocks. The survivors-only runs are kept as the
+  last row of Table 5: survivorship bias measured end to end with our own pipeline.
+- Failures → fixes: the archive throttled 32 parallel downloads (503) → retry with backoff; the
+  robustness step crashed when no crypto asset was a member in every block → filters with no
+  qualifying asset are skipped.

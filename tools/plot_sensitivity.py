@@ -1,6 +1,6 @@
 """Figure for the sensitivity study (slurm/sensitivity.sbatch, E3).
 
-    python tools/plot_sensitivity.py --dir results/sensitivity --job 25707 --out docs/figures
+    python tools/plot_sensitivity.py --dir results/sensitivity --job 25820 25821 --out docs/figures   # stocks crypto
 
 (a) PBO vs transaction costs at the asset and portfolio level; (b) CSCV wall time vs the number of splits
 C(S, S/2) with the PBO at each S; (c, d) walk-forward agents' OOS Sharpe vs costs, with buy-and-hold.
@@ -27,7 +27,7 @@ plt.rcParams.update({
     "axes.spines.right": False, "legend.frameon": False, "savefig.bbox": "tight", "figure.dpi": 150,
     "axes.axisbelow": True,
 })
-SETS = [("us_yahoo_sp500hist_top500", "stocks"), ("crypto10_binance_1h", "crypto")]
+SETS = [("us_eodhd_pit_top500", "stocks"), ("crypto_top10_pit_binance_1h", "crypto")]
 COSTS, BLOCKS = [0, 5, 10, 20], [8, 12, 16, 20]
 
 
@@ -38,10 +38,11 @@ def cscv(d: Path, cost: int, S: int, level: str) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", type=Path, default=Path("results/sensitivity"))
-    ap.add_argument("--job", required=True)
+    ap.add_argument("--job", nargs="+", required=True, help="one job ID, or one per data set (stocks crypto)")
     ap.add_argument("--out", type=Path, default=Path("docs/figures"))
     a = ap.parse_args()
-    dirs = {short: next((a.dir / ds).glob(f"*_{a.job}")) for ds, short in SETS}
+    jobs = a.job if len(a.job) == len(SETS) else a.job * len(SETS)
+    dirs = {short: next((a.dir / ds).glob(f"*_{job}")) for (ds, short), job in zip(SETS, jobs)}
 
     fig, ax = plt.subplots(2, 2, figsize=(8.6, 6.0))
     # (a) PBO vs costs
@@ -55,7 +56,7 @@ def main() -> None:
     p.set_ylabel("PBO")
     p.set_ylim(0, 1)
     p.set_title("PBO vs costs (S = 16)", loc="left", fontsize=9, color=INK)
-    p.legend(fontsize=7, ncol=2, loc="center right")
+    p.legend(fontsize=7, ncol=2, loc="upper right")
 
     # (b) CSCV cost vs splits
     p = ax[0, 1]

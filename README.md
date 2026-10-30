@@ -22,9 +22,10 @@ Nicolás González Erales, Christoph Rintz.
 | Sweep: 918 variants × 1,000 assets × 5,040 bars (4.6·10⁹ bar updates) | 242.5 s serial → 8.3 s on 32 cores (29×, OpenMP) → 1.86 s with the O(1) kernel (130×) → **0.077 s on one GPU** (CUDA float32, incl. transfers) |
 | Distributed CSCV, 918k strategies × 12,870 splits | 134 s → **4.96 s** on 32 cores (MPI × OpenMP, custom `Allreduce`); 184,756 splits in 52 s |
 | Two nodes (Ethernet) | as fast as one node with dynamic distribution; ob1/TCP instead of UCX: 23 MB/s → 1.17 GB/s |
-| US stocks 2000–2026, best stock × strategy picked in-sample | **PBO 0.80**, but 0.21–0.31 when thinly sampled stocks are excluded; best backtest Sharpe 1.53 in-sample → 0.33 out of sample |
-| Data-snooping tests over all 918 variants | White's Reality Check / Hansen's SPA: the strategies beat cash, none beats buy-and-hold of the universe (stocks p = 1.0, crypto p ≥ 0.06); the Deflated Sharpe Ratio ranges 0.11–0.99 depending on the number of effective trials |
-| Walk-forward agents | selecting the single best backtest trails equal weight and Hedge; on crypto Hedge beats equal weight (p = 0.002, Holm-corrected) and ties with buy-and-hold; Hedge is the most cost-robust |
+| US stocks 2000–2026 (survivorship-free: point-in-time top 500 of NYSE+NASDAQ incl. 13k delisted names), best stock × strategy picked in-sample | **PBO 0.46**, 0.12–0.17 when thinly sampled stocks are excluded; best backtest Sharpe 1.43 in-sample → 0.20 out of sample |
+| Data-snooping tests over all 918 variants | White's Reality Check / Hansen's SPA: the strategies beat cash, none beats buy-and-hold of the universe (stocks p = 1.0, crypto p = 0.37); the Deflated Sharpe Ratio ranges 0.25–0.99 depending on the number of effective trials |
+| Walk-forward agents | selecting on backtests loses significantly to equal weight (stocks: −0.51 Sharpe, p = 0.011); equal weight and Hedge are indistinguishable from buy-and-hold; on the real crypto top-10 (buy-and-hold −47%) Hedge is the only agent with a positive Sharpe |
+| Survivorship bias, measured | the same crypto universe built from today's survivors turns −47% into +3,142% (Sharpe 0.34 → 0.91); stocks: buy-and-hold 0.65 → 0.72, the year 2000 flips from −18% to +34% |
 | Reproducibility | every result JSON records git SHA, compiler, flags, modules, Slurm variables, input hashes and an order-independent results hash; `slurm/repro_check.sbatch` reproduces the hash and PBO bit for bit from a fresh clone |
 
 Figures: [docs/figures/](docs/figures/) (each made by a script in [tools/](tools/) from committed results).

@@ -1,0 +1,22 @@
+918 variants, 6726 bars, 252 bars/year; DSR with N = 918 trials, Var[SR] = 0.000287 (per bar)
+rank   sharpe   maxDD    DSR  variant
+   1    0.735   25.2%  0.249  ma_cross(F=10,S=200)/long_only
+   2    0.731   20.4%  0.242  ma_cross(F=10,S=250)/long_only
+   3    0.730   22.6%  0.241  ma_cross(F=10,S=230)/long_only
+   4    0.730   26.3%  0.240  ma_cross(F=10,S=180)/long_only
+   5    0.729   26.4%  0.239  ma_cross(F=10,S=160)/long_only
+   6    0.729   21.2%  0.239  ma_cross(F=10,S=240)/long_only
+   7    0.728   23.5%  0.238  ma_cross(F=15,S=200)/long_only
+   8    0.728   25.1%  0.238  ma_cross(F=15,S=140)/long_only
+   9    0.727   26.9%  0.235  ma_cross(F=10,S=150)/long_only
+  10    0.725   25.3%  0.232  ma_cross(F=15,S=150)/long_only
+  11    0.725   25.8%  0.232  ma_cross(F=10,S=170)/long_only
+  12    0.725   26.5%  0.232  ma_cross(F=10,S=190)/long_only
+  13    0.722   26.7%  0.227  ma_cross(F=10,S=140)/long_only
+  14    0.720   27.3%  0.224  tsmom(L=160)/long_only
+  15    0.719   21.1%  0.224  ma_cross(F=5,S=250)/long_only
+  16    0.719   25.6%  0.223  ma_cross(F=15,S=130)/long_only
+  17    0.718   25.6%  0.222  ma_cross(F=15,S=160)/long_only
+  18    0.718   19.0%  0.222  donchian(N=220)/long_only
+  19    0.718   24.9%  0.221  ma_cross(F=15,S=190)/long_only
+  20    0.718   27.2%  0.220  ma_cross(F=10,S=130)/long_only
