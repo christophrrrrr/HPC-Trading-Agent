@@ -78,7 +78,7 @@ python tools/plot_mpi.py --hybrid results/scaling/mpi_1node_rb/julia_25500 resul
 ```bash
 sbatch -w julia slurm/kernel_bench.sbatch           # STREAM + naive/transposed/fast kernels: 25517
 python tools/plot_optimizations.py --kernels results/optimization/kernels/julia_25517 --out docs/figures
-sbatch -w julia slurm/cachegrind.sbatch             # simulated caches per kernel (AVX2 stack): CACHEGRIND_JOB
+sbatch -w julia slurm/cachegrind.sbatch             # simulated caches per kernel (AVX2 stack): 25712; LL=33554432,16,64 / 2097152,16,64: 25715, 25716
 TAG=noise THREADS=32 SCHEDULES=dynamic,1 SERIAL=1 REPS=3 \
   sbatch --export=ALL --array=1-5%1 -w julia --time=01:00:00 slurm/omp_scaling.sbatch   # run-to-run noise: 25692, 25696, 25697 (tasks 4-5 cancelled)
 python tools/plot_extra.py --only time_breakdown    # time breakdown (Fig. 4 bottom; uses 25500 and 25570)

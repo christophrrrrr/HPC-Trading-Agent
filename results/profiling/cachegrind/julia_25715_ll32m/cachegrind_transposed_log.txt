@@ -1,0 +1,22 @@
+==3101182== Cachegrind, a high-precision tracing profiler
+==3101182== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==3101182== Using Valgrind-3.23.0 and LibVEX; rerun with -h for copyright info
+==3101182== Command: /tmp/hpcta_25715/build/hpcta_sweep --data /tmp/hpcta_25715/data.h5 --variants /tmp/hpcta_25715/variants.h5 --out none --engine serial --kernel transposed --take 18
+==3101182== 
+--3101182-- warning: L3 cache found, using its data for the LL simulation.
+==3101182== 
+==3101182== I refs:        27,913,263,542
+==3101182== I1  misses:            30,153
+==3101182== LLi misses:            12,150
+==3101182== I1  miss rate:           0.00%
+==3101182== LLi miss rate:           0.00%
+==3101182== 
+==3101182== D refs:         8,395,738,246  (7,749,235,247 rd   + 646,502,999 wr)
+==3101182== D1  misses:        58,789,263  (   38,274,772 rd   +  20,514,491 wr)
+==3101182== LLd misses:        30,754,264  (   25,323,676 rd   +   5,430,588 wr)
+==3101182== D1  miss rate:            0.7% (          0.5%     +         3.2%  )
+==3101182== LLd miss rate:            0.4% (          0.3%     +         0.8%  )
+==3101182== 
+==3101182== LL refs:           58,819,416  (   38,304,925 rd   +  20,514,491 wr)
+==3101182== LL misses:         30,766,414  (   25,335,826 rd   +   5,430,588 wr)
+==3101182== LL miss rate:             0.1% (          0.1%     +         0.8%  )

@@ -144,8 +144,8 @@ reference (CI and cluster tests); runs within an experiment must produce identic
 \section{Results}\label{sec:results}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.62\linewidth]{omp_strong_scaling.pdf}\hfill
-\includegraphics[width=0.36\linewidth]{omp_weak_scaling.pdf}
+\includegraphics[width=0.58\linewidth]{omp_strong_scaling.pdf}\hspace{0.03\linewidth}
+\includegraphics[width=0.34\linewidth]{omp_weak_scaling.pdf}
 \caption{Left: OpenMP strong scaling on both nodes (speedup vs the serial engine; shaded: two threads per
 core). Right: weak scaling, 28 variants per thread.}
 \label{fig:strong}
@@ -205,8 +205,7 @@ the sweep in 0.077\,s: \textbf{24\x\ the optimized CPU engine on 32 cores} and 3
 serial engine. The 32 cores are our QoS share; a full 256-core node would at best narrow the gap to
 3\x. The Ada/Blackwell kernel-time ratio (1.36) is close to their FP32 peak ratio (1.32: 91 vs
 120\,TFLOP/s), so the kernel is limited by arithmetic throughput rather than memory. Float64 kernels are 7.7--9.8\x\ slower (FP64
-runs at 1/64 rate on these workstation GPUs), still 3\x\ the CPU. The kernel needs 56--68 registers
-without spills; block sizes 64--256 perform the same. Float64 reproduces the CPU's block statistics bit
+runs at 1/64 rate on these workstation GPUs), still 3\x\ the CPU. Float64 reproduces the CPU's block statistics bit
 for bit; float32 flips decisions near thresholds and changes 86\% of the block statistics, yet the PBO is
 identical (0.348) and the IS-best strategy is the same in 99.9\% of the splits: for measuring
 overfitting, single precision is enough. Transfers are 25--27\% of the float32 time (Fig.~\ref{fig:gpu}).
@@ -219,9 +218,9 @@ holds resident) the GPU time barely grows with the problem.
 \section{Bottleneck analysis}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.53\linewidth]{variant_costs.pdf}\hfill
-\includegraphics[width=0.45\linewidth]{stream_roofline.pdf}\\[4pt]
-\includegraphics[width=0.7\linewidth]{time_breakdown.pdf}
+\includegraphics[width=0.46\linewidth]{variant_costs.pdf}\hspace{0.04\linewidth}
+\includegraphics[width=0.41\linewidth]{stream_roofline.pdf}\\[2pt]
+\includegraphics[width=0.64\linewidth]{time_breakdown.pdf}
 \caption{Top left: serial cost of each variant (26\x\ spread, family-major order). Top right: STREAM
 bandwidth ceiling of our 32 cores vs the bandwidth each kernel would need if every input byte came from
 DRAM (a roofline-style bound; Williams et al., 2009). Bottom: where an end-to-end run spends its time (4 ranks \x\ 8 threads, asset-level CSCV).}
@@ -233,11 +232,8 @@ overload a few threads (per-thread busy time, Fig.~\ref{fig:schedules}). (2)~\te
 cost}: the naive kernel recomputes every window (O($L$) per bar) and needs at most 9.4\,GB/s of the
 90\,GB/s that STREAM (McCalpin, 1995) measures on our cores: compute-bound, not memory-bound. The O(1) kernel would need
 42\,GB/s (47\% of the ceiling), so the next step would approach the memory roof. (3)~\textbf{Cache
-pressure} from strided panel reads: with near-perfect balance (imbalance 1.008) 9\% efficiency is still
-lost at 32 cores, and the asset-major layout recovers most of it (Sec.~\ref{sec:opt}). Without hardware
-counters we simulated the caches with Valgrind cachegrind (serial, 1{,}000 assets, 18 variants):
-\todo{cachegrind numbers}. The julia/haskell gap in weak scaling (86.5\% vs 92.8\%) also reflects clock speed and julia's fragmented CPU set,
-so we do not attribute it to the L3 alone. (4)~\textbf{The CSCV}: once the sweep is fast, the CSCV takes
+refills} from strided panel reads: with near-perfect balance (imbalance 1.008) 9\% efficiency is still
+lost at 32 cores, and the asset-major layout recovers most of it (Sec.~\ref{sec:opt}). Without hardware counters we simulated the caches with Valgrind cachegrind (serial, 1{,}000 assets, 18 variants; jobs 25712--25716): the strided naive kernel misses L1 on 3.1\% of its $8.9\cdot10^9$ reads, the asset-major one on 0.5\% (7.3\x\ fewer misses), while last-level misses are the same for both ($2.8\cdot10^7$, with a simulated L3 of 2 or 32\,MB): both stream the panel once per variant, so the loss is L1/L2 refill traffic, not L3 capacity. The julia/haskell gap in weak scaling (86.5\% vs 92.8\%) may reflect clock speed and julia's fragmented CPU set as much as caches. (4)~\textbf{The CSCV}: once the sweep is fast, the CSCV takes
 71\% of a run on real stocks, and its cost grows linearly with the number of splits (184{,}756 splits
 over 595k strategies in 51.7\,s, Fig.~\ref{fig:sens}); with only 9k strategies (crypto) gathering the
 results dominates. In the MPI CSCV, waiting time at the collectives came from unequal strategy counts,
@@ -292,7 +288,7 @@ UCX transport & yes & no & picked a slow network path (23\,MB/s) and crashed at 
 CUDA & yes & yes (standalone) & 24\x\ the 32-core CPU in float32 incl.\ transfers; FP64 only 3\x\ on these GPUs \\
 OpenACC (NVHPC) & yes & no & directives only; 1.8--2.6\x\ slower than CUDA in float32 after fixing the loop mapping \\
 Python/Numba & design & no & little control over scheduling; replaced by C++ (pivot P1) \\
-perf / LIKWID / ncu & no & no & counters blocked (\texttt{perf\_event\_paranoid=4}, GPU counters admin-only); timers, STREAM, cachegrind, Nsight Systems instead \\
+perf / LIKWID / ncu & no & no & counters blocked (\texttt{perf\_event\_paranoid=4}, GPU counters admin-only); timers, STREAM, cachegrind instead \\
 Parallel HDF5 & no & no & results are 0.3\,GB; gather + serial write is enough on 1--2 nodes \\
 \bottomrule
 \end{tabularx}
@@ -315,7 +311,7 @@ agents instead of one (P3), sufficient statistics and GPU offload (P4), OpenACC 
 % ------------------------------------------------------------------------------------------------
 \section{Scientific result}\label{sec:science}
 \begin{table}[!htb]
-\centering\small
+\centering\footnotesize
 \begin{tabularx}{\linewidth}{@{}Xcc@{}}
 \toprule
  & \textbf{US stocks (daily)} & \textbf{Crypto (hourly)} \\
@@ -371,7 +367,7 @@ consistency with them, not more.
 % ------------------------------------------------------------------------------------------------
 \section{Conclusions}
 \textbf{Findings.} The sweep scales near-linearly on a node once load imbalance is handled; the
-remaining loss is cache pressure, which a layout change removes. The largest gain came from the
+remaining loss is L1/L2 refill traffic from strided reads, which a layout change removes. The largest gain came from the
 algorithm (O(1) windows), not from more cores; one GPU then adds 24\x. Communication only matters for
 the CSCV, mostly through load balance and the network path; after all optimizations the CSCV is the
 bottleneck. \textbf{Lessons}: measure the network before blaming it; two phases need two
@@ -380,10 +376,10 @@ and no FMA contraction. \textbf{Limitations}: two shared nodes, Ethernet, no har
 survivorship-biased equities (+2.7\% a year). \textbf{Next}: survivorship-free equities, multi-GPU
 sweeps, a GPU CSCV, MareNostrum\,5.
 
-\paragraph{Reproducibility.} Code, Slurm scripts, raw timings and logs are in the repository (tag
-\texttt{v1.0}); \texttt{REPRODUCE.md} lists the command and job ID behind every figure and table; every
-result JSON records commit, compiler, flags, modules, Slurm variables, input hashes and an
-order-independent results hash. A fresh clone reproduced hash and PBO bit for bit (jobs 25576--25578).
+\paragraph{Reproducibility.} The repository (tag \texttt{v1.0}) holds code, Slurm scripts, timings and
+logs; \texttt{REPRODUCE.md} gives the command and job ID behind every figure and table; result JSONs
+record commit, compiler, flags, modules, Slurm variables and input/result hashes. A fresh clone
+reproduced the results hash and PBO bit for bit (jobs 25576--25578).
 
 % ------------------------------------------------------------------------------------------------
 \newpage

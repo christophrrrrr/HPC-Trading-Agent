@@ -27,7 +27,7 @@ Audited 2026-10-29.
 ### A2. Experiments (§4C)
 - [x] **E1 Baseline**: 1 core / unoptimised: naive serial 242.5 s (25517), Python reference (25428)
 - [x] **E2 Scaling**: threads 1–64 (strong + weak), ranks × threads, 1 vs 2 nodes, CPU vs GPU, block sizes, GPU problem size 10–3,000 assets (25573, `docs/figures/gpu_sizes.pdf`)
-- [x] **E3 Sensitivity**: OpenMP schedules (25448/25451), CSCV batch size, transport, rebalance; application: costs 0–20 bp and CSCV blocks S = 8–20 (25613, `docs/figures/sensitivity.pdf`)
+- [x] **E3 Sensitivity**: OpenMP schedules (25448/25451), CSCV batch size, transport, rebalance; application: costs 0–20 bp and CSCV blocks S = 8–20 (25613, rerun 25707 after the Hedge fix; `docs/figures/sensitivity.pdf`); robustness of the overfitting statistics: PBO bootstrap + no-skill null, membership filter, DSR trial counts, Reality Check/SPA (25694/25695)
 - [x] **E4 Optimization**: before/after table in report §7 (dynamic scheduling, layout, O(1) windows, CSCV sufficient statistics, rebalance, transport, OpenACC mapping)
 
 ### A3. Metrics (§5)
@@ -39,7 +39,7 @@ Audited 2026-10-29.
 - [x] **M6** Slurm tooling: `scontrol` in every job header, `sacct` accounting (`tools/slurm_accounting.sh`), `squeue`
 
 ### A4. Profiling & bottleneck (§6)
-- [x] **P1** Tools: application/MPI timers, per-thread busy time, STREAM, `-Minfo=accel`, `ptxas -v`, nvidia-smi; Nsight Systems timeline (`slurm/gpu_nsys.sbatch`). Blocked by the cluster: perf/LIKWID (`perf_event_paranoid=4`), Nsight Compute (`ERR_NVGPUCTRPERM`, GPU counters admin-only, 25573)
+- [x] **P1** Tools: application/MPI timers, per-thread busy time, STREAM, `-Minfo=accel`, `ptxas -v`, nvidia-smi; Valgrind cachegrind (simulated caches, 25712–25716); run-to-run noise (25692/25696/25697). Nsight Systems job written (`slurm/gpu_nsys.sbatch`, 25688) but never got a GPU. Blocked by the cluster: perf/LIKWID (`perf_event_paranoid=4`), Nsight Compute (`ERR_NVGPUCTRPERM`, GPU counters admin-only, 25573)
 - [x] **P2** Bottlenecks: load imbalance, algorithmic window cost (compute-bound), network path, CSCV dominating after the kernel optimisation
 - [x] **P3** Evidence: Figs. 3–4 (variant costs, roofline, thread busy time), `docs/figures/time_breakdown.pdf`, probe jobs
 
@@ -61,7 +61,7 @@ Audited 2026-10-29.
 - [x] **G15** Slides committed (`docs/slides/`, .pptx + PDF), visually checked via LibreOffice
 
 ### A6. Technical report (§3, §9) — 5–7 pages incl. figures
-- [x] 1–9 all sections present (`docs/report/main.tex`, 7 pages + EuroHPC page + references)
+- [x] 1–9 all sections present (`docs/report/main.tex`: 7-page body, 2-page EuroHPC plan, supplementary appendix, references)
 - [x] Technology matrix table (§8)
 - [x] Reproducibility section (§10)
 - [x] Graphs interpreted in the text
@@ -79,7 +79,7 @@ Audited 2026-10-29.
 | Part | File | Answer-field text | Status |
 |---|---|---|---|
 | Part 1 Proposal (~200 words) | `Group06_Part1_Proposal.pdf` | "Part 1 PDF attached." | ✅ Submitted (updated version) |
-| Part 2 Final | `Group06_Part2_Final_Report.pdf` (report + EuroHPC plan + appendices, one PDF) | "Part 2 PDF attached." | 🟨 built (`docs/submission/`, 13 pages), not yet uploaded |
+| Part 2 Final | `Group06_Part2_Final_Report.pdf` (report + EuroHPC plan + appendices, one PDF) | "Part 2 PDF attached." | 🟨 built (`docs/submission/`, 14 pages: 7 body + 2 EuroHPC + 4 appendix + references), not yet uploaded |
 
 ### A9b. Professor's verbal guidance (not in the written brief)
 - [x] **X1** Grade focus is the HPC part: report §3–8 carry the HPC work; the science is one section
