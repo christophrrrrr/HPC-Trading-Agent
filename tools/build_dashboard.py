@@ -110,12 +110,23 @@ def explorer(key: str, grid: str, threads: int) -> dict:
     bmon = np.zeros(len(um))
     np.add.at(bmon, col, np.log1p(np.clip(bh[ok], -0.99, None)))
     labels = [describe(int(VT.family[v]), VT.params[v], int(VT.mode[v])) for v in range(len(VT))]
+    cum = np.cumsum(mon, axis=1)
+    # the page only draws the in-sample winner of each cut-off: embed just those equity curves
+    nn = np.array(n, dtype=float)
+    winners = set()
+    for c in range(1, len(yrs)):
+        k = slice(0, c)
+        N, A, B = nn[k].sum(), s1[:, k].sum(1), s2[:, k].sum(1)
+        mu = A / N
+        var = (B - N * mu * mu) / (N - 1)
+        sr = np.where(var > 0, mu / np.sqrt(np.where(var > 0, var, 1)), 0.0)
+        winners.add(int(np.argmax(sr)))
     return dict(
         label=d["label"], ppy=float(P.periods_per_year), years=[int(y) for y in yrs], n=n,
         s1=[r6(row) for row in s1], s2=[r6(row) for row in s2],
         months=[f"{m // 12}-{m % 12 + 1:02d}" for m in um],
-        equity=[r3(np.cumsum(row)) for row in mon], bh=r3(np.cumsum(bmon)),
-        labels=labels, family=[FAMILY_NAMES[int(f)] for f in VT.family],
+        equity={str(v): r3(cum[v]) for v in sorted(winners)}, median=r3(np.median(cum, axis=0)),
+        bh=r3(np.cumsum(bmon)), labels=labels, family=[FAMILY_NAMES[int(f)] for f in VT.family],
     )
 
 

@@ -303,9 +303,7 @@ function equity(v, c) {
   const E = DATA.explorer[DS], svg = document.getElementById("equity"); clear(svg);
   const box = { x0: 44, x1: 455, y0: 18, y1: 214 };
   const m = E.months.length;
-  // median variant: month-wise median of cumulative log equity
-  const med = []; for (let k = 0; k < m; k++) { const col = E.equity.map(r => r[k]).sort((a, b) => a - b); med.push(col[Math.floor(col.length / 2)]); }
-  const series = [["in-sample winner", E.equity[v], S(2)], ["median variant", med, S(1)], ["buy & hold", E.bh, css("--text-secondary")]];
+  const series = [["in-sample winner", E.equity[String(v)], S(2)], ["median variant", E.median, S(1)], ["buy & hold", E.bh, css("--text-secondary")]];
   const all = series.flatMap(s => s[1]);
   const lo = Math.min(...all), hi = Math.max(...all);
   const xs = lin(0, m - 1, box.x0, box.x1), ys = lin(lo - 0.05, hi + 0.05, box.y1, box.y0);
