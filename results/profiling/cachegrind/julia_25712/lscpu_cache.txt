@@ -1,0 +1,5 @@
+Model name:                              AMD EPYC 9745 128-Core Processor
+L1d cache:                               12 MiB (256 instances)
+L1i cache:                               8 MiB (256 instances)
+L2 cache:                                256 MiB (256 instances)
+L3 cache:                                512 MiB (16 instances)

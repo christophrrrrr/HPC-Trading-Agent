@@ -1,0 +1,104 @@
+Found EESSI repo @ /cvmfs/software.eessi.io/versions/2023.06!
+archdetect says x86_64/amd/zen2
+archdetect could not detect any accelerators
+Using x86_64/amd/zen2 as software subdirectory.
+Found Lmod configuration file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/.lmod/lmodrc.lua
+Found Lmod SitePackage.lua file at /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/.lmod/SitePackage.lua
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen2 as the site extension directory for installations.
+Using  as the site extension directory for accelerated installations.
+Adding Lmod site configuration file path (/cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen4/.lmod/lmodrc.lua) to /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/.lmod/lmodrc.lua
+Using /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/modules/all as the directory to be added to MODULEPATH.
+Using /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen2/modules/all as the site extension directory to be added to MODULEPATH.
+Initializing Lmod...
+Prepending /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/modules/all to $MODULEPATH...
+Prepending site path /cvmfs/software.eessi.io/host_injections/2023.06/software/linux/x86_64/amd/zen2/modules/all to $MODULEPATH...
+Environment set up to use EESSI (2023.06), have fun!
+=== job 25712 (cachegrind) on julia at 2026-10-29T23:54:54Z
+git: 5f180094c1730eeea6e30700d614446b6ec9a0af dirty=0
+slurm: nodes=julia ntasks=1 cpus/task=4 mem/node=16384
+cpu: AMD EPYC 9745 128-Core Processor  allowed=4
+CPUAlloc=58 CPULoad=15.56 AllocMem=282624 FreeMem=40686 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:Ninja/1.11.1-GCCcore-13.2.0:Meson/1.2.3-GCCcore-13.2.0:meson-python/0.15.0-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+valgrind-3.23.0
+HDF5: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/HDF5/1.14.3-gompi-2023b  Valgrind: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/Valgrind/3.23.0-gompi-2023b
+Model name:                              AMD EPYC 9745 128-Core Processor
+L1d cache:                               12 MiB (256 instances)
+L1i cache:                               8 MiB (256 instances)
+L2 cache:                                256 MiB (256 instances)
+L3 cache:                                512 MiB (16 instances)
+wrote /tmp/hpcta_25712/data.h5: T=5040 A=1000 (0.78s)
+wrote /tmp/hpcta_25712/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
+1109530ecb719c959c811075d76f7d079fd9fcda3742fce1c42108781a0a0ece  /tmp/hpcta_25712/data.h5
+748ac750e5e5132c6b51b10cea59bc22b308a7b9bef1a891b30d60ecce6fa1d7  /tmp/hpcta_25712/variants.h5
+==3097970== Cachegrind, a high-precision tracing profiler
+==3097970== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==3097970== Using Valgrind-3.23.0 and LibVEX; rerun with -h for copyright info
+==3097970== Command: /tmp/hpcta_25712/build/hpcta_sweep --data /tmp/hpcta_25712/data.h5 --variants /tmp/hpcta_25712/variants.h5 --out none --engine serial --kernel naive --take 18
+==3097970== 
+--3097970-- warning: L3 cache found, using its data for the LL simulation.
+==3097970== 
+==3097970== I refs:        45,967,997,346
+==3097970== I1  misses:            30,189
+==3097970== LLi misses:             7,570
+==3097970== I1  miss rate:           0.00%
+==3097970== LLi miss rate:           0.00%
+==3097970== 
+==3097970== D refs:         9,488,529,408  (8,901,954,983 rd   + 586,574,425 wr)
+==3097970== D1  misses:       282,629,589  (  278,369,800 rd   +   4,259,789 wr)
+==3097970== LLd misses:         2,104,712  (       24,089 rd   +   2,080,623 wr)
+==3097970== D1  miss rate:            3.0% (          3.1%     +         0.7%  )
+==3097970== LLd miss rate:            0.0% (          0.0%     +         0.4%  )
+==3097970== 
+==3097970== LL refs:          282,659,778  (  278,399,989 rd   +   4,259,789 wr)
+==3097970== LL misses:          2,112,282  (       31,659 rd   +   2,080,623 wr)
+==3097970== LL miss rate:             0.0% (          0.0%     +         0.4%  )
+==3098289== Cachegrind, a high-precision tracing profiler
+==3098289== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==3098289== Using Valgrind-3.23.0 and LibVEX; rerun with -h for copyright info
+==3098289== Command: /tmp/hpcta_25712/build/hpcta_sweep --data /tmp/hpcta_25712/data.h5 --variants /tmp/hpcta_25712/variants.h5 --out none --engine serial --kernel transposed --take 18
+==3098289== 
+--3098289-- warning: L3 cache found, using its data for the LL simulation.
+==3098289== 
+==3098289== I refs:        27,913,260,013
+==3098289== I1  misses:            30,157
+==3098289== LLi misses:             7,701
+==3098289== I1  miss rate:           0.00%
+==3098289== LLi miss rate:           0.00%
+==3098289== 
+==3098289== D refs:         8,395,737,176  (7,749,234,350 rd   + 646,502,826 wr)
+==3098289== D1  misses:        58,781,098  (   38,273,102 rd   +  20,507,996 wr)
+==3098289== LLd misses:         3,444,737  (       25,180 rd   +   3,419,557 wr)
+==3098289== D1  miss rate:            0.7% (          0.5%     +         3.2%  )
+==3098289== LLd miss rate:            0.0% (          0.0%     +         0.5%  )
+==3098289== 
+==3098289== LL refs:           58,811,255  (   38,303,259 rd   +  20,507,996 wr)
+==3098289== LL misses:          3,452,438  (       32,881 rd   +   3,419,557 wr)
+==3098289== LL miss rate:             0.0% (          0.0%     +         0.5%  )
+==3098490== Cachegrind, a high-precision tracing profiler
+==3098490== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==3098490== Using Valgrind-3.23.0 and LibVEX; rerun with -h for copyright info
+==3098490== Command: /tmp/hpcta_25712/build/hpcta_sweep --data /tmp/hpcta_25712/data.h5 --variants /tmp/hpcta_25712/variants.h5 --out none --engine serial --kernel fast --take 18
+==3098490== 
+--3098490-- warning: L3 cache found, using its data for the LL simulation.
+==3098490== 
+==3098490== I refs:        9,704,571,189
+==3098490== I1  misses:           30,285
+==3098490== LLi misses:            7,789
+==3098490== I1  miss rate:          0.00%
+==3098490== LLi miss rate:          0.00%
+==3098490== 
+==3098490== D refs:        2,331,007,916  (1,611,557,000 rd   + 719,450,916 wr)
+==3098490== D1  misses:       58,282,175  (   38,179,432 rd   +  20,102,743 wr)
+==3098490== LLd misses:        3,444,976  (       25,346 rd   +   3,419,630 wr)
+==3098490== D1  miss rate:           2.5% (          2.4%     +         2.8%  )
+==3098490== LLd miss rate:           0.1% (          0.0%     +         0.5%  )
+==3098490== 
+==3098490== LL refs:          58,312,460  (   38,209,717 rd   +  20,102,743 wr)
+==3098490== LL misses:         3,452,765  (       33,135 rd   +   3,419,630 wr)
+==3098490== LL miss rate:            0.0% (          0.0%     +         0.5%  )
+kernel,Ir,Dr,Dw,D1mr,D1mw,DLmr,DLmw,D1_miss_rate,LL_miss_rate,LL_misses_per_kIr
+naive,45967997346,8901954983,586574425,278369800,4259789,24089,2080623,0.02979,0.000222,0.0458
+transposed,27913260013,7749234350,646502826,38273102,20507996,25180,3419557,0.00700,0.000410,0.1234
+fast,9704571189,1611557000,719450916,38179432,20102743,25346,3419630,0.02500,0.001478,0.3550
+done: results/profiling/cachegrind/julia_25712

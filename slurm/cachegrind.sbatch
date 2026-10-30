@@ -36,11 +36,14 @@ echo "HDF5: ${EBROOTHDF5:-?}  Valgrind: ${EBROOTVALGRIND:-?}"
 
 ASSETS=${ASSETS:-1000} BARS=${BARS:-5040} SEED=${SEED:-42} GRID=${GRID:-configs/grids/scaling.toml}
 TAKE=${TAKE:-18} KERNELS=${KERNELS:-"naive transposed fast"}
+# Last-level cache to simulate, as size,assoc,line (cachegrind misreads Zen 5 and picks 256 MB direct-mapped):
+# 33554432,16,64 = one 32 MB L3 slice; 2097152,16,64 = one core's share when 16 cores use that slice
+LL=${LL:-} TAG=${TAG:-}
 cmake -S . -B "$SCRATCH/build" -DCMAKE_BUILD_TYPE=Release -DHPCTA_MARCH=x86-64-v3 > "$SCRATCH/cmake.log"
 cmake --build "$SCRATCH/build" --target hpcta_sweep -j "$SLURM_CPUS_PER_TASK" > "$SCRATCH/build.log"
 BIN="$SCRATCH/build/hpcta_sweep"
 [ -x "$BIN" ] || BIN=$(find "$SCRATCH/build" -name hpcta_sweep -type f -perm -u+x | head -1)
-OUT="results/profiling/cachegrind/$(hostname -s)_${SLURM_JOB_ID}"
+OUT="results/profiling/cachegrind/$(hostname -s)_${SLURM_JOB_ID}${TAG:+_$TAG}"
 mkdir -p "$OUT"
 lscpu | grep -i -E "model name|cache" | tee "$OUT/lscpu_cache.txt"
 
@@ -52,7 +55,7 @@ for k in $KERNELS; do
   # native timing of the same reduced run, for the slowdown factor and a sanity check
   "$BIN" --data "$SCRATCH/data.h5" --variants "$SCRATCH/variants.h5" --out none --engine serial \
     --kernel "$k" --take "$TAKE" --timing-json "$OUT/native_${k}.json" > /dev/null
-  valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file="$OUT/cachegrind_${k}.out" \
+  valgrind --tool=cachegrind --cache-sim=yes ${LL:+--LL=$LL} --cachegrind-out-file="$OUT/cachegrind_${k}.out" \
     "$BIN" --data "$SCRATCH/data.h5" --variants "$SCRATCH/variants.h5" --out none --engine serial \
     --kernel "$k" --take "$TAKE" > /dev/null 2> "$OUT/cachegrind_${k}_log.txt"
   tail -25 "$OUT/cachegrind_${k}_log.txt"
