@@ -41,11 +41,11 @@ OpenACC). On 32 cores the sweep reaches 29\x\ over the serial engine; algorithmi
 optimizations add another 4.5\x, giving 130\x\ over the naive serial baseline. One GPU (CUDA, float32)
 is another 24\x\ faster including transfers, with an identical PBO. A distributed CSCV over
 918{,}000 candidate strategies and 12{,}870 splits takes 5\,s instead of 134\,s, after which the CSCV,
-not the sweep, is the bottleneck. On survivorship-free panels (26 years of US stocks, 8 of crypto;
-point-in-time top-$N$ universes keeping the delisted names), picking the best single asset\,\x\,strategy
-in-sample is overfit 46\% / 38\% of the time, selecting on backtests loses significantly to naive
-averaging, and after a data-snooping correction no variant beats buy-and-hold; online Hedge alone stays
-positive on both markets. Built from today's survivors instead, the crypto market turns from $-47\%$
+not the sweep, is the bottleneck. On survivorship-free panels (US stocks 2000--2026, crypto
+2018--2026; point-in-time top-$N$ universes keeping the delisted names), picking the best single
+asset\,\x\,strategy in-sample is overfit 46\% / 38\% of the time, selecting on backtests loses
+significantly to naive averaging, and after a data-snooping correction no variant beats buy-and-hold
+in mean return; online Hedge is the only agent that beats buy-and-hold on both markets. Built from today's survivors instead, the crypto market turns from $-47\%$
 into $+3{,}100\%$.
 \end{abstract}
 
@@ -66,7 +66,7 @@ measured and optimized on SciTech; how overfit naive selection is on real data; 
 \section{Application architecture}
 \begin{itemize}
 \item \textbf{Data tier} (\texttt{src/hpcta/data}): a seeded synthetic market (factor model with planted
-  momentum and mean-reversion), US equities from EODHD (NYSE/NASDAQ incl.\ 13{,}000 delisted names) and
+  momentum and mean-reversion), US equities from EODHD (NYSE/NASDAQ incl.\ 16{,}000 delisted names) and
   Binance USDT pairs (hourly, from the public archive incl.\ delisted pairs). Raw bars pass quality checks and a point-in-time universe (monthly top-$N$
   by trailing dollar volume) into one HDF5 panel (time-major $[T,A]$).
 \item \textbf{Strategy grid}: five families (time-series momentum, MA cross, Donchian breakout, z-score
@@ -129,7 +129,7 @@ hardware threads (32 physical cores) and one GPU per user.}
 \noindent\textbf{Problems.} Scaling problem: synthetic, 918 variants \x\ 1{,}000 assets \x\ 5{,}040 bars
 ($4.6\cdot10^9$ bar updates; 242\,s serial). Real panels, survivorship-free (point-in-time top-$N$ by trailing dollar volume over all listed
 and delisted names): US stocks 2000--2026 (top 500; 2{,}090 names over time, 6{,}726 days) and crypto
-2018--2026 (top 10 of 587 USDT pairs; 94 over time, 76{,}656 hours).
+2018--2026 (top 10 of all USDT pairs, 157 ever candidates; 94 over time, 76{,}656 hours).
 \textbf{Timers.} Wall-clock time of the compute phase (\texttt{steady\_clock} / \texttt{MPI\_Wtime});
 loading, setup and output are recorded separately in every run's JSON. On the GPU, CUDA events time the
 kernel and each transfer direction. \textbf{Metrics.} Speedup $S_p=T_1/T_p$ and efficiency $E_p=S_p/p$
@@ -349,15 +349,16 @@ values lie inside the null band. The same correlation makes the Deflated Sharpe 
 (Bailey and López de Prado, 2014) fragile (0.25--0.99 for the best stock variant). White's (2000)
 Reality Check and Hansen's (2005) SPA bootstrap all 918 variants jointly: the best variant beats cash
 (RC $p\le0.02$), but none significantly beats buy-and-hold in mean return (crypto at matched
-volatility: SPA $p=0.02$--$0.03$).
+volatility: SPA$_c$ $p=0.03$, SPA$_l$ $p=0.02$).
 
 Walk-forward agents turn this into a selection question (Fig.~\ref{fig:agents}): the trailing best
-backtest keeps a seventh of its in-sample Sharpe on stocks ($1.43\to0.20$) and loses 98\% on crypto. On stocks every selecting agent now trails equal weight significantly (best vs equal
+backtest keeps a seventh of its in-sample Sharpe on stocks ($1.43\to0.20$) and turns negative on
+crypto ($3.46\to-0.59$, $-98\%$ of its capital). On stocks every selecting agent now trails equal weight significantly (best vs equal
 $-0.51$, 95\% CI $[-0.91,-0.14]$, $p=0.011$; paired circular block bootstrap, Fig.~\ref{fig:signif}),
 while equal weight and Hedge (Freund and Schapire, 1997) are indistinguishable from buy-and-hold
 ($+0.07$ and $+0.05$, $p>0.6$). On crypto, where buy-and-hold of the real top-10 universe lost 47\%
-(drawdown 95\%), Hedge ($\eta=0.003$) is the only agent with a positive Sharpe (0.60; $+0.53$ vs equal
-weight, $p=0.017$; vs buy-and-hold $p=0.52$), by moving weight to low-turnover variants. Costs decide the ranking (Fig.~\ref{fig:sens}): at 0\,bp equal weight beats
+(drawdown 95\%), Hedge ($\eta=0.003$) is the only agent above buy-and-hold (0.60; $+0.53$ vs equal weight,
+$p=0.017$; vs buy-and-hold $+0.26$, $p=0.52$), by moving weight to low-turnover variants. Costs decide the ranking (Fig.~\ref{fig:sens}): at 0\,bp equal weight beats
 buy-and-hold (0.87 vs 0.65; crypto 1.3 vs 0.34); at 20\,bp it falls to 0.27 and $-3.6$ while Hedge
 keeps 0.46--0.55 and 0.06--0.16. \textbf{Survivorship bias, measured with our own
 pipeline}: the last table row repeats the experiment on panels built from today's survivors (Yahoo's

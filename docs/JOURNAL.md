@@ -624,7 +624,7 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
     (0.72) and Hedge (0.70) are indistinguishable from buy-and-hold. Asset-level PBO 0.80 → 0.46 over
     1.9M candidates (0.12–0.17 well-sampled). Reality Check vs buy-and-hold still p = 1.0.
   - Crypto: buy-and-hold +3,142% → −47% (Sharpe 0.91 → 0.34, drawdown 95%). Best backtest −0.59 (−98%),
-    equal weight 0.07; Hedge 0.60 is the only positive agent (+0.53 vs equal, p = 0.017).
+    equal weight 0.07; Hedge 0.60 is the only agent above buy-and-hold (+0.53 vs equal, p = 0.017).
   - The residual +2.3%/yr of the stock panel over RSP (2003–) is the volume tilt of a top-500 universe,
     not missing failures (it was +2.7% with survivors only; the 2000–02 bust is outside RSP's history).
 - Conclusion: every qualitative claim survives; the comparisons with buy-and-hold become trustworthy;
