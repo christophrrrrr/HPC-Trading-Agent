@@ -314,6 +314,9 @@ def cmd_robustness(a) -> None:
         out["asset_level"] = rows = asset_level_filtered(r, P.mask, tuple(a.fracs))
         print("asset-level PBO by minimum membership share in every block:")
         for x in rows:
+            if x["pbo"] is None:
+                print(f"  >= {x['min_member_frac']:4.0%}: {x['assets']:4d} assets qualify, skipped")
+                continue
             print(f"  >= {x['min_member_frac']:4.0%}: {x['assets']:4d} assets, {x['strategies']:7d} strategies  PBO "
                   f"{x['pbo']:.3f}  median SR IS {x['median_sr_is'] * math.sqrt(ppy):5.2f} OOS "
                   f"{x['median_sr_oos'] * math.sqrt(ppy):5.2f}/yr  best absent OOS {x['share_best_absent_oos']:.1%}  "

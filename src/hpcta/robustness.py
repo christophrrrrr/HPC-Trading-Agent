@@ -147,6 +147,9 @@ def asset_level_filtered(results, mask: np.ndarray, fracs=(0.25, 0.5, 0.9)) -> l
     for f in (0.0, *fracs):
         keep_a = np.all(frac >= f, axis=1) if f > 0 else np.ones(A, dtype=bool)
         sub_a = np.flatnonzero(keep_a)
+        if len(sub_a) < 2:  # e.g. a rotating crypto universe: no asset is a member in every block
+            out.append(dict(min_member_frac=f, assets=int(len(sub_a)), strategies=int(V * len(sub_a)), pbo=None))
+            continue
         n = np.broadcast_to(results.block_count[sub_a][None, :, :], (V, len(sub_a), S)).reshape(-1, S)
         s1 = results.block_sum[:, sub_a, :].reshape(-1, S)
         s2 = results.block_sumsq[:, sub_a, :].reshape(-1, S)
