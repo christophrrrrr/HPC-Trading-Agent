@@ -1,0 +1,2 @@
+/data/software/tools/nvhpc/Linux_x86_64/25.7/compilers/bin/nsys
+NVIDIA Nsight Systems version 2025.3.1.90-253135822126v0

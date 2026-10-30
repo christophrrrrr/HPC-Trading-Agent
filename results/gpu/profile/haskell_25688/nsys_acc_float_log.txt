@@ -1,0 +1,15 @@
+openacc float: V=918 A=1000 T=5040 kernel=0.143s h2d=0.003s d2h=0.015s bar-updates/s=3.236e+10
+Collecting data...
+Generating '/tmp/nsys-report-ae44.qdstrm'
+[1/1] [0%                          ] acc_float.nsys-rep[1/1] [0%                          ] acc_float.nsys-rep[1/1] [5%                          ] acc_float.nsys-rep[1/1] [===========51%              ] acc_float.nsys-rep[1/1] [========================98% ] acc_float.nsys-rep[1/1] [========================100%] acc_float.nsys-rep[1/1] [========================100%] acc_float.nsys-rep
+Generated:
+	/home/hpca38/hpcta/.scratch/25688/acc_float.nsys-rep
+Generating SQLite file /home/hpca38/hpcta/.scratch/25688/acc_float.sqlite from /home/hpca38/hpcta/.scratch/25688/acc_float.nsys-rep
+Processing [/home/hpca38/hpcta/.scratch/25688/acc_float.sqlite] with [/data/software/tools/nvhpc/Linux_x86_64/25.7/profilers/Nsight_Systems/host-linux-x64/reports/cuda_gpu_kern_sum.py] to [results/gpu/profile/haskell_25688/nsys_acc_float_cuda_gpu_kern_sum.csv]... PROCESSED
+
+Processing [/home/hpca38/hpcta/.scratch/25688/acc_float.sqlite] with [/data/software/tools/nvhpc/Linux_x86_64/25.7/profilers/Nsight_Systems/host-linux-x64/reports/cuda_gpu_mem_time_sum.py] to [results/gpu/profile/haskell_25688/nsys_acc_float_cuda_gpu_mem_time_sum.csv]... PROCESSED
+
+Processing [/home/hpca38/hpcta/.scratch/25688/acc_float.sqlite] with [/data/software/tools/nvhpc/Linux_x86_64/25.7/profilers/Nsight_Systems/host-linux-x64/reports/cuda_gpu_mem_size_sum.py] to [results/gpu/profile/haskell_25688/nsys_acc_float_cuda_gpu_mem_size_sum.csv]... PROCESSED
+
+Processing [/home/hpca38/hpcta/.scratch/25688/acc_float.sqlite] with [/data/software/tools/nvhpc/Linux_x86_64/25.7/profilers/Nsight_Systems/host-linux-x64/reports/cuda_api_sum.py] to [results/gpu/profile/haskell_25688/nsys_acc_float_cuda_api_sum.csv]... PROCESSED
+

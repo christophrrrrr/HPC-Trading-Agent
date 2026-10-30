@@ -1,0 +1,2 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+100.0,249253587,3,83084529.0,80035117.0,78164230,91054240,6965075.3,"void <unnamed>::sweep_kernel<float>(<unnamed>::Params, const T1 *, const T1 *, const unsigned char *, const long long *, const long long *, const int *, const int *, const double *, double *, double *, double *)"
