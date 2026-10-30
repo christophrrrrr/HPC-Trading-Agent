@@ -13,7 +13,7 @@ Nicolás González Erales, Christoph Rintz.
 (source [docs/report/main.tex](docs/report/main.tex)) ·
 **Slides:** [PDF](docs/slides/Group06_Final_Presentation.pdf) / [PowerPoint](docs/slides/Group06_Final_Presentation.pptx) ·
 **Reproduce:** [REPRODUCE.md](REPRODUCE.md) · **Journal (what worked, what didn't):** [docs/JOURNAL.md](docs/JOURNAL.md) ·
-**Licence:** [MIT](LICENSE)
+**Licence:** [MIT](LICENSE) · **Interactive dashboard:** [docs/dashboard/index.html](docs/dashboard/index.html) (download and open in a browser; built by `tools/build_dashboard.py`)
 
 ## Results at a glance
 

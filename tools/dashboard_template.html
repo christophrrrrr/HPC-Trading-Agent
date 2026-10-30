@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Overfit Is Your Backtest? - Group 06 dashboard</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f4f3f0; --surface-1: #fcfcfb; --border: #e4e3df; --grid: #ecebe7;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100; --series-5: #e87ba4;
+  --neutral: #8c8b86; --accent-ring: #fcfcfb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --border: #2e2e2c; --grid: #262624;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181;
+    --neutral: #77766f; --accent-ring: #1a1a19;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #121211; --surface-1: #1a1a19; --border: #2e2e2c; --grid: #262624;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181;
+  --neutral: #77766f; --accent-ring: #1a1a19;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px 28px 48px; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+header h1 { font-size: 26px; margin: 0 0 4px; }
+header p { margin: 0; color: var(--text-secondary); }
+.toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 18px 0 8px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
+.seg button { border: 0; background: transparent; color: var(--text-secondary); padding: 7px 14px; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); font-weight: 600; }
+.seg button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+.theme { margin-left: auto; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 16px 0 6px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .v { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.tile .l { color: var(--text-secondary); font-size: 12.5px; }
+section { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin: 16px 0; }
+section h2 { font-size: 18px; margin: 0 0 2px; }
+section .sub { color: var(--text-secondary); margin: 0 0 12px; max-width: 900px; }
+.row { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 900px) { .row, .row2 { grid-template-columns: 1fr; } }
+.ctrl { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; color: var(--text-secondary); }
+.ctrl input[type=range] { width: 260px; accent-color: var(--series-2); }
+.ctrl output { color: var(--text-primary); font-weight: 600; min-width: 3ch; }
+.readout { border-left: 3px solid var(--series-2); padding: 6px 12px; margin: 6px 0 10px; }
+.readout .big { font-size: 22px; font-weight: 700; }
+.readout .muted, .muted { color: var(--text-secondary); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; }
+.kv b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-secondary); font-size: 11px; }
+svg .title { fill: var(--text-primary); font-size: 12.5px; font-weight: 600; }
+svg .lab { fill: var(--text-primary); font-size: 11.5px; }
+svg .axis line, svg .axis path { stroke: var(--border); }
+svg .gridl { stroke: var(--grid); }
+.tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12.5px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; max-width: 340px; }
+.tip .t { color: var(--text-secondary); margin-bottom: 3px; }
+.tip .r { display: flex; align-items: center; gap: 8px; }
+.tip .r i { width: 14px; height: 0; border-top: 2px solid; display: inline-block; }
+.tip .r b { font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--text-secondary); margin: 4px 0 0; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 0; border-top: 2px solid; }
+.legend i.box { width: 10px; height: 10px; border: 0; border-radius: 2px; }
+details { margin-top: 8px; }
+summary { cursor: pointer; color: var(--text-secondary); font-size: 12.5px; }
+table { border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+th, td { padding: 3px 10px 3px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+.tablewrap { max-height: 260px; overflow: auto; }
+footer { color: var(--text-muted); font-size: 12px; margin-top: 18px; }
+a { color: var(--series-1); }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+<header>
+  <h1>How Overfit Is Your Backtest?</h1>
+  <p>Group 06 &middot; parallel strategy sweeps and the Probability of Backtest Overfitting (PBO) &middot; all numbers from the committed results</p>
+</header>
+
+<div class="toolbar" role="toolbar" aria-label="Filters">
+  <span class="muted">Data set</span>
+  <div class="seg" id="ds"></div>
+  <div class="seg theme" id="theme" aria-label="Colour theme"></div>
+</div>
+
+<div class="tiles" id="tiles"></div>
+
+<section id="sec-explorer">
+  <h2>1. The overfitting trap</h2>
+  <p class="sub">Every dot is one of the 918 strategy variants. Train on the years up to the cut-off, pick the
+  variant with the best in-sample Sharpe ratio (orange), and see where it lands afterwards. Move the slider.</p>
+  <div class="ctrl"><label for="cut">Training ends after</label><input type="range" id="cut"><output id="cutv"></output></div>
+  <div class="row">
+    <div><svg id="scatter" viewBox="0 0 620 400" role="img" aria-label="In-sample vs out-of-sample Sharpe of every variant"></svg></div>
+    <div>
+      <div class="readout" id="readout"></div>
+      <svg id="equity" viewBox="0 0 470 250" role="img" aria-label="Growth of 1 for the in-sample winner, the median variant and buy-and-hold"></svg>
+      <div class="legend" id="eqlegend"></div>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">Each variant's return is averaged over the whole universe, so variants that rarely hold a position grow slowly even with a good Sharpe ratio.</p>
+    </div>
+  </div>
+  <details><summary>Table: all variants at this cut-off</summary><div class="tablewrap" id="scatterTable"></div></details>
+</section>
+
+<section id="sec-pbo">
+  <h2>2. How often does the in-sample winner fail? (CSCV, 12,870 splits)</h2>
+  <p class="sub">Combinatorially symmetric cross-validation splits the history into 16 blocks and tries all 12,870
+  ways of using half of them for selection. &lambda; &le; 0 means the in-sample winner ended below the out-of-sample
+  median; the share of such splits is the PBO.</p>
+  <div class="row2">
+    <div><svg id="histA" viewBox="0 0 520 260" role="img"></svg></div>
+    <div><svg id="histP" viewBox="0 0 520 260" role="img"></svg></div>
+  </div>
+  <details><summary>Table: histogram counts</summary><div class="tablewrap" id="histTable"></div></details>
+</section>
+
+<section id="sec-agents">
+  <h2>3. Walk-forward agents (out of sample only)</h2>
+  <p class="sub">Each agent re-selects from the 918 variants using only past data (rolling training window, 5-bar
+  embargo, 5&nbsp;bp per unit of re-weighting). Selecting the single best backtest does worst; averaging and online
+  Hedge do better; none significantly beats buy-and-hold of the universe.</p>
+  <svg id="agents" viewBox="0 0 1100 330" role="img" aria-label="Out-of-sample growth of 1 for the agents"></svg>
+  <div class="legend" id="aglegend"></div>
+  <details><summary>Table: out-of-sample Sharpe by agent</summary><div class="tablewrap" id="agTable"></div></details>
+</section>
+
+<section id="sec-hpc">
+  <h2>4. The HPC side: from 242 s to 0.08 s</h2>
+  <p class="sub">The sweep (918 variants &times; 1,000 assets &times; 5,040 bars = 4.6&middot;10<sup>9</sup> bar updates) on the SciTech cluster.</p>
+  <div class="row2">
+    <div><svg id="scaling" viewBox="0 0 520 300" role="img" aria-label="OpenMP strong scaling"></svg><div class="legend" id="sclegend"></div></div>
+    <div><svg id="ladder" viewBox="0 0 520 300" role="img" aria-label="Optimization ladder, seconds per sweep"></svg></div>
+  </div>
+  <svg id="gpusizes" style="margin-top:22px" viewBox="0 0 1100 230" role="img" aria-label="GPU speedup over 32 CPU cores by problem size"></svg>
+  <details><summary>Table: HPC numbers</summary><div class="tablewrap" id="hpcTable"></div></details>
+</section>
+
+<footer id="foot"></footer>
+</div>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+const DATA = /*__DATA__*/null;
+const SVGNS = "http://www.w3.org/2000/svg";
+const css = name => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+const S = i => `var(--series-${i})`;
+let DS = "stocks";
+const CUT = { stocks: 2012, crypto: 2021 };
+
+function el(tag, attrs = {}, parent = null, text = null) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+const fmt = (x, d = 2) => (x === null || !isFinite(x)) ? "-" : x.toFixed(d);
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-12; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+
+// ---------------------------------------------------------------- tooltip
+const tip = document.getElementById("tip");
+function showTip(ev, title, rows) {
+  tip.replaceChildren();
+  const t = document.createElement("div"); t.className = "t"; t.textContent = title; tip.appendChild(t);
+  for (const [color, label, value] of rows) {
+    const r = document.createElement("div"); r.className = "r";
+    if (color) { const i = document.createElement("i"); i.style.borderColor = color; r.appendChild(i); }
+    const b = document.createElement("b"); b.textContent = value; r.appendChild(b);
+    const s = document.createElement("span"); s.textContent = label; r.appendChild(s);
+    tip.appendChild(r);
+  }
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+function svgPoint(svg, ev) {
+  const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+// ---------------------------------------------------------------- axes
+function axes(svg, box, xs, ys, xt, yt, xfmt, yfmt, xlab, ylab) {
+  const g = el("g", { class: "axis" }, svg);
+  for (const v of yt) {
+    const y = ys(v);
+    el("line", { x1: box.x0, x2: box.x1, y1: y, y2: y, class: "gridl" }, g);
+    el("text", { x: box.x0 - 6, y: y + 3.5, "text-anchor": "end" }, g, yfmt(v));
+  }
+  for (const v of xt) el("text", { x: xs(v), y: box.y1 + 15, "text-anchor": "middle" }, g, xfmt(v));
+  el("line", { x1: box.x0, x2: box.x1, y1: box.y1, y2: box.y1 }, g);
+  if (xlab) el("text", { x: (box.x0 + box.x1) / 2, y: box.y1 + 32, "text-anchor": "middle" }, g, xlab);
+  if (ylab) el("text", { x: 12, y: (box.y0 + box.y1) / 2, transform: `rotate(-90 12 ${(box.y0 + box.y1) / 2})`, "text-anchor": "middle" }, g, ylab);
+}
+function tableFrom(container, head, rows) {
+  const t = document.createElement("table");
+  const tr = document.createElement("tr");
+  head.forEach(h => { const th = document.createElement("th"); th.textContent = h; tr.appendChild(th); });
+  t.appendChild(tr);
+  rows.forEach(r => { const tr = document.createElement("tr"); r.forEach(c => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }); t.appendChild(tr); });
+  container.replaceChildren(t);
+}
+
+// ---------------------------------------------------------------- 1. explorer
+function sharpeOver(E, v, ys) {
+  let n = 0, a = 0, b = 0;
+  for (const k of ys) { n += E.n[k]; a += E.s1[v][k]; b += E.s2[v][k]; }
+  if (n < 3) return NaN;
+  const mu = a / n, va = (b - n * mu * mu) / (n - 1);
+  return va > 0 ? mu / Math.sqrt(va) * Math.sqrt(E.ppy) : 0;
+}
+function explorer() {
+  const E = DATA.explorer[DS];
+  const cut = document.getElementById("cut"), cutv = document.getElementById("cutv");
+  const Y = E.years;
+  cut.min = Y[0]; cut.max = Y[Y.length - 2]; cut.step = 1;
+  cut.value = CUT[DS];
+  const draw = () => {
+    const c = +cut.value; CUT[DS] = c; cutv.textContent = c;
+    const isY = Y.map((y, k) => y <= c ? k : -1).filter(k => k >= 0), oosY = Y.map((y, k) => y > c ? k : -1).filter(k => k >= 0);
+    const V = E.labels.length, pts = [];
+    for (let v = 0; v < V; v++) pts.push({ v, is: sharpeOver(E, v, isY), oos: sharpeOver(E, v, oosY) });
+    const best = pts.reduce((m, p) => p.is > m.is ? p : m, pts[0]);
+    const rank = pts.filter(p => p.oos > best.oos).length + 1;
+    const oosSorted = pts.map(p => p.oos).sort((a, b) => a - b), medOOS = oosSorted[Math.floor(V / 2)];
+    scatter(pts, best, c);
+    // readout
+    const ro = document.getElementById("readout"); ro.replaceChildren();
+    const h = document.createElement("div"); h.className = "muted"; h.textContent = "In-sample winner (" + Y[0] + "-" + c + ")"; ro.appendChild(h);
+    const nm = document.createElement("div"); nm.className = "big"; nm.textContent = E.labels[best.v]; nm.style.fontSize = "16px"; ro.appendChild(nm);
+    const kv = document.createElement("div"); kv.className = "kv";
+    [["Sharpe in-sample", fmt(best.is)], ["Sharpe out-of-sample (" + (c + 1) + "-" + Y[Y.length - 1] + ")", fmt(best.oos)],
+     ["Out-of-sample rank", `#${rank} of ${V}` + (rank > V / 2 ? " (below median)" : "")], ["Median variant, out-of-sample", fmt(medOOS)]]
+      .forEach(([k, v]) => { const s = document.createElement("span"); s.textContent = k; const b = document.createElement("b"); b.textContent = v; kv.appendChild(s); kv.appendChild(b); });
+    ro.appendChild(kv);
+    equity(best.v, c);
+    tableFrom(document.getElementById("scatterTable"), ["variant", "family", "Sharpe IS", "Sharpe OOS"],
+      pts.slice().sort((a, b) => b.is - a.is).map(p => [E.labels[p.v], E.family[p.v], fmt(p.is), fmt(p.oos)]));
+  };
+  cut.oninput = draw; draw();
+}
+function scatter(pts, best, c) {
+  const svg = document.getElementById("scatter"); clear(svg);
+  const box = { x0: 52, x1: 600, y0: 26, y1: 350 };
+  const xsv = pts.map(p => p.is).filter(isFinite), ysv = pts.map(p => p.oos).filter(isFinite);
+  const pad = (lo, hi) => [Math.min(lo, 0) - 0.1 * (hi - lo), Math.max(hi, 0) + 0.1 * (hi - lo)];
+  const [xl, xh] = pad(Math.min(...xsv), Math.max(...xsv)), [yl, yh] = pad(Math.min(...ysv), Math.max(...ysv));
+  const xs = lin(xl, xh, box.x0, box.x1), ys = lin(yl, yh, box.y1, box.y0);
+  axes(svg, box, xs, ys, niceTicks(xl, xh, 6), niceTicks(yl, yh, 5), v => fmt(v, 1), v => fmt(v, 1),
+       "Sharpe ratio in-sample (annualised)", "Sharpe ratio out-of-sample");
+  el("line", { x1: xs(xl), x2: xs(xh), y1: ys(0), y2: ys(0), stroke: css("--neutral"), "stroke-dasharray": "3 3" }, svg);
+  el("line", { x1: xs(0), x2: xs(0), y1: ys(yl), y2: ys(yh), stroke: css("--neutral"), "stroke-dasharray": "3 3" }, svg);
+  el("text", { x: box.x0, y: 14, class: "title" }, svg, `918 variants, training up to ${c}`);
+  const g = el("g", {}, svg);
+  for (const p of pts) if (isFinite(p.is) && isFinite(p.oos) && p !== best)
+    el("circle", { cx: xs(p.is), cy: ys(p.oos), r: 3.2, fill: S(1), "fill-opacity": 0.45 }, g);
+  el("circle", { cx: xs(best.is), cy: ys(best.oos), r: 7, fill: S(2), stroke: css("--accent-ring"), "stroke-width": 2 }, svg);
+  const lx = xs(best.is), ly = ys(best.oos);
+  el("text", { x: lx - 12, y: ly + 4, "text-anchor": "end", class: "lab", stroke: css("--surface-1"), "stroke-width": 4, "paint-order": "stroke" }, svg, "in-sample winner");
+  // nearest-point hover layer
+  const hit = el("rect", { x: box.x0, y: box.y0, width: box.x1 - box.x0, height: box.y1 - box.y0, fill: "transparent" }, svg);
+  const ring = el("circle", { r: 6, fill: "none", stroke: css("--text-primary"), "stroke-width": 1.5, visibility: "hidden" }, svg);
+  const E = DATA.explorer[DS];
+  hit.onpointermove = ev => {
+    const q = svgPoint(svg, ev); let bp = null, bd = 1e9;
+    for (const p of pts) { if (!isFinite(p.is) || !isFinite(p.oos)) continue; const d = (xs(p.is) - q.x) ** 2 + (ys(p.oos) - q.y) ** 2; if (d < bd) { bd = d; bp = p; } }
+    if (!bp || bd > 900) { ring.setAttribute("visibility", "hidden"); hideTip(); return; }
+    ring.setAttribute("cx", xs(bp.is)); ring.setAttribute("cy", ys(bp.oos)); ring.setAttribute("visibility", "visible");
+    showTip(ev, E.labels[bp.v], [[null, "Sharpe in-sample", fmt(bp.is)], [null, "Sharpe out-of-sample", fmt(bp.oos)]]);
+  };
+  hit.onpointerleave = () => { ring.setAttribute("visibility", "hidden"); hideTip(); };
+}
+function equity(v, c) {
+  const E = DATA.explorer[DS], svg = document.getElementById("equity"); clear(svg);
+  const box = { x0: 44, x1: 455, y0: 18, y1: 214 };
+  const m = E.months.length;
+  // median variant: month-wise median of cumulative log equity
+  const med = []; for (let k = 0; k < m; k++) { const col = E.equity.map(r => r[k]).sort((a, b) => a - b); med.push(col[Math.floor(col.length / 2)]); }
+  const series = [["in-sample winner", E.equity[v], S(2)], ["median variant", med, S(1)], ["buy & hold", E.bh, css("--text-secondary")]];
+  const all = series.flatMap(s => s[1]);
+  const lo = Math.min(...all), hi = Math.max(...all);
+  const xs = lin(0, m - 1, box.x0, box.x1), ys = lin(lo - 0.05, hi + 0.05, box.y1, box.y0);
+  const growth = [0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128].map(Math.log).filter(l => l >= lo - 0.05 && l <= hi + 0.05);
+  const yearIdx = []; E.months.forEach((s, k) => { if (s.endsWith("-01") && (+s.slice(0, 4)) % (DS === "stocks" ? 5 : 2) === 0) yearIdx.push(k); });
+  axes(svg, box, xs, ys, yearIdx, growth, k => E.months[k].slice(0, 4), l => "x" + (+Math.exp(l).toFixed(2)), null, null);
+  el("text", { x: box.x0, y: 10, class: "title" }, svg, "Growth of 1 (log scale)");
+  const ck = E.months.findIndex(s => +s.slice(0, 4) > c);
+  if (ck > 0) {
+    el("rect", { x: xs(ck), y: box.y0, width: box.x1 - xs(ck), height: box.y1 - box.y0, fill: css("--grid"), opacity: 0.6 }, svg);
+    el("text", { x: xs(ck) + 4, y: box.y0 + 12 }, svg, "out of sample");
+  }
+  for (const [name, ys_, col] of series) {
+    const d = ys_.map((y, k) => (k ? "L" : "M") + xs(k).toFixed(1) + "," + ys(y).toFixed(1)).join("");
+    el("path", { d, fill: "none", stroke: col, "stroke-width": 2, "stroke-dasharray": name === "buy & hold" ? "5 3" : null }, svg);
+  }
+  const lg = document.getElementById("eqlegend"); lg.replaceChildren();
+  for (const [name, , col] of series) { const s = document.createElement("span"); const i = document.createElement("i"); i.style.borderColor = col; if (name === "buy & hold") i.style.borderTopStyle = "dashed"; s.appendChild(i); s.appendChild(document.createTextNode(name)); lg.appendChild(s); }
+  crosshair(svg, box, m, xs, k => E.months[k], k => series.map(([n, ys_, col]) => [col, n, "x" + Math.exp(ys_[k]).toFixed(2)]));
+}
+function crosshair(svg, box, m, xs, title, rows) {
+  const line = el("line", { y1: box.y0, y2: box.y1, stroke: css("--text-muted"), "stroke-width": 1, visibility: "hidden" }, svg);
+  const hit = el("rect", { x: box.x0, y: box.y0, width: box.x1 - box.x0, height: box.y1 - box.y0, fill: "transparent" }, svg);
+  hit.onpointermove = ev => {
+    const q = svgPoint(svg, ev);
+    let k = 0, bd = 1e9; for (let i = 0; i < m; i++) { const d = Math.abs(xs(i) - q.x); if (d < bd) { bd = d; k = i; } }
+    line.setAttribute("x1", xs(k)); line.setAttribute("x2", xs(k)); line.setAttribute("visibility", "visible");
+    showTip(ev, title(k), rows(k));
+  };
+  hit.onpointerleave = () => { line.setAttribute("visibility", "hidden"); hideTip(); };
+}
+
+// ---------------------------------------------------------------- 2. lambda histograms
+function hist(id, h, title, note) {
+  const svg = document.getElementById(id); clear(svg);
+  const box = { x0: 46, x1: 505, y0: 34, y1: 220 };
+  const nb = h.counts.length, maxc = Math.max(...h.counts);
+  const xs = lin(h.edges[0], h.edges[nb], box.x0, box.x1), ys = lin(0, maxc * 1.1, box.y1, box.y0);
+  axes(svg, box, xs, ys, niceTicks(h.edges[0], h.edges[nb], 6), niceTicks(0, maxc * 1.1, 4), v => fmt(v, 0), v => v.toLocaleString("en-US"),
+       "λ (left of 0: the in-sample winner is below the OOS median)", null);
+  el("text", { x: box.x0, y: 12, class: "title" }, svg, title);
+  el("text", { x: box.x0, y: 27 }, svg, note);
+  el("rect", { x: box.x0, y: box.y0, width: xs(0) - box.x0, height: box.y1 - box.y0, fill: css("--series-2"), opacity: 0.07 }, svg);
+  for (let i = 0; i < nb; i++) {
+    if (!h.counts[i]) continue;
+    const x0 = xs(h.edges[i]) + 1, x1 = xs(h.edges[i + 1]) - 1, y = ys(h.counts[i]);
+    const r = el("path", { d: `M${x0},${box.y1}V${y + 3}Q${x0},${y} ${x0 + 3},${y}H${x1 - 3}Q${x1},${y} ${x1},${y + 3}V${box.y1}Z`,
+      fill: h.edges[i] < 0 ? S(2) : S(1) }, svg);
+    r.onpointermove = ev => showTip(ev, `λ ${h.edges[i]} to ${h.edges[i + 1]}`, [[null, "splits", h.counts[i].toLocaleString("en-US")]]);
+    r.onpointerleave = hideTip;
+  }
+  el("line", { x1: xs(0), x2: xs(0), y1: box.y0, y2: box.y1, stroke: css("--text-primary"), "stroke-width": 1 }, svg);
+}
+function pbo() {
+  const L = DATA.lambdas[DS];
+  const ws = L.asset_well_sampled;
+  hist("histA", L.asset, `Best single asset × strategy: PBO ${fmt(L.asset.pbo)}`,
+       ws !== null ? `only assets in the universe ≥ 50% of every block: PBO ${fmt(ws)}` : "");
+  hist("histP", L.portfolio, `Best strategy (portfolio of all assets): PBO ${fmt(L.portfolio.pbo)}`, `${L.portfolio.n.toLocaleString("en-US")} splits`);
+  const rows = L.asset.counts.map((c, i) => [`${L.asset.edges[i]} to ${L.asset.edges[i + 1]}`, c, L.portfolio.counts[i]]);
+  tableFrom(document.getElementById("histTable"), ["λ bin", "asset level", "portfolio level"], rows);
+}
+
+// ---------------------------------------------------------------- 3. agents
+const AGENTS = [["best", "best backtest", 2], ["top20", "top 20", 4], ["equal", "equal weight", 1], ["hedge0.003", "Hedge (η = 0.003)", 3], ["buy_hold", "buy & hold", 0]];
+function agents() {
+  const A = DATA.agents[DS], svg = document.getElementById("agents"); clear(svg);
+  const box = { x0: 52, x1: 930, y0: 20, y1: 290 };
+  const m = A.dates.length, col = s => s ? S(s) : css("--text-secondary");
+  const all = AGENTS.flatMap(([k]) => A.series[k] || []);
+  const lo = Math.min(...all), hi = Math.max(...all);
+  const xs = lin(0, m - 1, box.x0, box.x1), ys = lin(lo - 0.05, hi + 0.05, box.y1, box.y0);
+  const growth = [0.25, 0.5, 1, 2, 4, 8, 16, 32, 64].map(Math.log).filter(l => l >= lo - 0.05 && l <= hi + 0.05);
+  const yt = []; A.dates.forEach((d, k) => { if (k === 0 || A.dates[k - 1].slice(0, 4) !== d.slice(0, 4)) yt.push(k); });
+  const step = Math.ceil(yt.length / 12);
+  axes(svg, box, xs, ys, yt.filter((_, i) => i % step === 0), growth, k => A.dates[k].slice(0, 4), l => "x" + (+Math.exp(l).toFixed(2)), null, "growth of 1 (log)");
+  for (const [k, name, s] of AGENTS) {
+    const y = A.series[k]; if (!y) continue;
+    el("path", { d: y.map((v, i) => (i ? "L" : "M") + xs(i).toFixed(1) + "," + ys(v).toFixed(1)).join(""), fill: "none", stroke: col(s), "stroke-width": 2, "stroke-dasharray": s ? null : "5 3" }, svg);
+  }
+  // direct labels at the line ends, nudged apart
+  const ends = AGENTS.filter(([k]) => A.series[k]).map(([k, name, s]) => ({ k, name, s, y: ys(A.series[k][m - 1]) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  for (const e of ends) el("text", { x: box.x1 + 8, y: e.y + 4, class: "lab" }, svg, `${e.name}  ${fmt(A.sharpe[e.k])}`);
+  el("text", { x: box.x1 + 8, y: box.y0 - 4 }, svg, "OOS Sharpe");
+  crosshair(svg, box, m, xs, k => A.dates[k], k => AGENTS.filter(([kk]) => A.series[kk]).map(([kk, n, s]) => [col(s), n, "x" + Math.exp(A.series[kk][k]).toFixed(2)]));
+  const lg = document.getElementById("aglegend"); lg.replaceChildren();
+  for (const [k, name, s] of AGENTS) { if (!A.series[k]) continue; const sp = document.createElement("span"); const i = document.createElement("i"); i.style.borderColor = col(s); if (!s) i.style.borderTopStyle = "dashed"; sp.appendChild(i); sp.appendChild(document.createTextNode(name)); lg.appendChild(sp); }
+  tableFrom(document.getElementById("agTable"), ["agent", "OOS Sharpe"], AGENTS.filter(([k]) => k in A.sharpe).map(([k, n]) => [n, fmt(A.sharpe[k])]));
+}
+
+// ---------------------------------------------------------------- 4. HPC
+function hpc() {
+  const H = DATA.hpc;
+  // strong scaling, log2 axes
+  let svg = document.getElementById("scaling"); clear(svg);
+  let box = { x0: 44, x1: 500, y0: 26, y1: 258 };
+  const lx = lin(0, 6, box.x0, box.x1), ly = lin(0, 6, box.y1, box.y0), L2 = Math.log2;
+  axes(svg, box, v => lx(L2(v)), v => ly(L2(v)), [1, 2, 4, 8, 16, 32, 64], [1, 2, 4, 8, 16, 32, 64], v => v, v => v + "×", "OpenMP threads (≤ 32: one per core)", null);
+  el("text", { x: box.x0, y: 12, class: "title" }, svg, "Speedup over the serial engine (log scales)");
+  el("path", { d: `M${lx(0)},${ly(0)}L${lx(6)},${ly(6)}`, stroke: css("--neutral"), "stroke-dasharray": "3 3", fill: "none" }, svg);
+  el("text", { x: lx(2.2), y: ly(2.75), class: "lab", "text-anchor": "end" }, svg, "ideal");
+  const SC = [["julia, dynamic", 1], ["haskell, dynamic", 3], ["julia, static", 2], ["haskell, static", 4]];
+  const ends = [];
+  for (const [k, s] of SC) {
+    const p = H.scaling[k]; if (!p) continue;
+    el("path", { d: p.map(([t, v], i) => (i ? "L" : "M") + lx(L2(t)) + "," + ly(L2(v))).join(""), stroke: S(s), "stroke-width": 2, fill: "none" }, svg);
+    for (const [t, v] of p) { const c = el("circle", { cx: lx(L2(t)), cy: ly(L2(v)), r: 4, fill: S(s), stroke: css("--accent-ring"), "stroke-width": 2 }, svg);
+      c.onpointermove = ev => showTip(ev, `${k}, ${t} threads`, [[S(s), "speedup", fmt(v, 1) + "×"]]); c.onpointerleave = hideTip; }
+    const [t, v] = p[p.length - 1]; ends.push({ x: lx(L2(t)), y: ly(L2(v)), txt: fmt(v, 1) + "×" });
+  }
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  for (const e of ends) el("text", { x: e.x + 8, y: e.y + 4, class: "lab" }, svg, e.txt);
+  const lg = document.getElementById("sclegend"); lg.replaceChildren();
+  for (const [k, s] of SC) { const sp = document.createElement("span"); const i = document.createElement("i"); i.style.borderColor = S(s); sp.appendChild(i); sp.appendChild(document.createTextNode(k)); lg.appendChild(sp); }
+  // optimization ladder: horizontal bars, log x
+  svg = document.getElementById("ladder"); clear(svg);
+  box = { x0: 190, x1: 470, y0: 26, y1: 270 };
+  const n = H.ladder.length, bh = (box.y1 - box.y0) / n;
+  const xl = lin(Math.log10(0.03), Math.log10(400), box.x0, box.x1);
+  el("text", { x: 4, y: 12, class: "title" }, svg, "Seconds per sweep (log scale)");
+  for (const v of [0.1, 1, 10, 100]) { el("line", { x1: xl(Math.log10(v)), x2: xl(Math.log10(v)), y1: box.y0, y2: box.y1, class: "gridl" }, svg); el("text", { x: xl(Math.log10(v)), y: box.y1 + 14, "text-anchor": "middle" }, svg, v + " s"); }
+  H.ladder.forEach(([name, sec], i) => {
+    const y = box.y0 + i * bh + 5, w = xl(Math.log10(sec)) - box.x0, h = bh - 10;
+    el("text", { x: box.x0 - 8, y: y + h / 2 + 4, "text-anchor": "end", class: "lab" }, svg, name);
+    const r = el("path", { d: `M${box.x0},${y}H${box.x0 + w - 4}Q${box.x0 + w},${y} ${box.x0 + w},${y + 4}V${y + h - 4}Q${box.x0 + w},${y + h} ${box.x0 + w - 4},${y + h}H${box.x0}Z`, fill: i === n - 1 ? S(3) : S(1) }, svg);
+    el("text", { x: box.x0 + w + 6, y: y + h / 2 + 4 }, svg, sec + " s");
+    r.onpointermove = ev => showTip(ev, name, [[null, "seconds per sweep", String(sec)], [null, "vs serial", fmt(242.5 / sec, 0) + "×"]]); r.onpointerleave = hideTip;
+  });
+  // GPU problem sizes
+  svg = document.getElementById("gpusizes"); clear(svg);
+  box = { x0: 52, x1: 1080, y0: 30, y1: 190 };
+  const G = H.gpu_sizes, mx = Math.max(...G.map(g => g[1])) * 1.15, bw = (box.x1 - box.x0) / G.length;
+  const ys = lin(0, mx, box.y1, box.y0);
+  axes(svg, box, () => 0, ys, [], niceTicks(0, mx, 4), () => "", v => v + "×", null, null);
+  el("text", { x: box.x0, y: 12, class: "title" }, svg, "GPU (CUDA float32, incl. transfers) speedup over 32 CPU cores, by problem size (assets × bars, 918 variants)");
+  G.forEach(([name, sp], i) => {
+    const x = box.x0 + i * bw + bw * 0.2, w = bw * 0.6, y = ys(sp);
+    const r = el("path", { d: `M${x},${box.y1}V${y + 4}Q${x},${y} ${x + 4},${y}H${x + w - 4}Q${x + w},${y} ${x + w},${y + 4}V${box.y1}Z`, fill: name.includes("76,646") ? S(2) : S(1) }, svg);
+    el("text", { x: x + w / 2, y: y - 6, "text-anchor": "middle", class: "lab" }, svg, sp + "×");
+    el("text", { x: x + w / 2, y: box.y1 + 15, "text-anchor": "middle" }, svg, name);
+    r.onpointermove = ev => showTip(ev, name, [[null, "speedup", sp + "×"]]); r.onpointerleave = hideTip;
+  });
+  tableFrom(document.getElementById("hpcTable"), ["measurement", "value"],
+    [...Object.entries(H.scaling).map(([k, p]) => [`speedup at ${p[p.length - 1][0]} threads, ${k}`, fmt(p[p.length - 1][1], 1) + "×"]),
+     ...H.ladder.map(([n, s]) => [n, s + " s"]), ...H.gpu_sizes.map(([n, s]) => [`GPU speedup, ${n}`, s + "×"])]);
+}
+
+// ---------------------------------------------------------------- tiles, toolbar, theme
+function tiles() {
+  const L = DATA.lambdas.stocks;
+  const T = [["29×", "speedup on 32 cores (OpenMP, 91% efficiency)"], ["130×", "after algorithm + layout optimizations"],
+    ["0.077 s", "whole sweep on one GPU, 24× the 32-core CPU"], [fmt(L.asset.pbo), "PBO: best single stock × strategy"],
+    [fmt(L.asset_well_sampled), "PBO with well-sampled stocks only"], ["0 of 918", "variants significantly beat buy-and-hold (Reality Check)"]];
+  const t = document.getElementById("tiles"); t.replaceChildren();
+  for (const [v, l] of T) { const d = document.createElement("div"); d.className = "tile"; const a = document.createElement("div"); a.className = "v"; a.textContent = v; const b = document.createElement("div"); b.className = "l"; b.textContent = l; d.appendChild(a); d.appendChild(b); t.appendChild(d); }
+}
+function seg(id, options, current, onPick) {
+  const box = document.getElementById(id); box.replaceChildren();
+  for (const [val, label] of options) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", String(val === current));
+    b.onclick = () => { for (const x of box.children) x.setAttribute("aria-pressed", "false"); b.setAttribute("aria-pressed", "true"); onPick(val); };
+    box.appendChild(b);
+  }
+}
+function renderAll() { explorer(); pbo(); agents(); hpc(); }
+seg("ds", Object.entries(DATA.explorer).map(([k, e]) => [k, e.label]), DS, v => { DS = v; renderAll(); });
+seg("theme", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], "auto", v => {
+  if (v === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", v);
+  renderAll();
+});
+tiles(); renderAll();
+document.getElementById("foot").textContent = `Built ${DATA.built} by tools/build_dashboard.py from the repository's committed results (jobs 25449/25450, 25573, 25694/25695) and the processed data sets. Sharpe ratios annualised; 5 bp costs.`;
+</script>
+</body>
+</html>

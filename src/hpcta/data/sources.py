@@ -190,6 +190,28 @@ def fetch_eodhd(tickers: list[str], store: RawStore, start: str = "2000-01-01", 
 # --- Binance public archive ------------------------------------------------------------------------
 
 BINANCE = "https://data.binance.vision/data/spot/monthly/klines"
+BINANCE_BUCKET = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision"
+
+
+def binance_archive_months(session, pair: str, interval: str) -> set[str] | None:
+    """Months (YYYY-MM) for which the archive holds a monthly kline zip, from one bucket listing;
+    None if the listing fails (the caller then probes month by month)."""
+    import xml.etree.ElementTree as ET
+
+    ns = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
+    prefix = f"data/spot/monthly/klines/{pair}/{interval}/"
+    try:
+        r = session.get(BINANCE_BUCKET, params={"prefix": prefix}, timeout=60)
+        r.raise_for_status()
+        keys = [k.text for k in ET.fromstring(r.content).findall("s3:Contents/s3:Key", ns)]
+    except Exception:
+        return None
+    out = set()
+    for k in keys:
+        name = k.rsplit("/", 1)[-1]
+        if name.endswith(".zip"):
+            out.add(name[len(pair) + len(interval) + 2:-4])
+    return out
 
 
 def _months(start: str, end: date | None = None):
@@ -214,34 +236,48 @@ def binance_parse(rows) -> np.ndarray:
 
 
 def fetch_binance(pairs: list[str], store: RawStore, interval: str = "1h", start: str = "2018-01",
-                  cache: str | Path | None = None, refresh: bool = False, log=print) -> None:
+                  cache: str | Path | None = None, refresh: bool = False, log=print, threads: int = 8) -> None:
     """Monthly kline zips, checksum-verified. `volume` is stored in base units derived from the quote
     (USDT) volume, so close × volume is exactly the USDT traded in the bar."""
     import requests
 
+    from concurrent.futures import ThreadPoolExecutor
+
     cache = Path(cache) if cache else store.root / "_zips"
     cache.mkdir(parents=True, exist_ok=True)
-    with requests.Session() as sess:
+
+    def download(sess, name: str) -> bool:
+        """Fetch one monthly zip into the cache (checksum-verified); False if the archive has none."""
+        zpath = cache / name
+        if zpath.exists():
+            return True
+        url = f"{BINANCE}/{name.split('-')[0]}/{interval}/{name}"
+        r = sess.get(url, timeout=120)
+        if r.status_code == 404:
+            return False
+        r.raise_for_status()
+        c = sess.get(url + ".CHECKSUM", timeout=60)
+        c.raise_for_status()
+        if hashlib.sha256(r.content).hexdigest() != c.text.split()[0]:
+            raise RuntimeError(f"checksum mismatch for {name}")
+        zpath.write_bytes(r.content)
+        return True
+
+    with requests.Session() as sess, ThreadPoolExecutor(threads) as pool:
         for pair in pairs:
             if store.has(pair) and not refresh:
                 continue
-            parts, missing = [], 0
-            for ym in _months(start):
-                name = f"{pair}-{interval}-{ym}.zip"
-                zpath = cache / name
-                if not zpath.exists():
-                    url = f"{BINANCE}/{pair}/{interval}/{name}"
-                    r = sess.get(url, timeout=120)
-                    if r.status_code == 404:
-                        missing += 1
-                        continue
-                    r.raise_for_status()
-                    c = sess.get(url + ".CHECKSUM", timeout=60)
-                    c.raise_for_status()
-                    if hashlib.sha256(r.content).hexdigest() != c.text.split()[0]:
-                        raise RuntimeError(f"checksum mismatch for {name}")
-                    zpath.write_bytes(r.content)
-                with zipfile.ZipFile(zpath) as z:
+            wanted = list(_months(start))
+            listed = binance_archive_months(sess, pair, interval)
+            months = [ym for ym in wanted if listed is None or ym in listed]
+            names = [f"{pair}-{interval}-{ym}.zip" for ym in months]
+            ok = list(pool.map(lambda n: download(sess, n), names))
+            missing = len(wanted) - sum(ok)
+            parts = []
+            for name, present in zip(names, ok):
+                if not present:
+                    continue
+                with zipfile.ZipFile(cache / name) as z:
                     with z.open(z.namelist()[0]) as fh:
                         parts.append(binance_parse(csv.reader(io.TextIOWrapper(fh))))
             if not parts:

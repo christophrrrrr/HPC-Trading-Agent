@@ -117,6 +117,8 @@ def cmd_data_fetch(a) -> None:
     from .data.raw import RawStore
 
     store = RawStore(a.raw, a.source)
+    if a.symbols.startswith("@"):  # @file: one symbol per line
+        a.symbols = ",".join(x.strip() for x in Path(a.symbols[1:]).read_text(encoding="utf-8").split() if x.strip())
     if a.source == "binance":
         sources.fetch_binance(a.symbols.split(","), store, interval=a.interval, start=a.start[:7],
                               refresh=a.refresh)
@@ -367,7 +369,7 @@ def main(argv=None) -> None:
     g.add_argument("--source", required=True, choices=["yahoo", "eodhd", "binance"])
     g.add_argument("--raw", required=True, help="raw store directory, e.g. data/raw/yahoo")
     g.add_argument("--candidates", default="sp500-history", help="sp500-history | eodhd-us | file with tickers")
-    g.add_argument("--symbols", default="", help="comma-separated symbols/pairs (overrides --candidates)")
+    g.add_argument("--symbols", default="", help="comma-separated symbols/pairs, or @file with one per line (overrides --candidates)")
     g.add_argument("--start", default="2000-01-01")
     g.add_argument("--interval", default="1h", help="binance kline interval")
     g.add_argument("--limit", type=int, default=0)
