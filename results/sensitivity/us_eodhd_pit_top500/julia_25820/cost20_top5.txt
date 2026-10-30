@@ -1,0 +1,7 @@
+918 variants, 6726 bars, 252 bars/year; DSR with N = 918 trials, Var[SR] = 0.000602 (per bar)
+rank   sharpe   maxDD    DSR  variant
+   1    0.698   19.1%  0.002  donchian(N=220)/long_only
+   2    0.696   18.7%  0.002  donchian(N=190)/long_only
+   3    0.693   19.1%  0.002  donchian(N=210)/long_only
+   4    0.690   19.4%  0.002  donchian(N=180)/long_only
+   5    0.688   19.1%  0.002  donchian(N=200)/long_only

@@ -99,7 +99,7 @@ pres.addSection({ title: "Problem and application" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Problem and application" });
 s.addText("Many trials make any backtest look good", { placeholder: "title" });
 const steps = [
-  ["Data", "US stocks 2000–2026 (648 names) · 10 crypto pairs, hourly · seeded synthetic market"],
+  ["Data", "US stocks 2000–2026 and crypto 2018–2026, survivorship-free (delisted names kept) · seeded synthetic market"],
   ["Sweep", "918 strategy variants × 1,000 assets × 5,040 bars = 4.6·10⁹ bar updates"],
   ["CSCV / PBO", "12,870 in/out-of-sample splits over 918,000 candidate strategies"],
   ["Agents", "walk-forward selection: best backtest, top-k, equal weight, online Hedge"],
@@ -113,14 +113,14 @@ steps.forEach(([h, d], i) => {
     isTextBox: true, objectName: `Step ${i + 1} text` });
 });
 // CSCV diagnostic (US stocks, 12,870 splits): histogram of lambda = logit of the IS-best's OOS rank;
-// lambda <= 0 means the in-sample winner is below the OOS median (results/real/.../julia_25694/cscv_*_splits.csv)
-const lamBins = ["-6", "-5.5", "-5", "-4.5", "-4", "-3.5", "-3", "-2.5", "-2", "-1.5", "-1", "-0.5", "0", "0.5", "1",
-  "1.5", "2", "2.5", "3", "3.5", "4"];
+// lambda <= 0 means the in-sample winner is below the OOS median (results/real/us_eodhd_pit_top500/julia_25819/cscv_*_splits.csv)
+const lamBins = ["-3", "-2.5", "-2", "-1.5", "-1", "-0.5", "0", "0.5", "1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5",
+  "5", "5.5", "6", "6.5", "7"];
 s.addChart(pres.charts.BAR, [
-  { name: "best stock × strategy: PBO 0.80 (0.31 if well sampled)", labels: lamBins,
-    values: [0, 18, 1030, 2140, 295, 558, 0, 925, 544, 339, 3049, 1423, 190, 606, 623, 396, 216, 427, 91, 0, 0] },
+  { name: "best stock × strategy: PBO 0.46 (0.15 if well sampled)", labels: lamBins,
+    values: [28, 287, 200, 1449, 267, 3695, 78, 438, 9, 3426, 23, 128, 0, 0, 413, 967, 186, 366, 617, 284, 9] },
   { name: "best strategy portfolio: PBO 0.13", labels: lamBins,
-    values: [1, 2, 4, 11, 27, 5, 9, 29, 128, 192, 389, 843, 1683, 3366, 3936, 1574, 504, 125, 34, 7, 1] },
+    values: [2, 13, 52, 79, 499, 976, 1033, 1160, 4277, 3347, 966, 376, 85, 5, 0, 0, 0, 0, 0, 0, 0] },
 ], { x: 5.6, y: 1.15, w: 3.9, h: 3.0, barDir: "col", barGrouping: "clustered", barGapWidthPct: 20,
   chartColors: [K.accent3, K.accent2], showTitle: true, title: "Where the in-sample winner ranks OOS",
   titleFontSize: 11, titleColor: K.dk1, titleFontFace: "+mn-lt", showLegend: true, legendPos: "b", legendFontSize: 9,
@@ -130,16 +130,16 @@ s.addChart(pres.charts.BAR, [
   valAxisLabelFontFace: "+mn-lt", catAxisLabelFrequency: 2, valGridLine: { color: K.lt2, size: 0.75 },
   catGridLine: { style: "none" }, objectName: "CSCV lambda histogram" });
 s.addText([
-  { text: "1.53 → 0.33  ", options: { bold: true, fontSize: 18, color: C.text2 } },
-  { text: "best backtest's Sharpe, in-sample → out of sample (−78%, like live-vs-backtest studies)",
+  { text: "1.43 → 0.20  ", options: { bold: true, fontSize: 18, color: C.text2 } },
+  { text: "best backtest's Sharpe, in-sample → out of sample (−86%; live-vs-backtest studies: −73%)",
     options: { fontSize: 12, color: C.accent4 } },
 ], { x: 5.6, y: 4.25, w: 3.9, h: 0.75, margin: 0, valign: "top", isTextBox: true, objectName: "Haircut" });
 s.addNotes("Every strategy has parameters. Test enough combinations and one always looks great in-sample. " +
   "CSCV splits the history 12,870 ways and asks where the in-sample winner ranks out of sample: left of zero " +
   "means below the median, and that share is the PBO. Our pipeline: data, a sweep of 4.6 billion bar updates, " +
   "CSCV over 918 thousand candidates, and walk-forward agents. On US stocks, picking the best stock-strategy " +
-  "pair looks overfit 80% of the time (red), but much of that is noise: stocks that are in the universe for " +
-  "only a few days produce absurd in-sample Sharpe ratios. Restricting to well-sampled stocks gives 0.31. " +
+  "pair is overfit 46% of the time (red), and much of that is noise: stocks that are in the universe for " +
+  "only a few days produce absurd in-sample Sharpe ratios. Restricting to well-sampled stocks gives 0.15. " +
   "Picking the best strategy portfolio: 13% (teal). The best backtest keeps a fifth of its Sharpe ratio, in " +
   "line with published live-vs-backtest studies.");
 
@@ -263,7 +263,7 @@ const lessons = [
   ["Measure before blaming", "the network was a wrong path, not slow hardware"],
   ["Decompose per phase", "the sweep balances time, the CSCV balances counts"],
   ["Read the compiler", "one OpenACC loop mapping cost 38×"],
-  ["Test the claims", "PBO 0.80 was 0.31 without thin samples; no rule beats buy-and-hold"],
+  ["Test the claims", "survivorship-free data: no rule beats buy-and-hold; survivors-only crypto: −47% → +3,100%"],
 ];
 lessons.forEach(([h, d], i) => {
   const y = 1.2 + i * 0.95;
@@ -294,15 +294,16 @@ s.addText("400 + 80", { x: 7.2, y: 1.75, w: 2.15, h: 0.6, fontSize: 30, bold: tr
 s.addText("CPU + GPU node-hours, derived from our measured throughput", { x: 7.2, y: 2.4, w: 2.15, h: 0.6,
   fontSize: 11, color: C.background2, margin: 0, valign: "top", isTextBox: true, objectName: "Request label" });
 s.addText([
-  { text: "survivorship-free top-1000 stocks", options: { bullet: true, breakLine: true } },
+  { text: "US top-1000 point-in-time stocks", options: { bullet: true, breakLine: true } },
   { text: "minute crypto: 1.2·10⁹ bars", options: { bullet: true, breakLine: true } },
   { text: "scaling studies are most of it", options: { bullet: true } },
 ], { x: 7.2, y: 3.15, w: 2.2, h: 1.7, fontSize: 11, color: C.background2, margin: 0, valign: "top", paraSpaceAfter: 4,
   isTextBox: true, objectName: "EuroHPC scope" });
 s.addNotes("Lessons: measure before blaming the network; a two-phase pipeline needs two data decompositions; " +
-  "read the compiler's mapping report, one OpenACC directive cost 38 times; and test your claims: the 0.80 " +
-  "shrinks to 0.31 once thinly sampled stocks are excluded, and a Reality Check over all 918 variants finds " +
-  "none that beats buy-and-hold. On MareNostrum 5 we would run survivorship-free equities, minute-level " +
+  "read the compiler's mapping report, one OpenACC directive cost 38 times; and test your claims: on " +
+  "survivorship-free data a Reality Check over all 918 variants finds none that beats buy-and-hold, and the " +
+  "same crypto universe built from today's survivors turns a 47% loss into a 3,100% gain. On MareNostrum 5 " +
+  "we would run wider equity universes, minute-level " +
   "crypto and larger grids, and test scaling to 64 nodes: 400 CPU and 80 GPU node-hours, derived from the " +
   "throughput we measured; the chart shows that scaling studies, not production, are most of it. Thank you.");
 

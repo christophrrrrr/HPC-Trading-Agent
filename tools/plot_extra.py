@@ -33,7 +33,7 @@ plt.rcParams.update({
     "axes.axisbelow": True,
 })
 R = Path("results")
-STOCKS, CRYPTO = "us_yahoo_sp500hist_top500", "crypto10_binance_1h"
+STOCKS, CRYPTO = "us_eodhd_pit_top500", "crypto_top10_pit_binance_1h"
 
 
 def save(fig, out: Path, name: str) -> None:
@@ -143,8 +143,8 @@ def gpu_sizes(out: Path) -> None:
 
 
 def agents_significance(out: Path) -> None:
-    sets = [("US stocks (daily)", R / f"real/{STOCKS}/julia_25694/agents.json"),
-            ("Crypto (hourly)", R / f"real/{CRYPTO}/julia_25695/agents.json")]
+    sets = [("US stocks (daily)", R / f"real/{STOCKS}/julia_25819/agents.json"),
+            ("Crypto (hourly)", R / f"real/{CRYPTO}/julia_25776/agents.json")]
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.4), sharey=True)
     for ax, (title, p) in zip(axes, sets):
         res = json.loads(p.read_text())
@@ -184,7 +184,7 @@ def read_splits(p: Path) -> dict:
 
 
 def cscv_diagnostics(out: Path) -> None:
-    sets = [("US stocks", R / f"real/{STOCKS}/julia_25694", 252.0), ("Crypto", R / f"real/{CRYPTO}/julia_25695", None)]
+    sets = [("US stocks", R / f"real/{STOCKS}/julia_25819", 252.0), ("Crypto", R / f"real/{CRYPTO}/julia_25776", None)]
     fig, axes = plt.subplots(2, 2, figsize=(8.6, 5.4))
     for col, (title, d, ppy) in enumerate(sets):
         ppy = ppy or json.loads((d / "agents.json").read_text())["periods_per_year"]

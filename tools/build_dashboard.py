@@ -31,9 +31,10 @@ from hpcta.grid import load_grid  # noqa: E402
 from hpcta.strategies import FAMILY_NAMES, describe, target_states  # noqa: E402
 
 R = ROOT / "results"
+# survivorship-free panels: point-in-time top-N by trailing dollar volume over all listed AND delisted names
 DATASETS = {
-    "stocks": dict(name="us_yahoo_sp500hist_top500", label="US stocks, daily, 2000-2026", job="julia_25694"),
-    "crypto": dict(name="crypto10_binance_1h", label="Crypto, hourly, 2018-2026", job="julia_25695"),
+    "stocks": dict(name="us_eodhd_pit_top500", label="US stocks, daily, 2000-2026", job="julia_25819"),
+    "crypto": dict(name="crypto_top10_pit_binance_1h", label="Crypto, hourly, 2018-2026", job="julia_25776"),
 }
 COST, BORROW = 5e-4, 25e-4
 

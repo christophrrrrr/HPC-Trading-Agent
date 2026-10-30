@@ -1,7 +1,7 @@
 """How much does the survivorship bias of the free equity panel inflate buy-and-hold?
 
-    python tools/survivorship_check.py --data data/processed/us_yahoo_sp500hist_top500.h5 \
-        --json results/real/us_yahoo_sp500hist_top500/survivorship.json --fig docs/figures/survivorship
+    python tools/survivorship_check.py --data data/processed/us_eodhd_pit_top500.h5 \
+        --json results/real/us_eodhd_pit_top500/survivorship.json --fig docs/figures/survivorship
 
 Our panel holds the point-in-time top 500 (60-day dollar volume) of historical S&P 500 members, but
 Yahoo lacks 35% of those tickers, mostly delisted losers. Its equal-weight buy-and-hold (close to close,
@@ -78,7 +78,7 @@ def main() -> None:
             ax.plot(df.index, np.cumprod(1 + df[k].to_numpy()), color=c, lw=1.5, label=lab[k])
         ax.set_yscale("log")
         ax.set_ylabel("growth of 1 (log)")
-        ax.set_title(f"Survivorship bias: our panel beats the investable index by "
+        ax.set_title(f"Volume-ranked top 500 vs the investable index: "
                      f"{out['gap_vs_rsp']['cagr']:.1%}/yr", loc="left", fontsize=9)
         ax.legend(fontsize=7)
         for ext in ("pdf", "png"):

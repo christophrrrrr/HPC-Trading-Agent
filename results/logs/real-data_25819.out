@@ -1,0 +1,71 @@
+=== job 25819 (real-data) on julia at 2026-10-30T15:32:28Z
+git: ad79cb1aee712610de30e8b828fe5009ffbc5719 dirty=0
+slurm: nodes=julia ntasks=4 cpus/task=16 mem/node=98304
+cpu: AMD EPYC 9745 128-Core Processor  allowed=64
+CPUAlloc=76 CPULoad=3.49 AllocMem=229376 FreeMem=25946 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+2440e8150bedcc4d714952bbc78a014ffd197755579db97e9972d705a7edfb24  /tmp/hpcta_25819/data.h5
+wrote /tmp/hpcta_25819/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
+mpi: ranks=4 nodes=1 threads=8 dist=dynamic V=918 A=2090 T=6726 load=0.26s compute=3.887s rank-imbalance=1.001 cscv=asset 11.114s (comm 0.341s, 806 collectives) pbo=0.4605 hash=29663adb9790f80f
+mpi: ranks=4 nodes=1 threads=8 dist=dynamic V=918 A=2090 T=6726 load=0.25s compute=3.811s rank-imbalance=1.002 cscv=portfolio 0.062s (comm 0.031s, 806 collectives) pbo=0.1260 hash=29663adb9790f80f
+918 variants, 6726 bars, 252 bars/year; DSR with N = 918 trials, Var[SR] = 0.000287 (per bar)
+rank   sharpe   maxDD    DSR  variant
+   1    0.735   25.2%  0.249  ma_cross(F=10,S=200)/long_only
+   2    0.731   20.4%  0.242  ma_cross(F=10,S=250)/long_only
+   3    0.730   22.6%  0.241  ma_cross(F=10,S=230)/long_only
+   4    0.730   26.3%  0.240  ma_cross(F=10,S=180)/long_only
+   5    0.729   26.4%  0.239  ma_cross(F=10,S=160)/long_only
+   6    0.729   21.2%  0.239  ma_cross(F=10,S=240)/long_only
+   7    0.728   23.5%  0.238  ma_cross(F=15,S=200)/long_only
+   8    0.728   25.1%  0.238  ma_cross(F=15,S=140)/long_only
+   9    0.727   26.9%  0.235  ma_cross(F=10,S=150)/long_only
+  10    0.725   25.3%  0.232  ma_cross(F=15,S=150)/long_only
+  11    0.725   25.8%  0.232  ma_cross(F=10,S=170)/long_only
+  12    0.725   26.5%  0.232  ma_cross(F=10,S=190)/long_only
+  13    0.722   26.7%  0.227  ma_cross(F=10,S=140)/long_only
+  14    0.720   27.3%  0.224  tsmom(L=160)/long_only
+  15    0.719   21.1%  0.224  ma_cross(F=5,S=250)/long_only
+  16    0.719   25.6%  0.223  ma_cross(F=15,S=130)/long_only
+  17    0.718   25.6%  0.222  ma_cross(F=15,S=160)/long_only
+  18    0.718   19.0%  0.222  donchian(N=220)/long_only
+  19    0.718   24.9%  0.221  ma_cross(F=15,S=190)/long_only
+  20    0.718   27.2%  0.220  ma_cross(F=10,S=130)/long_only
+walk-forward: lookback 504, step 63, embargo 5, switch cost 5 bp; 6216 OOS bars; PBO across 8 agent configurations = 0.017
+    agent  OOS SR    total  maxDD   DSR IS SR of pick turnover
+     best   0.202    46.5%  36.8% 0.289         1.430    1.306
+    equal   0.716   132.3%  13.4% 0.975         0.386    0.000
+     top5   0.236    58.2%  36.2% 0.348         1.378    1.249
+    top20   0.287    73.4%  30.5% 0.446         1.278    1.082
+    top50   0.349   104.2%  29.4% 0.567         1.189    0.900
+hedge0.003   0.695   167.6%  16.1% 0.968           nan    0.172
+hedge0.01   0.656   220.5%  19.3% 0.952           nan    0.491
+hedge0.03   0.543   214.0%  21.3% 0.869           nan    1.165
+ buy_hold   0.647  1571.0%  56.6%   (benchmark: equal weight long the universe; not a trial)
+Sharpe differences, paired circular block bootstrap, centred, two-sided (block 21 bars, 2000 resamples): diff [95% CI] p
+     best  equal: -0.51 [-0.91, -0.14] p=0.011   buy_hold: -0.44 [-0.91, +0.01] p=0.059
+    equal  equal: +0.00 [+0.00, +0.00] p=1.000   buy_hold: +0.07 [-0.21, +0.34] p=0.626
+     top5  equal: -0.48 [-0.89, -0.11] p=0.019   buy_hold: -0.41 [-0.88, +0.05] p=0.079
+    top20  equal: -0.43 [-0.81, -0.09] p=0.021   buy_hold: -0.36 [-0.80, +0.05] p=0.101
+    top50  equal: -0.37 [-0.72, -0.05] p=0.027   buy_hold: -0.30 [-0.70, +0.09] p=0.143
+hedge0.003  equal: -0.02 [-0.08, +0.04] p=0.466   buy_hold: +0.05 [-0.22, +0.31] p=0.723
+hedge0.01  equal: -0.06 [-0.18, +0.06] p=0.326   buy_hold: +0.01 [-0.26, +0.26] p=0.934
+hedge0.03  equal: -0.17 [-0.37, +0.03] p=0.103   buy_hold: -0.10 [-0.38, +0.16] p=0.438
+DSR of the best variant (Sharpe 0.74); mean pairwise correlation 0.223
+  N =   918.0 (all variants       ) Var[SR] cross-sectional SR0  0.87/yr  DSR 0.249
+  N =   918.0 (all variants       ) Var[SR] null 1/T        SR0  0.63/yr  DSR 0.713
+  N =   713.5 (N_hat (avg corr)   ) Var[SR] cross-sectional SR0  0.85/yr  DSR 0.282
+  N =   713.5 (N_hat (avg corr)   ) Var[SR] null 1/T        SR0  0.61/yr  DSR 0.737
+  N =     3.2 (participation ratio) Var[SR] cross-sectional SR0  0.24/yr  DSR 0.994
+  N =     3.2 (participation ratio) Var[SR] null 1/T        SR0  0.17/yr  DSR 0.998
+Reality Check / SPA, best of 918 variants (circular blocks of 21 bars, 2000 resamples):
+  vs_buy_hold              variants with higher mean    0  best t -1.48  RC p 0.998  SPA_c p 1.000  SPA_l p 1.000
+  vs_buy_hold_vol_matched  variants with higher mean  224  best t +1.81  RC p 0.699  SPA_c p 0.439  SPA_l p 0.248
+  vs_cash                  variants with higher mean  800  best t +4.45  RC p 0.007  SPA_c p 0.002  SPA_l p 0.002
+portfolio-level PBO 0.126; block bootstrap of the returns: mean 0.114 [0.010, 0.325]; no-skill null (demeaned): mean 0.424 [0.003, 0.894] (200 resamples, 5-95%)
+asset-level PBO by minimum membership share in every block:
+  >=   0%: 2090 assets, 1918620 strategies  PBO 0.460  median SR IS  6.00 OOS  0.15/yr  best absent OOS 22.7%  PBO when present 0.302
+  >=  25%:  145 assets,  133110 strategies  PBO 0.167  median SR IS  1.27 OOS  0.45/yr  best absent OOS 0.0%  PBO when present 0.167
+  >=  50%:  125 assets,  114750 strategies  PBO 0.151  median SR IS  1.26 OOS  0.47/yr  best absent OOS 0.0%  PBO when present 0.151
+  >=  90%:   93 assets,   85374 strategies  PBO 0.124  median SR IS  1.24 OOS  0.48/yr  best absent OOS 0.0%  PBO when present 0.124
+done: results/real/us_eodhd_pit_top500/julia_25819

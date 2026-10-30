@@ -1,0 +1,20 @@
+walk-forward: lookback 504, step 63, embargo 5, switch cost 5 bp; 6216 OOS bars; PBO across 8 agent configurations = 0.061
+    agent  OOS SR    total  maxDD   DSR IS SR of pick turnover
+     best   0.084     8.7%  41.6% 0.118         1.358    1.408
+    equal   0.567    93.7%  13.8% 0.884         0.296    0.000
+     top5   0.121    19.1%  39.7% 0.158         1.308    1.302
+    top20   0.218    52.0%  37.8% 0.301         1.208    1.116
+    top50   0.293    86.0%  32.6% 0.441         1.122    0.943
+hedge0.003   0.598   132.7%  15.8% 0.911           nan    0.170
+hedge0.01   0.606   199.6%  18.9% 0.917           nan    0.458
+hedge0.03   0.526   204.8%  22.4% 0.840           nan    1.034
+ buy_hold   0.644  1541.8%  56.6%   (benchmark: equal weight long the universe; not a trial)
+Sharpe differences, paired circular block bootstrap, centred, two-sided (block 21 bars, 2000 resamples): diff [95% CI] p
+     best  equal: -0.48 [-0.88, -0.11] p=0.013   buy_hold: -0.56 [-1.04, -0.10] p=0.018
+    equal  equal: +0.00 [+0.00, +0.00] p=1.000   buy_hold: -0.08 [-0.35, +0.20] p=0.593
+     top5  equal: -0.45 [-0.84, -0.08] p=0.021   buy_hold: -0.52 [-1.00, -0.07] p=0.024
+    top20  equal: -0.35 [-0.72, -0.01] p=0.056   buy_hold: -0.43 [-0.87, +0.00] p=0.054
+    top50  equal: -0.27 [-0.61, +0.03] p=0.098   buy_hold: -0.35 [-0.75, +0.05] p=0.088
+hedge0.003  equal: +0.03 [-0.03, +0.09] p=0.311   buy_hold: -0.05 [-0.32, +0.22] p=0.745
+hedge0.01  equal: +0.04 [-0.09, +0.16] p=0.550   buy_hold: -0.04 [-0.30, +0.22] p=0.774
+hedge0.03  equal: -0.04 [-0.22, +0.13] p=0.642   buy_hold: -0.12 [-0.40, +0.15] p=0.403

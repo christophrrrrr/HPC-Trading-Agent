@@ -90,10 +90,27 @@ Its output is in `results/optimization/cscv_stats/`.
 ## 5. Real data (Sec. 9)
 
 Raw and processed market data stay on the PC (`data/`, git-ignored). Only manifests are committed
-(`data/manifests/`, with SHA-256 of each panel).
+(`data/manifests/`, with SHA-256 of each panel). The report uses the **survivorship-free** panels
+(`us_eodhd_pit_top500`, `crypto_top10_pit_binance_1h`: point-in-time top-N by trailing dollar volume
+over all listed *and* delisted names); the earlier survivors-only panels (`us_yahoo_sp500hist_top500`,
+`crypto10_binance_1h`) are kept for the survivorship comparison (last row of Table 5).
 
 ```bash
-# on the PC
+# on the PC: survivorship-free panels
+export EODHD_API_TOKEN=...   # paid "EOD Historical Data - All World" plan (delisted US stocks); ~25 min, 21,846 calls
+python -m hpcta data-fetch --source eodhd --raw data/raw/eodhd_us --candidates eodhd-us --exchanges NYSE,NASDAQ --start 1999-06-01
+python -m hpcta data-build --raw data/raw/eodhd_us --kind equity --top 500 --start 2000-01-01 --end 2026-10-01 \
+  --name us_eodhd_pit_top500 --out data/processed/us_eodhd_pit_top500.h5 --report data/manifests/us_eodhd_pit_top500.json
+python tools/binance_symbols.py --out data/manifests/binance_usdt_spot_symbols.txt        # all 757 USDT pairs incl. delisted
+python -m hpcta data-fetch --source binance --raw data/raw/binance_1d_all --interval 1d --start 2017-08 \
+  --symbols @data/manifests/binance_usdt_spot_symbols.txt
+python -m hpcta crypto-candidates --raw data/raw/binance_1d_all --top 10 --since 2018-01-01 --out data/manifests/crypto_top10_candidates.txt
+python -m hpcta data-fetch --source binance --raw data/raw/binance_1h_pit --interval 1h --start 2018-01 \
+  --symbols @data/manifests/crypto_hourly_candidates.txt
+python -m hpcta data-build --raw data/raw/binance_1h_pit --kind crypto --top 10 --lookback 720 --min-obs 360 --start 2018-01-01 \
+  --end 2026-10-01 --name crypto_top10_pit_binance_1h --out data/processed/crypto_top10_pit_binance_1h.h5 \
+  --report data/manifests/crypto_top10_pit_binance_1h.json
+# the survivors-only panels (comparison row)
 python -m hpcta data-fetch --source yahoo --raw data/raw/yahoo --candidates sp500-history --start 2000-01-01
 python -m hpcta data-build --raw data/raw/yahoo --kind equity --top 500 --clip-to-sp500 --survivorship-biased \
   --name us_yahoo_sp500hist_top500 --out data/processed/us_yahoo_sp500hist_top500.h5 \
@@ -104,19 +121,24 @@ python -m hpcta data-build --raw data/raw/binance_1h --kind crypto --top 0 --sta
   --name crypto10_binance_1h --out data/processed/crypto10_binance_1h.h5 --report data/manifests/crypto10_binance_1h.json
 tools/upload_dataset.sh data/processed/us_yahoo_sp500hist_top500.h5      # the job deletes it afterwards
 # on the cluster
-# sweep, CSCV (asset + portfolio), agents with bootstrap tests, robustness (Table 5): 25694 / 25695
-# (earlier runs of the same script: 25523/25524, 25558/25559, 25570/25571, before the Hedge fix and robustness)
+# sweep, CSCV (asset + portfolio), agents with bootstrap tests, robustness (Table 5): 25819 (stocks) / 25776 (crypto)
+DATASET=us_eodhd_pit_top500 KERNEL=fast KEEP=1 sbatch --export=ALL -w julia --mem=96G slurm/real_data.sbatch
+DATASET=crypto_top10_pit_binance_1h KERNEL=fast KEEP=1 sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch
+# survivors-only panels (Table 5, last row): 25694 / 25695 (earlier runs: 25523/25524, 25558/25559, 25570/25571)
 DATASET=us_yahoo_sp500hist_top500 KERNEL=fast KEEP=1 sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch
 DATASET=crypto10_binance_1h KERNEL=fast KEEP=1 sbatch --export=ALL -w julia --mem=64G slurm/real_data.sbatch
-# costs 0-20 bp and CSCV blocks S = 8-20 (Fig. A2); deletes the uploaded datasets: 25707
-DATASETS="us_yahoo_sp500hist_top500 crypto10_binance_1h" sbatch --export=ALL -w julia --mem=64G slurm/sensitivity.sbatch
+# costs 0-20 bp and CSCV blocks S = 8-20 (Fig. A2); deletes the uploaded datasets: 25820 (stocks), 25821 (crypto); survivors-only: 25707
+DATASETS="us_eodhd_pit_top500" sbatch --export=ALL -w julia --mem=96G slurm/sensitivity.sbatch
+DATASETS="crypto_top10_pit_binance_1h" sbatch --export=ALL -w julia --mem=64G slurm/sensitivity.sbatch
 DATASET=... KERNELS="naive fast" REPS=1 STREAM=0 sbatch --export=ALL -w julia slurm/kernel_bench.sbatch       # agreement: 25525, 25526
 # figures and the survivorship check (on the PC)
-python tools/plot_agents.py --stocks results/real/us_yahoo_sp500hist_top500/julia_25694/agents.json \
-  --crypto results/real/crypto10_binance_1h/julia_25695/agents.json --out docs/figures            # Fig. A3
+python tools/plot_agents.py --stocks results/real/us_eodhd_pit_top500/julia_25819/agents.json \
+  --crypto results/real/crypto_top10_pit_binance_1h/julia_25776/agents.json --out docs/figures     # Fig. A3
 python tools/plot_extra.py --only agents_significance cscv_diagnostics universe_coverage          # Figs. A4, A5, A6
-python tools/plot_sensitivity.py --job 25707 --out docs/figures                                    # Fig. A2
-python tools/survivorship_check.py                                                                 # Fig. A6 right
+python tools/plot_sensitivity.py --job 25820 25821 --out docs/figures                              # Fig. A2
+python tools/survivorship_check.py --data data/processed/us_eodhd_pit_top500.h5 \
+  --json results/real/us_eodhd_pit_top500/survivorship.json --fig docs/figures/survivorship       # Fig. A6 right
+python tools/build_dashboard.py                                                                    # docs/dashboard/index.html
 ```
 
 The robustness command can also run on its own on a results file:
