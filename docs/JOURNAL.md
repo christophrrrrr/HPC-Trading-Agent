@@ -650,3 +650,11 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   memory to communication to I/O; metrics are throughput, time-to-decision and quality, not FLOPS.
 - Body stays 7 pages (14 total), submission PDF and slides rebuilt and validated; tag v1.0 on the final commit.
 - Left for the team: make the repository public at submission, upload the PDF, rehearse the 5 minutes.
+- Conditional selection, first pass (`tools/conditional_selection.py`, Fig. A7): the question behind
+  item (e) tried the cheap way, one split instead of a CSCV. Rule families (5 x {LS, LO}) x asset types
+  (tercile by trailing volatility, dollar volume or 1-year return among the month's members, point in
+  time); map on the first half of the months, traded on the second. Stocks: the map never beats equal
+  weight or buy-and-hold and trails the single best family (-0.22 / -0.43, p = 0.07 / 0.02); crypto: the
+  map picks the same family in every bucket. What persists across halves is the asset effect (every
+  family, including long-only, earns more on past winners: cross-sectional momentum), not a rule effect.
+  Written into Sec. 9, Fig. A7 and item (e); the nested version stays in the plan as a null to reject.

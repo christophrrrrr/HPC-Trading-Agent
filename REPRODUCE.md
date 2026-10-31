@@ -151,6 +151,17 @@ The robustness command can also run on its own on a results file:
 Yahoo data changes over time (late corrections, delistings), so a re-download can differ slightly. The
 committed manifest records what we used.
 
+### Conditional selection, first pass (Fig. A7, EuroHPC plan item (e))
+
+Runs on a PC from the processed panels (NumPy reference engine, about 10 minutes for the stock panel on
+8 cores); the per-family monthly returns are cached in `data/processed/<name>_group_monthly_scaling.npz`.
+
+```bash
+python tools/conditional_selection.py --dataset us_eodhd_pit_top500 --threads 8
+python tools/conditional_selection.py --dataset crypto_top10_pit_binance_1h --threads 8 --min-assets 3
+# -> results/conditional/<dataset>/conditional.{json,txt}, docs/figures/conditional_<dataset>.{pdf,png}
+```
+
 ## 6. GPU (CUDA, OpenACC)
 
 ```bash

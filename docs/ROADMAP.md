@@ -68,7 +68,8 @@
 Each phase ends by adding its paragraph and figure(s) to `docs/report/` while the details are fresh.
 
 ## After submission (not part of the course deliverable)
-- [ ] Conditional selection: does any rule family carry out-of-sample information on particular assets or regimes?
-      First pass in `hpcta-paper-agent`: grouped OOS Sharpe by rule family × volatility/liquidity bucket, fitted on the
-      first half of time and tested on the second; then a model with nested CSCV validation (listed as item (e) of the
-      EuroHPC plan because the nested validation multiplies the CSCV cost).
+- [x] Conditional selection, first pass (`tools/conditional_selection.py`, Fig. A7, 2026-10-31): rule family per
+      volatility/liquidity/trend tercile, map on the first half of the months, traded on the second: no rule-by-type
+      structure on stocks or crypto; what persists is an asset effect (past winners), not a rule effect.
+- [ ] Conditional selection, nested version: many type definitions, CSCV instead of one split, bootstrapped map
+      (item (e) of the EuroHPC plan: the nested validation multiplies the CSCV cost).

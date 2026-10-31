@@ -1,0 +1,61 @@
+Conditional rule selection, crypto_top10_pit_binance_1h: 105 months, first 52 = map, last 53 = test; 94 assets; monthly returns, Sharpe annualised.
+
+== volatility terciles  (test months used 52, 10 assets/month; cell Sharpe train -> test)
+group                    low           mid          high
+tsmom LS        0.84 ->-0.85   0.27 ->-0.24   0.04 ->-0.40 
+tsmom LO        1.05 -> 0.09   0.67 ->-0.52   0.16 ->-0.13 
+ma_cross LS     1.19 -> 0.27   1.37 -> 0.16   1.60 -> 0.38 
+ma_cross LO     1.21 -> 0.61   1.20 ->-0.12   0.84 -> 0.24 
+donchian LS     1.24 -> 0.28   0.90 -> 0.21   1.31 -> 0.27 
+donchian LO     1.23 -> 0.61   0.96 ->-0.06   0.69 -> 0.19 
+zscore_mr LS   -2.47 ->-1.93  -1.96 ->-0.89  -1.86 ->-0.99 
+zscore_mr LO   -0.63 ->-0.54  -0.50 ->-0.47  -0.47 ->-0.18 
+rsi_mr LS      -2.86 ->-4.50  -1.91 ->-1.87  -0.40 ->-1.15 
+rsi_mr LO      -0.59 ->-1.35  -0.56 ->-0.68  -0.09 ->-0.13 
+map: low: donchian LS, mid: ma_cross LS, high: ma_cross LS | unconditional best: ma_cross LS
+test Sharpe: map 0.32, unconditional_best 0.33, equal_weight -0.49, buy_and_hold 0.09
+  map_minus_equal_weight                   +0.81 [+0.03, +1.83]  p = 0.073
+  map_minus_unconditional_best             -0.01 [-0.11, +0.09]  p = 0.912
+  map_minus_buy_and_hold                   +0.23 [-1.11, +1.39]  p = 0.720
+  unconditional_best_minus_equal_weight    +0.82 [+0.02, +1.85]  p = 0.080
+  stability (Spearman of the 30 cell Sharpes, map half vs test half): 0.88; map choices still in the test top 3: 3/3
+
+== liquidity terciles  (test months used 52, 10 assets/month; cell Sharpe train -> test)
+group                    low           mid          high
+tsmom LS        0.10 ->-0.73   0.89 -> 0.00   0.16 ->-0.86 
+tsmom LO        0.37 ->-0.22   0.80 ->-0.20   0.66 ->-0.09 
+ma_cross LS     1.26 ->-0.08   1.69 -> 0.50   1.16 -> 0.17 
+ma_cross LO     0.95 -> 0.12   1.18 -> 0.20   1.09 -> 0.37 
+donchian LS     0.78 ->-0.04   1.67 -> 0.43   1.08 -> 0.18 
+donchian LO     0.71 -> 0.15   1.12 -> 0.15   1.04 -> 0.38 
+zscore_mr LS   -1.68 ->-0.65  -2.20 ->-1.01  -2.78 ->-1.91 
+zscore_mr LO   -0.50 -> 0.01  -0.55 ->-0.52  -0.50 ->-0.43 
+rsi_mr LS      -0.88 ->-1.70  -1.50 ->-1.55  -3.00 ->-3.21 
+rsi_mr LO      -0.30 ->-0.32  -0.20 ->-0.58  -0.53 ->-0.88 
+map: low: ma_cross LS, mid: ma_cross LS, high: ma_cross LS | unconditional best: ma_cross LS
+test Sharpe: map 0.33, unconditional_best 0.33, equal_weight -0.49, buy_and_hold 0.09
+  map_minus_equal_weight                   +0.82 [+0.02, +1.85]  p = 0.080
+  map_minus_unconditional_best             +0.00 [-0.00, +0.00]  p = 0.890
+  map_minus_buy_and_hold                   +0.24 [-1.12, +1.43]  p = 0.723
+  unconditional_best_minus_equal_weight    +0.82 [+0.02, +1.85]  p = 0.080
+  stability (Spearman of the 30 cell Sharpes, map half vs test half): 0.89; map choices still in the test top 3: 1/3
+
+== trend terciles  (test months used 35, 9 assets/month; cell Sharpe train -> test)
+group                    low           mid          high
+tsmom LS        0.75 ->-0.44   1.00 ->-1.42  -0.31 ->-1.44 
+tsmom LO        0.97 -> 0.46   1.13 ->-0.27   0.15 ->-0.22 
+ma_cross LS     1.27 -> 0.09   1.67 ->-0.38   1.48 ->-0.41 
+ma_cross LO     1.18 -> 0.67   1.42 -> 0.14   1.11 -> 0.35 
+donchian LS     1.15 -> 0.00   1.31 ->-0.23   0.89 ->-0.38 
+donchian LO     1.13 -> 0.63   1.25 -> 0.22   0.78 -> 0.39 
+zscore_mr LS   -2.04 ->-1.24  -2.73 ->-0.96  -1.71 ->-0.60 
+zscore_mr LO   -0.26 -> 0.19  -0.35 ->-0.13  -0.13 -> 0.54 
+rsi_mr LS      -2.24 ->-2.75  -2.48 ->-2.24  -0.94 ->-1.99 
+rsi_mr LO      -0.54 ->-0.43  -0.36 ->-0.63  -0.12 ->-0.21 
+map: low: ma_cross LS, mid: ma_cross LS, high: ma_cross LS | unconditional best: ma_cross LS
+test Sharpe: map -0.20, unconditional_best -0.20, equal_weight -0.44, buy_and_hold 0.73
+  map_minus_equal_weight                   +0.24 [-0.39, +1.23]  p = 0.546
+  map_minus_unconditional_best             -0.00 [-0.00, +0.00]  p = 0.944
+  map_minus_buy_and_hold                   -0.93 [-1.94, +0.01]  p = 0.061
+  unconditional_best_minus_equal_weight    +0.24 [-0.39, +1.23]  p = 0.546
+  stability (Spearman of the 30 cell Sharpes, map half vs test half): 0.55; map choices still in the test top 3: 0/3
