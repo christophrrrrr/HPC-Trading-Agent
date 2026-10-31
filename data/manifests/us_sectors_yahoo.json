@@ -1,0 +1,4298 @@
+{
+"A": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"AA": {
+"industry": "Aluminum",
+"sector": "Basic Materials"
+},
+"AAL": {
+"industry": "Airlines",
+"sector": "Industrials"
+},
+"AAOI": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"AAP": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"AAPL": {
+"industry": "Consumer Electronics",
+"sector": "Technology"
+},
+"ABBV": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"ABEV": {
+"industry": "Beverages - Brewers",
+"sector": "Consumer Defensive"
+},
+"ABNB": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"ABT": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"ACGL": {
+"industry": "Insurance - Diversified",
+"sector": "Financial Services"
+},
+"ACHR": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"ACHR-WS~2": {
+"industry": "",
+"sector": ""
+},
+"ACIW": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"ACN": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"ADBE": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"ADEA": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"ADI": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"ADM": {
+"industry": "Farm Products",
+"sector": "Consumer Defensive"
+},
+"ADP": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"ADSK": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"ADTN": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"AEE": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"AEIS": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"AEM": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"AEO": {
+"industry": "Apparel Retail",
+"sector": "Consumer Cyclical"
+},
+"AEP": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"AES": {
+"industry": "Utilities - Diversified",
+"sector": "Utilities"
+},
+"AFL": {
+"industry": "Insurance - Life",
+"sector": "Financial Services"
+},
+"AFRM": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"AGCO": {
+"industry": "Farm & Heavy Construction Machinery",
+"sector": "Industrials"
+},
+"AGNC": {
+"industry": "REIT - Mortgage",
+"sector": "Real Estate"
+},
+"AG~4": {
+"industry": "",
+"sector": ""
+},
+"AI": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"AIG": {
+"industry": "Insurance - Diversified",
+"sector": "Financial Services"
+},
+"AIV": {
+"industry": "REIT - Residential",
+"sector": "Real Estate"
+},
+"AJG": {
+"industry": "Insurance Brokers",
+"sector": "Financial Services"
+},
+"AKAM": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"ALAB": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"ALB": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"ALGN": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"ALK": {
+"industry": "Airlines",
+"sector": "Industrials"
+},
+"ALKS": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"ALL": {
+"industry": "Insurance - Property & Casualty",
+"sector": "Financial Services"
+},
+"ALLY": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"ALNY": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"AMAT": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"AMBA": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"AMCR": {
+"industry": "Packaging & Containers",
+"sector": "Consumer Cyclical"
+},
+"AMD": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"AME": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"AMGN": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"AMKR": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"AMP": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"AMT": {
+"industry": "REIT - Specialty",
+"sector": "Real Estate"
+},
+"AMX": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"AMZN": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"ANDE": {
+"industry": "Food Distribution",
+"sector": "Consumer Defensive"
+},
+"ANET": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"ANF": {
+"industry": "Apparel Retail",
+"sector": "Consumer Cyclical"
+},
+"AON": {
+"industry": "Insurance Brokers",
+"sector": "Financial Services"
+},
+"AOS": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"APA": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"APD": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"APH": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"APO": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"APP": {
+"industry": "Advertising Agencies",
+"sector": "Communication Services"
+},
+"APPN": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"APTV": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"AR": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"ARE": {
+"industry": "REIT - Office",
+"sector": "Real Estate"
+},
+"ARES": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"ARGX": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"ARM": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"ARMK": {
+"industry": "Specialty Business Services",
+"sector": "Industrials"
+},
+"ASAN": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"ASH": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"ASML": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"ASTS": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"ASX": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"ATI": {
+"industry": "Metal Fabrication",
+"sector": "Industrials"
+},
+"AU": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"AUDC": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"AVAV": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"AVGO": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"AVT": {
+"industry": "Electronics & Computer Distribution",
+"sector": "Technology"
+},
+"AVTR": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"AVY": {
+"industry": "Packaging & Containers",
+"sector": "Consumer Cyclical"
+},
+"AWK": {
+"industry": "Utilities - Regulated Water",
+"sector": "Utilities"
+},
+"AX": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"AXON": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"AXP": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"AXS": {
+"industry": "Insurance - Specialty",
+"sector": "Financial Services"
+},
+"AXTI": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"AYI": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"AZN~16": {
+"industry": "",
+"sector": ""
+},
+"AZO": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"B": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"BA": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"BABA": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"BAC": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"BAH": {
+"industry": "Consulting Services",
+"sector": "Industrials"
+},
+"BALL": {
+"industry": "Packaging & Containers",
+"sector": "Consumer Cyclical"
+},
+"BAX": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"BB": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"BBAI": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"BBD": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"BBWI": {
+"industry": "Specialty Retail",
+"sector": "Consumer Cyclical"
+},
+"BBY": {
+"industry": "Specialty Retail",
+"sector": "Consumer Cyclical"
+},
+"BCE": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"BCS": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"BDX": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"BE": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"BEKE": {
+"industry": "Real Estate Services",
+"sector": "Real Estate"
+},
+"BEN": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"BF-B": {
+"industry": "Beverages - Wineries & Distilleries",
+"sector": "Consumer Defensive"
+},
+"BFH": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"BG": {
+"industry": "Farm Products",
+"sector": "Consumer Defensive"
+},
+"BHC": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"BHE": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"BHP": {
+"industry": "Other Industrial Metals & Mining",
+"sector": "Basic Materials"
+},
+"BIDU": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"BIIB": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"BILI": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"BILL": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"BJ": {
+"industry": "Discount Stores",
+"sector": "Consumer Defensive"
+},
+"BKNG": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"BKR": {
+"industry": "Oil & Gas Equipment & Services",
+"sector": "Energy"
+},
+"BLDP": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"BLDR": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"BLK": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"BLSH": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"BMRN": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"BMY": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"BN": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"BNTX": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"BNY": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"BOOM": {
+"industry": "Conglomerates",
+"sector": "Industrials"
+},
+"BP": {
+"industry": "Oil & Gas Integrated",
+"sector": "Energy"
+},
+"BR": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"BRK-A": {
+"industry": "Insurance - Diversified",
+"sector": "Financial Services"
+},
+"BRK-B": {
+"industry": "Insurance - Diversified",
+"sector": "Financial Services"
+},
+"BRO": {
+"industry": "Insurance Brokers",
+"sector": "Financial Services"
+},
+"BROS": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"BRSL": {
+"industry": "Gambling",
+"sector": "Consumer Cyclical"
+},
+"BSBR": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"BSX": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"BTI": {
+"industry": "Tobacco",
+"sector": "Consumer Defensive"
+},
+"BTU": {
+"industry": "Thermal Coal",
+"sector": "Energy"
+},
+"BUD": {
+"industry": "Beverages - Brewers",
+"sector": "Consumer Defensive"
+},
+"BULL": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"BURL": {
+"industry": "Apparel Retail",
+"sector": "Consumer Cyclical"
+},
+"BWA": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"BWXT": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"BX": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"BXP": {
+"industry": "REIT - Office",
+"sector": "Real Estate"
+},
+"BZH": {
+"industry": "Residential Construction",
+"sector": "Consumer Cyclical"
+},
+"BZUN": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"C": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"CACI": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"CAG": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"CAH": {
+"industry": "Medical Distribution",
+"sector": "Healthcare"
+},
+"CAKE": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"CALM": {
+"industry": "Farm Products",
+"sector": "Consumer Defensive"
+},
+"CAN": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"CAR": {
+"industry": "Rental & Leasing Services",
+"sector": "Industrials"
+},
+"CARR": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"CART": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"CASY": {
+"industry": "Specialty Retail",
+"sector": "Consumer Cyclical"
+},
+"CAT": {
+"industry": "Farm & Heavy Construction Machinery",
+"sector": "Industrials"
+},
+"CAVA": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"CB": {
+"industry": "Insurance - Property & Casualty",
+"sector": "Financial Services"
+},
+"CBRE": {
+"industry": "Real Estate Services",
+"sector": "Real Estate"
+},
+"CBRS": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"CCEP": {
+"industry": "Beverages - Non-Alcoholic",
+"sector": "Consumer Defensive"
+},
+"CCI": {
+"industry": "REIT - Specialty",
+"sector": "Real Estate"
+},
+"CCJ": {
+"industry": "Uranium",
+"sector": "Energy"
+},
+"CCL": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"CDE": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"CDNS": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"CDW": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"CE": {
+"industry": "Chemicals",
+"sector": "Basic Materials"
+},
+"CEG": {
+"industry": "Utilities - Independent Power Producers",
+"sector": "Utilities"
+},
+"CELH": {
+"industry": "Beverages - Non-Alcoholic",
+"sector": "Consumer Defensive"
+},
+"CF": {
+"industry": "Agricultural Inputs",
+"sector": "Basic Materials"
+},
+"CFG": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"CGNX": {
+"industry": "Scientific & Technical Instruments",
+"sector": "Technology"
+},
+"CHD": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"CHDN": {
+"industry": "Gambling",
+"sector": "Consumer Cyclical"
+},
+"CHGG": {
+"industry": "Education & Training Services",
+"sector": "Consumer Defensive"
+},
+"CHKP": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"CHRW": {
+"industry": "Integrated Freight & Logistics",
+"sector": "Industrials"
+},
+"CHTR": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"CHWY": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"CI": {
+"industry": "Healthcare Plans",
+"sector": "Healthcare"
+},
+"CIEN": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"CIFR": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"CIG": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"CL": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"CLAR": {
+"industry": "Leisure",
+"sector": "Consumer Cyclical"
+},
+"CLF": {
+"industry": "Steel",
+"sector": "Basic Materials"
+},
+"CLOV": {
+"industry": "Healthcare Plans",
+"sector": "Healthcare"
+},
+"CLS": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"CLX": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"CM": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"CMC": {
+"industry": "Metal Fabrication",
+"sector": "Industrials"
+},
+"CMCSA": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"CME": {
+"industry": "Financial Data & Stock Exchanges",
+"sector": "Financial Services"
+},
+"CMG": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"CMI": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"CMRC": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"CMS": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"CNC": {
+"industry": "Healthcare Plans",
+"sector": "Healthcare"
+},
+"CNH": {
+"industry": "Farm & Heavy Construction Machinery",
+"sector": "Industrials"
+},
+"CNI": {
+"industry": "Railroads",
+"sector": "Industrials"
+},
+"CNP": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"CNQ": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"CNX": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"COF": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"COHR": {
+"industry": "Scientific & Technical Instruments",
+"sector": "Technology"
+},
+"COIN": {
+"industry": "Financial Data & Stock Exchanges",
+"sector": "Financial Services"
+},
+"COKE": {
+"industry": "Beverages - Non-Alcoholic",
+"sector": "Consumer Defensive"
+},
+"COLM": {
+"industry": "Apparel Manufacturing",
+"sector": "Consumer Cyclical"
+},
+"COO": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"COP": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"COR": {
+"industry": "Medical Distribution",
+"sector": "Healthcare"
+},
+"CORZ": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"COST": {
+"industry": "Discount Stores",
+"sector": "Consumer Defensive"
+},
+"COTY": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"CP": {
+"industry": "Railroads",
+"sector": "Industrials"
+},
+"CPAY": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"CPB": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"CPNG": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"CPRI": {
+"industry": "Luxury Goods",
+"sector": "Consumer Cyclical"
+},
+"CPRT": {
+"industry": "Specialty Business Services",
+"sector": "Industrials"
+},
+"CRCL": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"CRDO": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"CRH": {
+"industry": "Building Materials",
+"sector": "Basic Materials"
+},
+"CRL": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"CRM": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"CRON": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"CROX": {
+"industry": "Footwear & Accessories",
+"sector": "Consumer Cyclical"
+},
+"CRS": {
+"industry": "Metal Fabrication",
+"sector": "Industrials"
+},
+"CRSP": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"CRUS": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"CRWD": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"CRWV": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"CSAN": {
+"industry": "Oil & Gas Refining & Marketing",
+"sector": "Energy"
+},
+"CSCO": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"CSGP": {
+"industry": "Real Estate Services",
+"sector": "Real Estate"
+},
+"CSIQ": {
+"industry": "Solar",
+"sector": "Technology"
+},
+"CSL": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"CSX": {
+"industry": "Railroads",
+"sector": "Industrials"
+},
+"CTAS": {
+"industry": "Specialty Business Services",
+"sector": "Industrials"
+},
+"CTSH": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"CTVA": {
+"industry": "Agricultural Inputs",
+"sector": "Basic Materials"
+},
+"CVE": {
+"industry": "Oil & Gas Integrated",
+"sector": "Energy"
+},
+"CVNA": {
+"industry": "Auto & Truck Dealerships",
+"sector": "Consumer Cyclical"
+},
+"CVS": {
+"industry": "Healthcare Plans",
+"sector": "Healthcare"
+},
+"CVX": {
+"industry": "Oil & Gas Integrated",
+"sector": "Energy"
+},
+"CX": {
+"industry": "Building Materials",
+"sector": "Basic Materials"
+},
+"CYD": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"CYTK": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"CZR": {
+"industry": "Resorts & Casinos",
+"sector": "Consumer Cyclical"
+},
+"D": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"DAL": {
+"industry": "Airlines",
+"sector": "Industrials"
+},
+"DASH": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"DB": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"DBX": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"DD": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"DDD": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"DDOG": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"DE": {
+"industry": "Farm & Heavy Construction Machinery",
+"sector": "Industrials"
+},
+"DECK": {
+"industry": "Footwear & Accessories",
+"sector": "Consumer Cyclical"
+},
+"DELL": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"DG": {
+"industry": "Discount Stores",
+"sector": "Consumer Defensive"
+},
+"DGICA": {
+"industry": "Insurance - Property & Casualty",
+"sector": "Financial Services"
+},
+"DGX": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"DHI": {
+"industry": "Residential Construction",
+"sector": "Consumer Cyclical"
+},
+"DHR": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"DINO": {
+"industry": "Oil & Gas Refining & Marketing",
+"sector": "Energy"
+},
+"DIS": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"DKNG": {
+"industry": "Gambling",
+"sector": "Consumer Cyclical"
+},
+"DKS": {
+"industry": "Specialty Retail",
+"sector": "Consumer Cyclical"
+},
+"DLR": {
+"industry": "REIT - Specialty",
+"sector": "Real Estate"
+},
+"DLTR": {
+"industry": "Discount Stores",
+"sector": "Consumer Defensive"
+},
+"DOC": {
+"industry": "REIT - Healthcare Facilities",
+"sector": "Real Estate"
+},
+"DOCN": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"DOCS": {
+"industry": "Health Information Services",
+"sector": "Healthcare"
+},
+"DOCU": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"DOV": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"DOW": {
+"industry": "Chemicals",
+"sector": "Basic Materials"
+},
+"DOX": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"DPZ": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"DQ": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"DRI": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"DSX": {
+"industry": "Marine Shipping",
+"sector": "Industrials"
+},
+"DT": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"DTE": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"DUK": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"DUOL": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"DVA": {
+"industry": "Medical Care Facilities",
+"sector": "Healthcare"
+},
+"DVN": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"DXC": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"DXCM": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"EAT": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"EBAY": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"ECHO": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"ECL": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"ED": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"EDIT": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"EDU": {
+"industry": "Education & Training Services",
+"sector": "Consumer Defensive"
+},
+"EFX": {
+"industry": "Consulting Services",
+"sector": "Industrials"
+},
+"EG": {
+"industry": "Insurance - Reinsurance",
+"sector": "Financial Services"
+},
+"EH": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"EIX": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"EL": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"ELAN": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"ELF": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"ELS": {
+"industry": "REIT - Residential",
+"sector": "Real Estate"
+},
+"ELV": {
+"industry": "Healthcare Plans",
+"sector": "Healthcare"
+},
+"EME": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"EMN": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"EMR": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"ENB": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"ENPH": {
+"industry": "Solar",
+"sector": "Technology"
+},
+"ENS": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"ENTG": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"EOG": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"EOSE": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"EPAM": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"EPD": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"EQIX": {
+"industry": "REIT - Specialty",
+"sector": "Real Estate"
+},
+"EQT": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"ERIC": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"ES": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"ESS": {
+"industry": "REIT - Residential",
+"sector": "Real Estate"
+},
+"ESTC": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"ET": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"ETN": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"ETR": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"ETSY": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"EVRG": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"EW": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"EXC": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"EXE": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"EXLS": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"EXP": {
+"industry": "Building Materials",
+"sector": "Basic Materials"
+},
+"EXPD": {
+"industry": "Integrated Freight & Logistics",
+"sector": "Industrials"
+},
+"EXPE": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"EXR": {
+"industry": "REIT - Industrial",
+"sector": "Real Estate"
+},
+"EXTR": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"F": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"FANG": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"FAST": {
+"industry": "Industrial Distribution",
+"sector": "Industrials"
+},
+"FCNCA": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"FCX": {
+"industry": "Copper",
+"sector": "Basic Materials"
+},
+"FDS": {
+"industry": "Financial Data & Stock Exchanges",
+"sector": "Financial Services"
+},
+"FDX": {
+"industry": "Integrated Freight & Logistics",
+"sector": "Industrials"
+},
+"FE": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"FERG~55": {
+"industry": "",
+"sector": ""
+},
+"FFIV": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"FHN": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"FICO": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"FIG": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"FIS": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"FISV": {
+"industry": "",
+"sector": ""
+},
+"FITB": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"FIVE": {
+"industry": "Specialty Retail",
+"sector": "Consumer Cyclical"
+},
+"FIVN": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"FIX": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"FLEX": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"FLGT": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"FLR": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"FLS": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"FLUT~70": {
+"industry": "",
+"sector": ""
+},
+"FLY": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"FMC": {
+"industry": "Agricultural Inputs",
+"sector": "Basic Materials"
+},
+"FMX": {
+"industry": "Beverages - Brewers",
+"sector": "Consumer Defensive"
+},
+"FN": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"FND": {
+"industry": "Home Improvement Retail",
+"sector": "Consumer Cyclical"
+},
+"FNF": {
+"industry": "Insurance - Specialty",
+"sector": "Financial Services"
+},
+"FNV": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"FOSL": {
+"industry": "Footwear & Accessories",
+"sector": "Consumer Cyclical"
+},
+"FOXA": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"FPS": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"FRT": {
+"industry": "REIT - Retail",
+"sector": "Real Estate"
+},
+"FSLR": {
+"industry": "Solar",
+"sector": "Technology"
+},
+"FSLY": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"FTAI": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"FTI": {
+"industry": "Oil & Gas Equipment & Services",
+"sector": "Energy"
+},
+"FTNT": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"FTV": {
+"industry": "Scientific & Technical Instruments",
+"sector": "Technology"
+},
+"FUTU": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"FVRR": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"FWONA": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"GAP": {
+"industry": "Apparel Retail",
+"sector": "Consumer Cyclical"
+},
+"GD": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"GDDY": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"GE": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"GEHC": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"GEN": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"GEV": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"GFI": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"GFS": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"GGB": {
+"industry": "Steel",
+"sector": "Basic Materials"
+},
+"GH": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"GILD": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"GIS": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"GL": {
+"industry": "Insurance - Life",
+"sector": "Financial Services"
+},
+"GLNG~4": {
+"industry": "",
+"sector": ""
+},
+"GLW": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"GM": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"GNRC": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"GNTX": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"GNW": {
+"industry": "Insurance - Life",
+"sector": "Financial Services"
+},
+"GOOG": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"GOOGL": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"GOTU": {
+"industry": "Education & Training Services",
+"sector": "Consumer Defensive"
+},
+"GPC": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"GPN": {
+"industry": "Specialty Business Services",
+"sector": "Industrials"
+},
+"GPRO": {
+"industry": "Consumer Electronics",
+"sector": "Technology"
+},
+"GRAB": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"GRMN": {
+"industry": "Scientific & Technical Instruments",
+"sector": "Technology"
+},
+"GROW": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"GS": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"GSK": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"GT": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"GTLB": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"GTM": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"GWRE": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"GWW": {
+"industry": "Industrial Distribution",
+"sector": "Industrials"
+},
+"HAIN": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"HAL": {
+"industry": "Oil & Gas Equipment & Services",
+"sector": "Energy"
+},
+"HAS": {
+"industry": "Leisure",
+"sector": "Consumer Cyclical"
+},
+"HBAN": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"HCA": {
+"industry": "Medical Care Facilities",
+"sector": "Healthcare"
+},
+"HD": {
+"industry": "Home Improvement Retail",
+"sector": "Consumer Cyclical"
+},
+"HDB": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"HIG": {
+"industry": "Insurance - Diversified",
+"sector": "Financial Services"
+},
+"HIMS": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"HIMX": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"HL": {
+"industry": "Other Precious Metals & Mining",
+"sector": "Basic Materials"
+},
+"HLF": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"HLIT": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"HLT": {
+"industry": "Lodging",
+"sector": "Consumer Cyclical"
+},
+"HMY": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"HOG": {
+"industry": "Recreational Vehicles",
+"sector": "Consumer Cyclical"
+},
+"HON": {
+"industry": "Conglomerates",
+"sector": "Industrials"
+},
+"HONA": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"HOOD": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"HP": {
+"industry": "Oil & Gas Drilling",
+"sector": "Energy"
+},
+"HPE": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"HPQ": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"HRB": {
+"industry": "Personal Services",
+"sector": "Consumer Cyclical"
+},
+"HRL": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"HSBC": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"HSIC": {
+"industry": "Medical Distribution",
+"sector": "Healthcare"
+},
+"HST": {
+"industry": "REIT - Hotel & Motel",
+"sector": "Real Estate"
+},
+"HSY": {
+"industry": "Confectioners",
+"sector": "Consumer Defensive"
+},
+"HTHT": {
+"industry": "Lodging",
+"sector": "Consumer Cyclical"
+},
+"HUBB": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"HUBG": {
+"industry": "Integrated Freight & Logistics",
+"sector": "Industrials"
+},
+"HUBS": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"HUM": {
+"industry": "Healthcare Plans",
+"sector": "Healthcare"
+},
+"HUN": {
+"industry": "Chemicals",
+"sector": "Basic Materials"
+},
+"HUT": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"HUYA": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"HWM": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"IAG": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"IBKR": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"IBM": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"IBN": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"ICE": {
+"industry": "Financial Data & Stock Exchanges",
+"sector": "Financial Services"
+},
+"ICLR": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"IDCC": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"IDXX": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"IESC": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"IFF": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"ILMN": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"INCY": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"INFY": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"INMD": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"INSP": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"INTC": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"INTU": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"INVH": {
+"industry": "REIT - Residential",
+"sector": "Real Estate"
+},
+"INVX": {
+"industry": "Oil & Gas Equipment & Services",
+"sector": "Energy"
+},
+"IONQ": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"IONQ-WS~2": {
+"industry": "",
+"sector": ""
+},
+"IONS": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"IOT": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"IP": {
+"industry": "Packaging & Containers",
+"sector": "Consumer Cyclical"
+},
+"IQ": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"IQV": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"IR": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"IREN": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"IRM": {
+"industry": "REIT - Specialty",
+"sector": "Real Estate"
+},
+"ISRG": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"IT": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"ITT": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"ITUB": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"ITW": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"IVZ": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"J": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"JAZZ": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"JBHT": {
+"industry": "Integrated Freight & Logistics",
+"sector": "Industrials"
+},
+"JBL": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"JBLU": {
+"industry": "Airlines",
+"sector": "Industrials"
+},
+"JCI": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"JD": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"JKS": {
+"industry": "Solar",
+"sector": "Technology"
+},
+"JMIA": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"JNJ": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"JOBY": {
+"industry": "Airports & Air Services",
+"sector": "Industrials"
+},
+"JOBY-WS~2": {
+"industry": "",
+"sector": ""
+},
+"JOYY": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"JPM": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"KBH": {
+"industry": "Residential Construction",
+"sector": "Consumer Cyclical"
+},
+"KBR": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"KDP": {
+"industry": "Beverages - Non-Alcoholic",
+"sector": "Consumer Defensive"
+},
+"KEY": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"KEYS": {
+"industry": "Scientific & Technical Instruments",
+"sector": "Technology"
+},
+"KGC": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"KHC": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"KIM": {
+"industry": "REIT - Retail",
+"sector": "Real Estate"
+},
+"KKR": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"KLAC": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"KLIC": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"KMB": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"KMI": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"KMX": {
+"industry": "Auto & Truck Dealerships",
+"sector": "Consumer Cyclical"
+},
+"KNX": {
+"industry": "Trucking",
+"sector": "Industrials"
+},
+"KO": {
+"industry": "Beverages - Non-Alcoholic",
+"sector": "Consumer Defensive"
+},
+"KOD": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"KOPN": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"KR": {
+"industry": "Grocery Stores",
+"sector": "Consumer Defensive"
+},
+"KSS": {
+"industry": "Department Stores",
+"sector": "Consumer Cyclical"
+},
+"KTOS": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"KVUE": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"L": {
+"industry": "Insurance - Property & Casualty",
+"sector": "Financial Services"
+},
+"LBTYA": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"LBTYK": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"LCID": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"LDOS": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"LEA": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"LEN": {
+"industry": "Residential Construction",
+"sector": "Consumer Cyclical"
+},
+"LGND": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"LH": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"LHX": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"LI": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"LII": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"LIN": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"LITE": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"LLY": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"LMND": {
+"industry": "Insurance - Property & Casualty",
+"sector": "Financial Services"
+},
+"LMT": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"LNC": {
+"industry": "Insurance - Life",
+"sector": "Financial Services"
+},
+"LNG": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"LOCO": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"LOW": {
+"industry": "Home Improvement Retail",
+"sector": "Consumer Cyclical"
+},
+"LPLA": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"LPX": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"LRCX": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"LSCC": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"LSTR": {
+"industry": "Integrated Freight & Logistics",
+"sector": "Industrials"
+},
+"LULU": {
+"industry": "Apparel Retail",
+"sector": "Consumer Cyclical"
+},
+"LUMN": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"LUV": {
+"industry": "Airlines",
+"sector": "Industrials"
+},
+"LVS": {
+"industry": "Resorts & Casinos",
+"sector": "Consumer Cyclical"
+},
+"LW": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"LYB": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"LYFT": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"LYV": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"M": {
+"industry": "Department Stores",
+"sector": "Consumer Cyclical"
+},
+"MA": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"MAC": {
+"industry": "REIT - Retail",
+"sector": "Real Estate"
+},
+"MANH": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"MAR": {
+"industry": "Lodging",
+"sector": "Consumer Cyclical"
+},
+"MAS": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"MAT": {
+"industry": "Leisure",
+"sector": "Consumer Cyclical"
+},
+"MBI": {
+"industry": "Insurance - Specialty",
+"sector": "Financial Services"
+},
+"MCD": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"MCHP": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"MCK": {
+"industry": "Medical Distribution",
+"sector": "Healthcare"
+},
+"MCO": {
+"industry": "Financial Data & Stock Exchanges",
+"sector": "Financial Services"
+},
+"MD": {
+"industry": "Medical Care Facilities",
+"sector": "Healthcare"
+},
+"MDB": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"MDLN": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"MDLZ": {
+"industry": "Confectioners",
+"sector": "Consumer Defensive"
+},
+"MDT": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"MDU": {
+"industry": "Utilities - Regulated Gas",
+"sector": "Utilities"
+},
+"MELI": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"MET": {
+"industry": "Insurance - Life",
+"sector": "Financial Services"
+},
+"META": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"MFC": {
+"industry": "Insurance - Life",
+"sector": "Financial Services"
+},
+"MGA": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"MGM": {
+"industry": "Resorts & Casinos",
+"sector": "Consumer Cyclical"
+},
+"MGNI": {
+"industry": "Advertising Agencies",
+"sector": "Communication Services"
+},
+"MHK": {
+"industry": "Furnishings, Fixtures & Appliances",
+"sector": "Consumer Cyclical"
+},
+"MIDD": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"MKC": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"MKC-V": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"MKSI": {
+"industry": "Scientific & Technical Instruments",
+"sector": "Technology"
+},
+"MKTX": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"MLCO": {
+"industry": "Resorts & Casinos",
+"sector": "Consumer Cyclical"
+},
+"MLI": {
+"industry": "Metal Fabrication",
+"sector": "Industrials"
+},
+"MLM": {
+"industry": "Building Materials",
+"sector": "Basic Materials"
+},
+"MMM": {
+"industry": "Conglomerates",
+"sector": "Industrials"
+},
+"MMS": {
+"industry": "Specialty Business Services",
+"sector": "Industrials"
+},
+"MNDY": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"MNST": {
+"industry": "Beverages - Non-Alcoholic",
+"sector": "Consumer Defensive"
+},
+"MO": {
+"industry": "Tobacco",
+"sector": "Consumer Defensive"
+},
+"MOD": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"MOH": {
+"industry": "Healthcare Plans",
+"sector": "Healthcare"
+},
+"MOMO": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"MOS": {
+"industry": "Agricultural Inputs",
+"sector": "Basic Materials"
+},
+"MP": {
+"industry": "Other Industrial Metals & Mining",
+"sector": "Basic Materials"
+},
+"MPC": {
+"industry": "Oil & Gas Refining & Marketing",
+"sector": "Energy"
+},
+"MPT": {
+"industry": "REIT - Healthcare Facilities",
+"sector": "Real Estate"
+},
+"MPWR": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"MRIN": {
+"industry": "",
+"sector": ""
+},
+"MRK": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"MRNA": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"MRSH": {
+"industry": "Insurance Brokers",
+"sector": "Financial Services"
+},
+"MRVL": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"MS": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"MSCI": {
+"industry": "Financial Data & Stock Exchanges",
+"sector": "Financial Services"
+},
+"MSFT": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"MSGK": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"MSGS": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"MSI": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"MSTR": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"MT": {
+"industry": "Steel",
+"sector": "Basic Materials"
+},
+"MTB": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"MTCH": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"MTD": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"MTG": {
+"industry": "Insurance - Specialty",
+"sector": "Financial Services"
+},
+"MTH": {
+"industry": "Residential Construction",
+"sector": "Consumer Cyclical"
+},
+"MTSI": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"MTZ": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"MU": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"MUR": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"MXL": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"MYGN": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"NBIS~2": {
+"industry": "",
+"sector": ""
+},
+"NC": {
+"industry": "Thermal Coal",
+"sector": "Energy"
+},
+"NCLH": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"NDAQ": {
+"industry": "Financial Data & Stock Exchanges",
+"sector": "Financial Services"
+},
+"NEE": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"NEM": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"NET": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"NFLX": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"NI": {
+"industry": "Utilities - Regulated Gas",
+"sector": "Utilities"
+},
+"NIO": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"NKE": {
+"industry": "Footwear & Accessories",
+"sector": "Consumer Cyclical"
+},
+"NLY": {
+"industry": "REIT - Mortgage",
+"sector": "Real Estate"
+},
+"NNDM~2": {
+"industry": "",
+"sector": ""
+},
+"NOC": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"NOK": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"NOV": {
+"industry": "Oil & Gas Equipment & Services",
+"sector": "Energy"
+},
+"NOW": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"NRG": {
+"industry": "Utilities - Independent Power Producers",
+"sector": "Utilities"
+},
+"NSC": {
+"industry": "Railroads",
+"sector": "Industrials"
+},
+"NTAP": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"NTES": {
+"industry": "Electronic Gaming & Multimedia",
+"sector": "Communication Services"
+},
+"NTLA": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"NTNX": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"NTR": {
+"industry": "Agricultural Inputs",
+"sector": "Basic Materials"
+},
+"NTRA": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"NTRS": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"NU": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"NUE": {
+"industry": "Steel",
+"sector": "Basic Materials"
+},
+"NUS": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"NVCR": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"NVDA": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"NVO": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"NVR": {
+"industry": "Residential Construction",
+"sector": "Consumer Cyclical"
+},
+"NVS": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"NVST": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"NVT": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"NVTS": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"NWL": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"NWSA": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"NXH": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"NXPI": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"NXT": {
+"industry": "Solar",
+"sector": "Technology"
+},
+"NYT": {
+"industry": "Publishing",
+"sector": "Communication Services"
+},
+"O": {
+"industry": "REIT - Retail",
+"sector": "Real Estate"
+},
+"OC": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"ODFL": {
+"industry": "Trucking",
+"sector": "Industrials"
+},
+"OI": {
+"industry": "Packaging & Containers",
+"sector": "Consumer Cyclical"
+},
+"OII": {
+"industry": "Oil & Gas Equipment & Services",
+"sector": "Energy"
+},
+"OKE": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"OKLO": {
+"industry": "Utilities - Independent Power Producers",
+"sector": "Utilities"
+},
+"OKTA": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"OLED": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"OLLI": {
+"industry": "Discount Stores",
+"sector": "Consumer Defensive"
+},
+"OMC": {
+"industry": "Advertising Agencies",
+"sector": "Communication Services"
+},
+"ON": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"ONDS~16": {
+"industry": "",
+"sector": ""
+},
+"ONON": {
+"industry": "Footwear & Accessories",
+"sector": "Consumer Cyclical"
+},
+"ONTO": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"OPEN": {
+"industry": "Real Estate Services",
+"sector": "Real Estate"
+},
+"OPLN": {
+"industry": "Auto & Truck Dealerships",
+"sector": "Consumer Cyclical"
+},
+"OPTU": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"ORCL": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"ORLY": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"ORN": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"OSCR": {
+"industry": "Healthcare Plans",
+"sector": "Healthcare"
+},
+"OTEX": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"OTIS": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"OVV": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"OWL": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"OXY": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"P": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"PAAS": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"PACB": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"PANW": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"PATH": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"PAYC": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"PAYX": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"PBI": {
+"industry": "Integrated Freight & Logistics",
+"sector": "Industrials"
+},
+"PBR": {
+"industry": "Oil & Gas Integrated",
+"sector": "Energy"
+},
+"PCAR": {
+"industry": "Farm & Heavy Construction Machinery",
+"sector": "Industrials"
+},
+"PCG": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"PDD": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"PEG": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"PEN": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"PENN": {
+"industry": "Resorts & Casinos",
+"sector": "Consumer Cyclical"
+},
+"PEP": {
+"industry": "Beverages - Non-Alcoholic",
+"sector": "Consumer Defensive"
+},
+"PFE": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"PFG": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"PG": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"PGR": {
+"industry": "Insurance - Property & Casualty",
+"sector": "Financial Services"
+},
+"PH": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"PHG": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"PHM": {
+"industry": "Residential Construction",
+"sector": "Consumer Cyclical"
+},
+"PII": {
+"industry": "Recreational Vehicles",
+"sector": "Consumer Cyclical"
+},
+"PINS": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"PIPR": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"PKG": {
+"industry": "Packaging & Containers",
+"sector": "Consumer Cyclical"
+},
+"PKX": {
+"industry": "Steel",
+"sector": "Basic Materials"
+},
+"PL": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"PLD": {
+"industry": "REIT - Industrial",
+"sector": "Real Estate"
+},
+"PLNT": {
+"industry": "Leisure",
+"sector": "Consumer Cyclical"
+},
+"PLTR": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"PLUG": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"PLXS": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"PM": {
+"industry": "Tobacco",
+"sector": "Consumer Defensive"
+},
+"PNC": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"PNR": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"PODD": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"POET": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"POOL": {
+"industry": "Industrial Distribution",
+"sector": "Industrials"
+},
+"POWI": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"POWL": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"PPG": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"PPL": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"PPLI": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"PR": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"PRDO": {
+"industry": "Education & Training Services",
+"sector": "Consumer Defensive"
+},
+"PRGO": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"PRU": {
+"industry": "Insurance - Life",
+"sector": "Financial Services"
+},
+"PSA": {
+"industry": "REIT - Industrial",
+"sector": "Real Estate"
+},
+"PSKY": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"PSX": {
+"industry": "Oil & Gas Refining & Marketing",
+"sector": "Energy"
+},
+"PTC": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"PTEN": {
+"industry": "Oil & Gas Drilling",
+"sector": "Energy"
+},
+"PTON": {
+"industry": "Leisure",
+"sector": "Consumer Cyclical"
+},
+"PVH": {
+"industry": "Apparel Manufacturing",
+"sector": "Consumer Cyclical"
+},
+"PWR": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"PYPL": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"Q": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"QBTS": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"QCOM": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"QDEL": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"QGEN": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"QRVO": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"QS": {
+"industry": "Auto Parts",
+"sector": "Consumer Cyclical"
+},
+"QSR": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"RACE": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"RBBN": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"RBLX": {
+"industry": "Electronic Gaming & Multimedia",
+"sector": "Communication Services"
+},
+"RBRK": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"RCL": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"RDDT": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"RDN": {
+"industry": "Insurance - Specialty",
+"sector": "Financial Services"
+},
+"RDW": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"RDY": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"REG": {
+"industry": "REIT - Retail",
+"sector": "Real Estate"
+},
+"REGN": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"REX": {
+"industry": "Chemicals",
+"sector": "Basic Materials"
+},
+"RF": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"RGLD": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"RGTI": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"RH": {
+"industry": "Specialty Retail",
+"sector": "Consumer Cyclical"
+},
+"RIG": {
+"industry": "Oil & Gas Drilling",
+"sector": "Energy"
+},
+"RIO": {
+"industry": "Other Industrial Metals & Mining",
+"sector": "Basic Materials"
+},
+"RIOT~2": {
+"industry": "",
+"sector": ""
+},
+"RIVN": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"RJF": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"RKLB": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"RKT": {
+"industry": "Mortgage Finance",
+"sector": "Financial Services"
+},
+"RL": {
+"industry": "Apparel Manufacturing",
+"sector": "Consumer Cyclical"
+},
+"RMBS": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"RMD": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"RNG": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"RNR": {
+"industry": "Insurance - Reinsurance",
+"sector": "Financial Services"
+},
+"ROK": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"ROKU": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"ROL": {
+"industry": "Personal Services",
+"sector": "Consumer Cyclical"
+},
+"ROP": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"ROST": {
+"industry": "Apparel Retail",
+"sector": "Consumer Cyclical"
+},
+"RRC": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"RS": {
+"industry": "Steel",
+"sector": "Basic Materials"
+},
+"RSG": {
+"industry": "Waste Management",
+"sector": "Industrials"
+},
+"RTX": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"RUN": {
+"industry": "Solar",
+"sector": "Technology"
+},
+"RVMD": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"RVTY": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"RY": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"RYAAY": {
+"industry": "Airlines",
+"sector": "Industrials"
+},
+"RYN": {
+"industry": "REIT - Specialty",
+"sector": "Real Estate"
+},
+"S": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"SAIA": {
+"industry": "Trucking",
+"sector": "Industrials"
+},
+"SAM": {
+"industry": "Beverages - Brewers",
+"sector": "Consumer Defensive"
+},
+"SAN": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"SANM": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"SAP": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"SBAC": {
+"industry": "REIT - Specialty",
+"sector": "Real Estate"
+},
+"SBS": {
+"industry": "Utilities - Regulated Water",
+"sector": "Utilities"
+},
+"SBUX": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"SCCC": {
+"industry": "",
+"sector": ""
+},
+"SCCO": {
+"industry": "Copper",
+"sector": "Basic Materials"
+},
+"SCHW": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"SE": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"SEDG": {
+"industry": "Solar",
+"sector": "Technology"
+},
+"SEIC": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"SEZL~2": {
+"industry": "",
+"sector": ""
+},
+"SFIX": {
+"industry": "Apparel Retail",
+"sector": "Consumer Cyclical"
+},
+"SFM": {
+"industry": "Grocery Stores",
+"sector": "Consumer Defensive"
+},
+"SGI": {
+"industry": "Furnishings, Fixtures & Appliances",
+"sector": "Consumer Cyclical"
+},
+"SGU": {
+"industry": "Oil & Gas Refining & Marketing",
+"sector": "Energy"
+},
+"SHEL": {
+"industry": "Oil & Gas Integrated",
+"sector": "Energy"
+},
+"SHOP": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"SHW": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"SID": {
+"industry": "Steel",
+"sector": "Basic Materials"
+},
+"SIG": {
+"industry": "Luxury Goods",
+"sector": "Consumer Cyclical"
+},
+"SIMO": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"SIRI": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"SITM": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"SJM": {
+"industry": "Packaged Foods",
+"sector": "Consumer Defensive"
+},
+"SKYD": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"SLAB": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"SLB": {
+"industry": "Oil & Gas Equipment & Services",
+"sector": "Energy"
+},
+"SLG": {
+"industry": "REIT - Office",
+"sector": "Real Estate"
+},
+"SLGN": {
+"industry": "Packaging & Containers",
+"sector": "Consumer Cyclical"
+},
+"SLM": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"SM": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"SMCI": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"SMR": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"SMTC": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"SN": {
+"industry": "Furnishings, Fixtures & Appliances",
+"sector": "Consumer Cyclical"
+},
+"SNAP": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"SNDK": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"SNOW": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"SNPS": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"SNT": {
+"industry": "Security & Protection Services",
+"sector": "Industrials"
+},
+"SNY": {
+"industry": "Drug Manufacturers - General",
+"sector": "Healthcare"
+},
+"SO": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"SOFI": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"SOHU": {
+"industry": "Electronic Gaming & Multimedia",
+"sector": "Communication Services"
+},
+"SONY": {
+"industry": "Consumer Electronics",
+"sector": "Technology"
+},
+"SOUN": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"SPCX": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"SPG": {
+"industry": "REIT - Retail",
+"sector": "Real Estate"
+},
+"SPGI": {
+"industry": "Financial Data & Stock Exchanges",
+"sector": "Financial Services"
+},
+"SPOT": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"SPXC": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"SQM": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"SRE": {
+"industry": "Utilities - Diversified",
+"sector": "Utilities"
+},
+"SSYS": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"STLA": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"STLD": {
+"industry": "Steel",
+"sector": "Basic Materials"
+},
+"STM": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"STNE": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"STRA": {
+"industry": "Education & Training Services",
+"sector": "Consumer Defensive"
+},
+"STRL": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"STT": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"STX": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"STZ": {
+"industry": "Beverages - Brewers",
+"sector": "Consumer Defensive"
+},
+"SU": {
+"industry": "Oil & Gas Integrated",
+"sector": "Energy"
+},
+"SW": {
+"industry": "Packaging & Containers",
+"sector": "Consumer Cyclical"
+},
+"SWK": {
+"industry": "Tools & Accessories",
+"sector": "Industrials"
+},
+"SWKS": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"SYF": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"SYK": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"SYNA": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"SYY": {
+"industry": "Food Distribution",
+"sector": "Consumer Defensive"
+},
+"T": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"TAL": {
+"industry": "Education & Training Services",
+"sector": "Consumer Defensive"
+},
+"TAP": {
+"industry": "Beverages - Brewers",
+"sector": "Consumer Defensive"
+},
+"TCOM": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"TD": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"TDC": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"TDG": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"TDOC": {
+"industry": "Health Information Services",
+"sector": "Healthcare"
+},
+"TDS": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"TDY": {
+"industry": "Scientific & Technical Instruments",
+"sector": "Technology"
+},
+"TEAM": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"TECH": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"TECK": {
+"industry": "Copper",
+"sector": "Basic Materials"
+},
+"TEL": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"TEM": {
+"industry": "Health Information Services",
+"sector": "Healthcare"
+},
+"TER": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"TEVA": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"TEX": {
+"industry": "Farm & Heavy Construction Machinery",
+"sector": "Industrials"
+},
+"TFC": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"TGT": {
+"industry": "Discount Stores",
+"sector": "Consumer Defensive"
+},
+"THC": {
+"industry": "Medical Care Facilities",
+"sector": "Healthcare"
+},
+"TIGR": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"TJX": {
+"industry": "Apparel Retail",
+"sector": "Consumer Cyclical"
+},
+"TK": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"TKO": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"TLN": {
+"industry": "Utilities - Independent Power Producers",
+"sector": "Utilities"
+},
+"TM": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"TMDX": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"TME": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"TMO": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"TMUS": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"TNDM": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"TNL": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"TOL": {
+"industry": "Residential Construction",
+"sector": "Consumer Cyclical"
+},
+"TOST": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"TPL": {
+"industry": "Oil & Gas E&P",
+"sector": "Energy"
+},
+"TPR": {
+"industry": "Luxury Goods",
+"sector": "Consumer Cyclical"
+},
+"TREX": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"TRGP": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"TRI": {
+"industry": "Specialty Business Services",
+"sector": "Industrials"
+},
+"TRIP": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"TRMB": {
+"industry": "Scientific & Technical Instruments",
+"sector": "Technology"
+},
+"TRN": {
+"industry": "Railroads",
+"sector": "Industrials"
+},
+"TROW": {
+"industry": "Asset Management",
+"sector": "Financial Services"
+},
+"TROX": {
+"industry": "Chemicals",
+"sector": "Basic Materials"
+},
+"TRU": {
+"industry": "Financial Data & Stock Exchanges",
+"sector": "Financial Services"
+},
+"TRV": {
+"industry": "Insurance - Property & Casualty",
+"sector": "Financial Services"
+},
+"TS": {
+"industry": "Oil & Gas Equipment & Services",
+"sector": "Energy"
+},
+"TSCO": {
+"industry": "Specialty Retail",
+"sector": "Consumer Cyclical"
+},
+"TSEM": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"TSLA": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"TSM": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"TSN": {
+"industry": "Farm Products",
+"sector": "Consumer Defensive"
+},
+"TT": {
+"industry": "Building Products & Equipment",
+"sector": "Industrials"
+},
+"TTC": {
+"industry": "Tools & Accessories",
+"sector": "Industrials"
+},
+"TTD": {
+"industry": "Advertising Agencies",
+"sector": "Communication Services"
+},
+"TTE": {
+"industry": "Oil & Gas Integrated",
+"sector": "Energy"
+},
+"TTEK": {
+"industry": "Engineering & Construction",
+"sector": "Industrials"
+},
+"TTMI": {
+"industry": "Electronic Components",
+"sector": "Technology"
+},
+"TTWO": {
+"industry": "Electronic Gaming & Multimedia",
+"sector": "Communication Services"
+},
+"TV": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"TWLO": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"TXN": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"TXRH": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"TXT": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"TYL": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"U": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"UAA": {
+"industry": "Apparel Manufacturing",
+"sector": "Consumer Cyclical"
+},
+"UAL": {
+"industry": "Airlines",
+"sector": "Industrials"
+},
+"UBER": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"UBS": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"UHAL": {
+"industry": "Rental & Leasing Services",
+"sector": "Industrials"
+},
+"UHS": {
+"industry": "Medical Care Facilities",
+"sector": "Healthcare"
+},
+"UL": {
+"industry": "Household & Personal Products",
+"sector": "Consumer Defensive"
+},
+"ULTA": {
+"industry": "Specialty Retail",
+"sector": "Consumer Cyclical"
+},
+"UMC": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"UNH": {
+"industry": "Healthcare Plans",
+"sector": "Healthcare"
+},
+"UNM": {
+"industry": "Insurance - Life",
+"sector": "Financial Services"
+},
+"UNP": {
+"industry": "Railroads",
+"sector": "Industrials"
+},
+"UPBD": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"UPS": {
+"industry": "Integrated Freight & Logistics",
+"sector": "Industrials"
+},
+"UPST": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"URBN": {
+"industry": "Apparel Retail",
+"sector": "Consumer Cyclical"
+},
+"URI": {
+"industry": "Rental & Leasing Services",
+"sector": "Industrials"
+},
+"USAR": {
+"industry": "Other Industrial Metals & Mining",
+"sector": "Basic Materials"
+},
+"USB": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"USFD": {
+"industry": "Food Distribution",
+"sector": "Consumer Defensive"
+},
+"UTHR": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"V": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"VALE": {
+"industry": "Other Industrial Metals & Mining",
+"sector": "Basic Materials"
+},
+"VECO": {
+"industry": "Semiconductor Equipment & Materials",
+"sector": "Technology"
+},
+"VEEV": {
+"industry": "Health Information Services",
+"sector": "Healthcare"
+},
+"VFC": {
+"industry": "Apparel Manufacturing",
+"sector": "Consumer Cyclical"
+},
+"VG": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"VIAV": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"VICI": {
+"industry": "REIT - Diversified",
+"sector": "Real Estate"
+},
+"VIK": {
+"industry": "Travel Services",
+"sector": "Consumer Cyclical"
+},
+"VIPS": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"VIV": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"VLO": {
+"industry": "Oil & Gas Refining & Marketing",
+"sector": "Energy"
+},
+"VLTO": {
+"industry": "Pollution & Treatment Controls",
+"sector": "Industrials"
+},
+"VMC": {
+"industry": "Building Materials",
+"sector": "Basic Materials"
+},
+"VMRK": {
+"industry": "REIT - Residential",
+"sector": "Real Estate"
+},
+"VNO": {
+"industry": "REIT - Office",
+"sector": "Real Estate"
+},
+"VOD": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"VOYA": {
+"industry": "Financial Conglomerates",
+"sector": "Financial Services"
+},
+"VRNS": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"VRSK": {
+"industry": "Consulting Services",
+"sector": "Industrials"
+},
+"VRSN": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"VRT": {
+"industry": "Electrical Equipment & Parts",
+"sector": "Industrials"
+},
+"VRTX": {
+"industry": "Biotechnology",
+"sector": "Healthcare"
+},
+"VSH": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"VST": {
+"industry": "Utilities - Independent Power Producers",
+"sector": "Utilities"
+},
+"VTR": {
+"industry": "REIT - Healthcare Facilities",
+"sector": "Real Estate"
+},
+"VTRS": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+},
+"VUZI": {
+"industry": "Consumer Electronics",
+"sector": "Technology"
+},
+"VYX": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"VZ": {
+"industry": "Telecom Services",
+"sector": "Communication Services"
+},
+"W": {
+"industry": "Internet Retail",
+"sector": "Consumer Cyclical"
+},
+"WAB": {
+"industry": "Railroads",
+"sector": "Industrials"
+},
+"WAL": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"WAT": {
+"industry": "Diagnostics & Research",
+"sector": "Healthcare"
+},
+"WB": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"WBD": {
+"industry": "Entertainment",
+"sector": "Communication Services"
+},
+"WCN": {
+"industry": "Waste Management",
+"sector": "Industrials"
+},
+"WDAY": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"WDC": {
+"industry": "Computer Hardware",
+"sector": "Technology"
+},
+"WEC": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"WELL": {
+"industry": "REIT - Healthcare Facilities",
+"sector": "Real Estate"
+},
+"WFC": {
+"industry": "Banks - Diversified",
+"sector": "Financial Services"
+},
+"WFRD": {
+"industry": "Oil & Gas Equipment & Services",
+"sector": "Energy"
+},
+"WHR": {
+"industry": "Furnishings, Fixtures & Appliances",
+"sector": "Consumer Cyclical"
+},
+"WING": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"WIT": {
+"industry": "Information Technology Services",
+"sector": "Technology"
+},
+"WIX": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"WLK": {
+"industry": "Specialty Chemicals",
+"sector": "Basic Materials"
+},
+"WM": {
+"industry": "Waste Management",
+"sector": "Industrials"
+},
+"WMB": {
+"industry": "Oil & Gas Midstream",
+"sector": "Energy"
+},
+"WMT": {
+"industry": "Discount Stores",
+"sector": "Consumer Defensive"
+},
+"WNEB": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"WOLF": {
+"industry": "Semiconductors",
+"sector": "Technology"
+},
+"WPM": {
+"industry": "Gold",
+"sector": "Basic Materials"
+},
+"WPRT~12": {
+"industry": "",
+"sector": ""
+},
+"WRB": {
+"industry": "Insurance - Property & Casualty",
+"sector": "Financial Services"
+},
+"WSM": {
+"industry": "Specialty Retail",
+"sector": "Consumer Cyclical"
+},
+"WST": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"WTW": {
+"industry": "Insurance Brokers",
+"sector": "Financial Services"
+},
+"WU": {
+"industry": "Credit Services",
+"sector": "Financial Services"
+},
+"WULF": {
+"industry": "Capital Markets",
+"sector": "Financial Services"
+},
+"WWD": {
+"industry": "Aerospace & Defense",
+"sector": "Industrials"
+},
+"WY": {
+"industry": "REIT - Specialty",
+"sector": "Real Estate"
+},
+"WYNN": {
+"industry": "Resorts & Casinos",
+"sector": "Consumer Cyclical"
+},
+"XEL": {
+"industry": "Utilities - Regulated Electric",
+"sector": "Utilities"
+},
+"XNET": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"XOM": {
+"industry": "Oil & Gas Integrated",
+"sector": "Energy"
+},
+"XPEV": {
+"industry": "Auto Manufacturers",
+"sector": "Consumer Cyclical"
+},
+"XPO": {
+"industry": "Trucking",
+"sector": "Industrials"
+},
+"XRAY": {
+"industry": "Medical Instruments & Supplies",
+"sector": "Healthcare"
+},
+"XYL": {
+"industry": "Specialty Industrial Machinery",
+"sector": "Industrials"
+},
+"XYZ": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"YELP": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"YUM": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"YUMC": {
+"industry": "Restaurants",
+"sector": "Consumer Cyclical"
+},
+"Z": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"ZBH": {
+"industry": "Medical Devices",
+"sector": "Healthcare"
+},
+"ZBRA": {
+"industry": "Communication Equipment",
+"sector": "Technology"
+},
+"ZD": {
+"industry": "Advertising Agencies",
+"sector": "Communication Services"
+},
+"ZETA": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"ZG": {
+"industry": "Internet Content & Information",
+"sector": "Communication Services"
+},
+"ZIM": {
+"industry": "Marine Shipping",
+"sector": "Industrials"
+},
+"ZION": {
+"industry": "Banks - Regional",
+"sector": "Financial Services"
+},
+"ZM": {
+"industry": "Software - Application",
+"sector": "Technology"
+},
+"ZS": {
+"industry": "Software - Infrastructure",
+"sector": "Technology"
+},
+"ZTS": {
+"industry": "Drug Manufacturers - Specialty & Generic",
+"sector": "Healthcare"
+}
+}

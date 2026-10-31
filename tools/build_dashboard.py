@@ -4,7 +4,8 @@ committed results. No server, no external libraries: the data is embedded as JSO
     python tools/build_dashboard.py            # needs data/processed/*.h5 (see REPRODUCE.md §5)
 
 Sections: the overfitting explorer (pick a training cut-off; every variant's in-sample vs out-of-sample
-Sharpe), where the in-sample winner ranks out of sample (CSCV), walk-forward agents, and HPC results.
+Sharpe), where the in-sample winner ranks out of sample (CSCV), walk-forward agents, HPC results, and two
+exploratory sections not in the report: the momentum asset effect and a survivors-only sector explorer.
 Per-variant portfolio returns are computed with the NumPy reference (hpcta.backtest, the oracle the C++
 engines are tested against) and cached in data/processed/<name>_variant_returns.npz.
 """
@@ -180,6 +181,17 @@ def hpc() -> dict:
     return out
 
 
+def momentum(key: str) -> dict:
+    """Exploratory: tools/momentum_asset_effect.py (survivorship-free cross-sectional momentum)."""
+    return json.load(open(R / f"momentum/{DATASETS[key]['name']}/momentum.json"))
+
+
+def sectors() -> dict | None:
+    """Exploratory, survivors only: tools/sector_explorer.py."""
+    p = R / "sectors/us_eodhd_pit_top500/sectors.json"
+    return json.load(open(p)) if p.exists() else None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--grid", default="configs/grids/scaling.toml")
@@ -192,6 +204,8 @@ def main() -> None:
         lambdas={k: lambdas(k) for k in DATASETS},
         agents={k: agents(k) for k in DATASETS},
         hpc=hpc(),
+        momentum={k: momentum(k) for k in DATASETS},
+        sectors=sectors(),
     )
     tpl = (ROOT / "tools/dashboard_template.html").read_text(encoding="utf-8")
     html = tpl.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))

@@ -658,3 +658,13 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   map picks the same family in every bucket. What persists across halves is the asset effect (every
   family, including long-only, earns more on past winners: cross-sectional momentum), not a rule effect.
   Written into Sec. 9, Fig. A7 and item (e); the nested version stays in the plan as a null to reject.
+- After the freeze, outside the report (dashboard sections 5 and 6, both marked exploratory):
+  - `tools/momentum_asset_effect.py`: the asset effect of Fig. A7 traded directly, survivorship-free,
+    with the engine's execution semantics. Stocks 2001-2026: winners 0.69, buy-and-hold 0.58, losers 0.32;
+    losers lag buy-and-hold significantly (p < 0.001), winners minus losers +0.36 (p = 0.014), the winners
+    leg alone +0.11 (p = 0.20). Crypto top-10: the sign flips (winners 0.37, losers 0.76; 3 coins per leg).
+  - `tools/sector_explorer.py`: Yahoo sector labels for the 1,074 survivors (the delisted names have no
+    free point-in-time label), rule family x sector Sharpe per half; a browser, labelled survivors-only.
+  - The paper agent runs forward from 2026-10-31 via a Windows scheduled task (hourly `step`;
+    `hpcta-paper-agent/run_step.cmd`); its replay ended at 82.6k vs 70.5k buy-and-hold, and the October
+    catch-up (735 hours) left it at 82.6k vs 58.9k.

@@ -152,6 +152,32 @@ a { color: var(--series-1); }
   <details><summary>Table: HPC numbers</summary><div class="tablewrap" id="hpcTable"></div></details>
 </section>
 
+<section id="sec-momentum">
+  <h2>5. The asset effect: past winners vs past losers (exploratory, not in the report)</h2>
+  <p class="sub">The report's conditional-selection test (Fig. A7) found no rule that works on a particular kind of asset,
+  but every rule earned more on past winners. Here that asset effect is traded on its own: each month the universe is
+  ranked by trailing return (stocks: 12 months skipping the last one; crypto: 180 days skipping 7), winners and losers
+  are the top and bottom terciles, equal weight within the leg, 5&nbsp;bp costs, exit at delisting. Nothing is fitted,
+  so there is no in-sample period. Survivorship-free panels.</p>
+  <svg id="mom" viewBox="0 0 1100 330" role="img" aria-label="Growth of 1 for past winners, past losers, winners minus losers and buy-and-hold"></svg>
+  <div class="legend" id="momlegend"></div>
+  <p class="muted" id="momNote" style="font-size:12px;margin:6px 0 0"></p>
+  <details><summary>Table: Sharpe, growth, drawdown and bootstrap tests</summary><div class="tablewrap" id="momTable"></div></details>
+</section>
+
+<section id="sec-sectors">
+  <h2>6. Which rule family did what in which sector? (survivors only, exploratory)</h2>
+  <p class="sub">Sector labels (Yahoo Finance) exist only for the stocks still listed today, so this view carries
+  survivorship bias: the 76% of the panel that was delisted is missing and every number here is biased upward. It is
+  a browser, not a result. Pick a sector; bars are the annualised Sharpe of each rule family (equal weight over its
+  variants) on that sector's universe members, first half vs second half of 2000&ndash;2026; dashed lines: buy-and-hold
+  of the same stocks. US stocks only.</p>
+  <div class="seg" id="secpick" style="flex-wrap:wrap;margin-bottom:8px"></div>
+  <svg id="sect" viewBox="0 0 1100 300" role="img" aria-label="Sharpe of each rule family in the chosen sector, two halves"></svg>
+  <div class="legend" id="sectlegend"></div>
+  <details><summary>Table: this sector</summary><div class="tablewrap" id="sectTable"></div></details>
+</section>
+
 <footer id="foot"></footer>
 </div>
 </div>
@@ -174,7 +200,7 @@ function el(tag, attrs = {}, parent = null, text = null) {
   return e;
 }
 function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
-const fmt = (x, d = 2) => (x === null || !isFinite(x)) ? "-" : x.toFixed(d);
+const fmt = (x, d = 2, sign = false) => (x === null || !isFinite(x)) ? "-" : (sign && x > 0 ? "+" : "") + x.toFixed(d);
 function niceTicks(lo, hi, n = 5) {
   const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
   const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
@@ -453,6 +479,86 @@ function hpc() {
      ...H.ladder.map(([n, s]) => [n, s + " s"]), ...H.gpu_sizes.map(([n, s]) => [`GPU speedup, ${n}`, s + "×"])]);
 }
 
+// ---------------------------------------------------------------- 5. momentum (asset effect)
+const MOM = [["winners", "past winners (top tercile)", 1], ["losers", "past losers (bottom tercile)", 2], ["long_short", "winners − losers", 3], ["buy_and_hold", "buy & hold", 0]];
+function momentum() {
+  const Mo = DATA.momentum[DS], svg = document.getElementById("mom"); clear(svg);
+  const box = { x0: 52, x1: 930, y0: 20, y1: 290 };
+  const dates = Mo.growth.dates, m = dates.length, col = s => s ? S(s) : css("--text-secondary");
+  const all = MOM.flatMap(([k]) => Mo.growth.series[k] || []);
+  const lo = Math.min(...all), hi = Math.max(...all);
+  const xs = lin(0, m - 1, box.x0, box.x1), ys = lin(lo - 0.05, hi + 0.05, box.y1, box.y0);
+  const growth = [0.03, 0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64].map(Math.log).filter(l => l >= lo - 0.05 && l <= hi + 0.05);
+  const yt = []; dates.forEach((d, k) => { if (k === 0 || dates[k - 1].slice(0, 4) !== d.slice(0, 4)) yt.push(k); });
+  const step = Math.ceil(yt.length / 12);
+  axes(svg, box, xs, ys, yt.filter((_, i) => i % step === 0), growth, k => dates[k].slice(0, 4), l => "x" + (+Math.exp(l).toFixed(2)), null, "growth of 1 (log)");
+  for (const [k, name, s] of MOM) {
+    const y = Mo.growth.series[k]; if (!y) continue;
+    el("path", { d: y.map((v, i) => (i ? "L" : "M") + xs(i).toFixed(1) + "," + ys(v).toFixed(1)).join(""), fill: "none", stroke: col(s), "stroke-width": 2, "stroke-dasharray": s ? null : "5 3" }, svg);
+  }
+  const ends = MOM.filter(([k]) => Mo.growth.series[k]).map(([k, name, s]) => ({ k, name, s, y: ys(Mo.growth.series[k][m - 1]) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  for (const e of ends) el("text", { x: box.x1 + 8, y: e.y + 4, class: "lab" }, svg, `${e.name.split(" (")[0]}  ${fmt(Mo.stats[e.k].sharpe)}`);
+  el("text", { x: box.x1 + 8, y: box.y0 - 4 }, svg, "Sharpe");
+  crosshair(svg, box, m, xs, k => dates[k], k => MOM.filter(([kk]) => Mo.growth.series[kk]).map(([kk, n, s]) => [col(s), n, "x" + Math.exp(Mo.growth.series[kk][k]).toFixed(2)]));
+  const lg = document.getElementById("momlegend"); lg.replaceChildren();
+  for (const [k, name, s] of MOM) { if (!Mo.growth.series[k]) continue; const sp = document.createElement("span"); const i = document.createElement("i"); i.style.borderColor = col(s); if (!s) i.style.borderTopStyle = "dashed"; sp.appendChild(i); sp.appendChild(document.createTextNode(name)); lg.appendChild(sp); }
+  const T = Mo.tests, pv = p => p < 0.001 ? "p < 0.001" : "p = " + p.toFixed(3);
+  document.getElementById("momNote").textContent =
+    `${Mo.start} to ${Mo.end}, ${Mo.months_with_signal} monthly rebalances. Sharpe differences (paired block bootstrap, ${Mo.n_boot.toLocaleString("en-US")} draws): ` +
+    `winners − buy & hold ${fmt(T.winners_minus_buy_and_hold.diff, 2, true)} (${pv(T.winners_minus_buy_and_hold.p)}); ` +
+    `losers − buy & hold ${fmt(T.losers_minus_buy_and_hold.diff, 2, true)} (${pv(T.losers_minus_buy_and_hold.p)}); ` +
+    `winners − losers ${fmt(T.winners_minus_losers.diff, 2, true)} (${pv(T.winners_minus_losers.p)}); ` +
+    `long-short vs 0 ${fmt(T.long_short_minus_zero.diff, 2, true)} (${pv(T.long_short_minus_zero.p)}).`;
+  const rows = MOM.map(([k, n]) => { const st = Mo.stats[k]; return [n, fmt(st.sharpe), (100 * st.cagr).toFixed(1) + "%", (100 * st.total_return).toFixed(0) + "%", (100 * st.max_drawdown).toFixed(0) + "%"]; });
+  for (const [k, t] of Object.entries(T)) rows.push([k.replaceAll("_", " "), fmt(t.diff, 2, true), `[${fmt(t.ci_lo, 2, true)}, ${fmt(t.ci_hi, 2, true)}]`, pv(t.p), ""]);
+  tableFrom(document.getElementById("momTable"), ["portfolio / test", "Sharpe / diff", "CAGR / 95% CI", "total / p", "max drawdown"], rows);
+}
+
+// ---------------------------------------------------------------- 6. sectors (survivors only)
+let SECTOR = null;
+function rbar(svg, x, w, y0, y1, fill) {
+  // rounded data end, square at the baseline y0 (y1 above or below)
+  const up = y1 < y0, t = up ? y1 : y0, b = up ? y0 : y1, r = Math.min(4, (b - t) / 2);
+  const d = up ? `M${x},${b}V${t + r}Q${x},${t} ${x + r},${t}H${x + w - r}Q${x + w},${t} ${x + w},${t + r}V${b}Z`
+               : `M${x},${t}V${b - r}Q${x},${b} ${x + r},${b}H${x + w - r}Q${x + w},${b} ${x + w},${b - r}V${t}Z`;
+  return el("path", { d, fill }, svg);
+}
+function sectors() {
+  const Se = DATA.sectors, sec = document.getElementById("sec-sectors"); if (!Se) { sec.style.display = "none"; return; }
+  if (SECTOR === null) SECTOR = Se.sectors[0].name;
+  seg("secpick", Se.sectors.map(x => [x.name, `${x.name} (${x.stocks})`]), SECTOR, v => { SECTOR = v; sectors(); });
+  const s = Se.sectors.find(x => x.name === SECTOR), G = Se.groups, n = G.length;
+  const svg = document.getElementById("sect"); clear(svg);
+  const box = { x0: 52, x1: 1080, y0: 30, y1: 240 }, bw = (box.x1 - box.x0) / n;
+  const vals = [...s.first_half, ...s.second_half, s.buy_and_hold.first_half, s.buy_and_hold.second_half].filter(Number.isFinite);
+  const lo = Math.min(0, ...vals) - 0.15, hi = Math.max(0, ...vals) + 0.25;
+  const ys = lin(lo, hi, box.y1, box.y0);
+  axes(svg, box, () => 0, ys, [], niceTicks(lo, hi, 5), () => "", v => fmt(v, 1), null, "annualised Sharpe");
+  el("text", { x: box.x0, y: 12, class: "title" }, svg, `${SECTOR}: ${s.stocks} surviving stocks, ${fmt(s.avg_members, 0)} in the universe in an average month`);
+  el("line", { x1: box.x0, x2: box.x1, y1: ys(0), y2: ys(0), stroke: css("--text-primary"), "stroke-width": 1 }, svg);
+  const halves = [["first_half", `${Se.first_month} to ${Se.mid_month}`, 1], ["second_half", `${Se.mid_month} to ${Se.last_month}`, 2]];
+  G.forEach((g, i) => {
+    const x = box.x0 + i * bw + bw * 0.15, w = (bw * 0.7 - 2) / 2;
+    halves.forEach(([key, label, c], j) => {
+      const v = s[key][i]; if (!Number.isFinite(v)) return;
+      const r = rbar(svg, x + j * (w + 2), w, ys(0), ys(v), S(c));
+      r.onpointermove = ev => showTip(ev, `${g}, ${SECTOR}`, [[S(c), label, fmt(v)], [css("--text-secondary"), "buy & hold, same half", fmt(s.buy_and_hold[key])]]); r.onpointerleave = hideTip;
+    });
+    el("text", { x: x + bw * 0.35, y: box.y1 + 15, "text-anchor": "middle" }, svg, g);
+  });
+  halves.forEach(([key, label, c]) => {
+    const v = s.buy_and_hold[key]; if (!Number.isFinite(v)) return;
+    el("line", { x1: box.x0, x2: box.x1, y1: ys(v), y2: ys(v), stroke: S(c), "stroke-width": 1.5, "stroke-dasharray": "5 3" }, svg);
+    el("text", { x: box.x1 - 4, y: ys(v) - 4, "text-anchor": "end", class: "lab" }, svg, `buy & hold ${fmt(v)}`);
+  });
+  const lg = document.getElementById("sectlegend"); lg.replaceChildren();
+  for (const [key, label, c] of halves) { const sp = document.createElement("span"); const i = document.createElement("i"); i.style.borderColor = S(c); sp.appendChild(i); sp.appendChild(document.createTextNode(label)); lg.appendChild(sp); }
+  { const sp = document.createElement("span"); const i = document.createElement("i"); i.style.borderColor = css("--text-secondary"); i.style.borderTopStyle = "dashed"; sp.appendChild(i); sp.appendChild(document.createTextNode("buy & hold of the sector's members (dashed, per half)")); lg.appendChild(sp); }
+  tableFrom(document.getElementById("sectTable"), ["rule family", "first half", "second half", "whole period"],
+    [...G.map((g, i) => [g, fmt(s.first_half[i]), fmt(s.second_half[i]), fmt(s.full[i])]), ["buy & hold", fmt(s.buy_and_hold.first_half), fmt(s.buy_and_hold.second_half), fmt(s.buy_and_hold.full)]]);
+}
+
 // ---------------------------------------------------------------- tiles, toolbar, theme
 function tiles() {
   const L = DATA.lambdas.stocks;
@@ -470,14 +576,14 @@ function seg(id, options, current, onPick) {
     box.appendChild(b);
   }
 }
-function renderAll() { explorer(); pbo(); agents(); hpc(); }
+function renderAll() { explorer(); pbo(); agents(); hpc(); momentum(); sectors(); }
 seg("ds", Object.entries(DATA.explorer).map(([k, e]) => [k, e.label]), DS, v => { DS = v; renderAll(); });
 seg("theme", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], "auto", v => {
   if (v === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", v);
   renderAll();
 });
 tiles(); renderAll();
-document.getElementById("foot").textContent = `Built ${DATA.built} by tools/build_dashboard.py from the repository's committed results (jobs 25449/25450, 25573, 25694/25695) and the processed data sets. Sharpe ratios annualised; 5 bp costs.`;
+document.getElementById("foot").textContent = `Built ${DATA.built} by tools/build_dashboard.py from the repository's committed results (jobs 25449/25450, 25573, 25694/25695) and the processed data sets. Sharpe ratios annualised; 5 bp costs. Sections 5 and 6 are exploratory (tools/momentum_asset_effect.py, tools/sector_explorer.py) and not part of the report.`;
 </script>
 </body>
 </html>

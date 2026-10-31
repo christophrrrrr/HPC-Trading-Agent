@@ -13,7 +13,7 @@ Nicolás González Erales, Christoph Rintz.
 (source [docs/report/main.tex](docs/report/main.tex)) ·
 **Slides:** [PDF](docs/slides/Group06_Final_Presentation.pdf) / [PowerPoint](docs/slides/Group06_Final_Presentation.pptx) ·
 **Reproduce:** [REPRODUCE.md](REPRODUCE.md) · **Journal (what worked, what didn't):** [docs/JOURNAL.md](docs/JOURNAL.md) ·
-**Licence:** [MIT](LICENSE) · **Interactive dashboard:** [docs/dashboard/index.html](docs/dashboard/index.html) (download and open in a browser; built by `tools/build_dashboard.py`)
+**Licence:** [MIT](LICENSE) · **Interactive dashboard:** [docs/dashboard/index.html](docs/dashboard/index.html) (download and open in a browser; built by `tools/build_dashboard.py`; sections 5–6 are exploratory follow-ups not in the report: the momentum asset effect and a survivors-only sector explorer)
 
 ## Results at a glance
 
@@ -26,6 +26,7 @@ Nicolás González Erales, Christoph Rintz.
 | Data-snooping tests over all 918 variants | White's Reality Check / Hansen's SPA: the strategies beat cash, none beats buy-and-hold of the universe (stocks p = 1.0, crypto p = 0.37); the Deflated Sharpe Ratio ranges 0.25–0.99 depending on the number of effective trials |
 | Walk-forward agents | selecting on backtests loses significantly to equal weight (stocks: −0.51 Sharpe, p = 0.011); equal weight and Hedge are indistinguishable from buy-and-hold; on the real crypto top-10 (buy-and-hold −47%) Hedge is the only agent above buy-and-hold (Sharpe 0.60 vs 0.34) |
 | Rule per asset type (conditional selection, first pass) | choosing the rule family by an asset's volatility, liquidity or trend tercile never beats equal weight or buy-and-hold; on stocks it trails the single best family (p = 0.02–0.07), on crypto it picks the same family everywhere; what persists is an asset effect (past winners), not a rule effect (`tools/conditional_selection.py`, Fig. A7) |
+| Exploratory, dashboard only: the asset effect traded directly (survivorship-free cross-sectional momentum, terciles, 5 bp) | stocks 2001–2026: past losers lag buy-and-hold (−0.26 Sharpe, p < 0.001), winners − losers +0.36 (p = 0.014), the winners leg alone is not significantly better than holding everything (+0.11, p = 0.20); crypto top-10 shows the opposite sign on a tiny sample (`tools/momentum_asset_effect.py`) |
 | Survivorship bias, measured | the same crypto universe built from today's survivors turns −47% into +3,142% (Sharpe 0.34 → 0.91); stocks: buy-and-hold 0.65 → 0.72, the year 2000 flips from −18% to +34% |
 | Reproducibility | every result JSON records git SHA, compiler, flags, modules, Slurm variables, input hashes and an order-independent results hash; `slurm/repro_check.sbatch` reproduces the hash and PBO bit for bit from a fresh clone |
 
