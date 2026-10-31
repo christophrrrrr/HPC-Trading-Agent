@@ -122,9 +122,8 @@ used 422 allocated core-hours (\texttt{sacct}, \texttt{tools/slurm\_accounting.s
 CPU & 2\x\ AMD EPYC 9745 (Zen\,5c), 256 cores & 2\x\ AMD EPYC 9755 (Zen\,5), 256 cores \\
 L3 & 32\,MB per 16 cores & 32\,MB per 8 cores \\
 GPU & RTX PRO 6000 Blackwell (sm\_120) & 2\x\ RTX 6000 Ada (sm\_89) \\
-Network & \multicolumn{2}{l}{bonded Ethernet; measured 16\,\textmu s / 1.17\,GB/s with ob1/TCP (Sec.~\ref{sec:opt})} \\
-Software & \multicolumn{2}{l}{EESSI 2023.06: GCC 13.2 (\texttt{-O3 -march=znver4 -ffp-contract=off}), Open MPI 4.1.6, HDF5 1.14.3; NVHPC 25.7, CUDA 12.8} \\
- & \multicolumn{2}{l}{(container); Python 3.11.5, NumPy 1.26; seed 42; command lines in \texttt{REPRODUCE.md}} \\
+Network & \multicolumn{2}{p{0.84\linewidth}}{bonded Ethernet; measured 16\,\textmu s / 1.17\,GB/s with ob1/TCP (Sec.~\ref{sec:opt})} \\
+Software & \multicolumn{2}{p{0.84\linewidth}}{EESSI 2023.06: GCC 13.2 (\texttt{-O3 -march=znver4 -ffp-contract=off}), Open MPI 4.1.6, HDF5 1.14.3; NVHPC 25.7, CUDA 12.8 (container); Python 3.11.5, NumPy 1.26; seed 42; command lines in \texttt{REPRODUCE.md}} \\
 \bottomrule
 \end{tabular}
 \caption{Hardware and software. Nodes are shared with other course groups; the student QoS allows 64
@@ -168,8 +167,8 @@ only 13.7\x: its curve is a pure load-imbalance curve (slowest/mean thread time 
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.74\linewidth]{mpi_hybrid_matrix.pdf}\\[2pt]
-\includegraphics[width=0.74\linewidth]{mpi_two_node.pdf}
+\includegraphics[width=0.70\linewidth]{mpi_hybrid_matrix.pdf}\\[1pt]
+\includegraphics[width=0.70\linewidth]{mpi_two_node.pdf}
 \caption{Top: ranks\,\x\,threads at 32 cores on one node; CSCV with and without strategy rebalance.
 Bottom: two nodes (16+16 cores): work distribution and network transport.}
 \label{fig:mpi}
@@ -202,7 +201,7 @@ OpenACC float64 & 0.655 + 0.015\,s & 0.654 + 0.019\,s \\
 \end{table}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.72\linewidth]{gpu_sizes.pdf}
+\includegraphics[width=0.66\linewidth]{gpu_sizes.pdf}
 \caption{CPU (O(1) kernel, 32 cores, measured in the same GPU job) vs CUDA float32 over problem size
 (Blackwell, 918 variants, job 25573). The speedup grows until the grid fills the GPU; the long, narrow
 crypto shape (10 assets \x\ 76{,}646 bars, the earlier 10-coin panel) gains little because time is sequential within a thread.}
@@ -230,7 +229,7 @@ holds resident) the GPU time barely grows with the problem.
 \centering
 \includegraphics[width=0.46\linewidth]{variant_costs.pdf}\hspace{0.04\linewidth}
 \includegraphics[width=0.41\linewidth]{stream_roofline.pdf}\\[2pt]
-\includegraphics[width=0.64\linewidth]{time_breakdown.pdf}
+\includegraphics[width=0.60\linewidth]{time_breakdown.pdf}
 \caption{Top left: serial cost of each variant (26\x\ spread, family-major order). Top right: STREAM
 bandwidth ceiling of our 32 cores vs the bandwidth each kernel would need if every input byte came from
 DRAM (a roofline-style bound; Williams et al., 2009). Bottom: where an end-to-end run spends its time (4 ranks \x\ 8 threads, asset-level CSCV; US stocks:
@@ -254,8 +253,8 @@ not from the network.
 \section{Optimization (before/after)}\label{sec:opt}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.64\linewidth]{optimization_ladder.pdf}\\[2pt]
-\includegraphics[width=0.66\linewidth]{omp_schedules.pdf}
+\includegraphics[width=0.54\linewidth]{optimization_ladder.pdf}\\[1pt]
+\includegraphics[width=0.56\linewidth]{omp_schedules.pdf}
 \caption{Top: kernel optimizations on 1 and 32 cores. Bottom: OpenMP schedule sensitivity at 32 threads
 (median of 3, whiskers min--max; label: slowest/mean thread busy time).}
 \label{fig:schedules}
@@ -278,7 +277,12 @@ OpenACC mapping & \texttt{gang vector} over (variant, asset), inner loops \textt
 \caption{Optimizations with before/after measurements (Fig.~\ref{fig:schedules}, top). Combined: 1.86\,s on 32 cores, \textbf{130\x\
 faster than the naive serial engine} (242.5\,s).}
 \end{table}
-\noindent The O(1) kernel is not bit-identical by construction, yet on synthetic data all results
+\noindent Read top to bottom, Table~3 is the path from 242.5\,s to 1.86\,s. The first three rows attack
+different limits and therefore compose: dynamic scheduling removes the imbalance between variants (2.15\x),
+the asset-major layout the cache refills of strided reads (1.13\x, Sec.~\ref{sec:bottleneck}), the O(1)
+windows the work itself (4.2\x\ on one core, the largest single gain). The CSCV rows cut the analysis
+phase from 134\,s to 5\,s, the transport row is a configuration change worth 50\x\ in bandwidth, and the
+OpenACC row is the loop-mapping fix of Sec.~\ref{sec:failed}. The O(1) kernel is not bit-identical by construction, yet on synthetic data all results
 matched exactly (returns depend only on discrete decisions); on real data 99.9999\% (stocks) and
 99.73\% (crypto) of the block statistics are identical and the PBO is unchanged. Getting there required
 a semantic fix: on flat or tick-quantised prices two moving averages can be mathematically equal and the
@@ -286,7 +290,7 @@ naive decision was driven by rounding noise, so a relative tie tolerance ($10^{-
 specification.
 
 % ------------------------------------------------------------------------------------------------
-\section{Technology exploration, what failed, and pivots}
+\section{Technology exploration, what failed, and pivots}\label{sec:failed}
 \begin{table}[!htb]
 \centering\small
 \begin{tabularx}{\linewidth}{@{}llcX@{}}
@@ -346,10 +350,9 @@ ratio, 3.2 / 3.6. RC: White's Reality Check; SPA$_c$: Hansen's test. B\&H: buy-a
 (stocks) and 38\% (crypto) of the splits, much of it thin sampling: in 23\% / 39\% of the splits the
 winner's asset is not in the universe out of sample and its in-sample Sharpe (median 6.0 / 4.0) rests on
 a few bars (Fig.~\ref{fig:cscvdiag}); assets present in 25--90\% of every block give 0.12--0.17 on
-stocks. It depends on $S$ (0.46--0.90 for $S=8$--20, Fig.~\ref{fig:sens}); we quote $S=16$. Under a no-skill null (variants demeaned,
-then block bootstrapped) the portfolio PBO averages 0.42 / 0.39 with wide bands, since the 918 variants
-have an effective dimension (participation ratio) of only 3--4; both observed values lie inside the band. The Deflated Sharpe Ratio (Bailey and López de Prado, 2014) is
-fragile for the same reason (0.25--0.99 for the best stock variant). White's (2000)
+stocks. Table~5 uses $S=16$ (0.46--0.90 over $S=8$--20, Fig.~\ref{fig:sens}). Under a no-skill null (variants demeaned,
+then block bootstrapped) the portfolio PBO averages 0.42 / 0.39 with wide bands (the 918 variants have an
+effective dimension of only 3--4); both observed values lie inside. White's (2000)
 Reality Check and Hansen's (2005) SPA bootstrap all 918 variants jointly: the best variant beats cash
 (RC $p\le0.02$), but none significantly beats buy-and-hold in mean return (crypto at matched
 volatility: SPA$_c$ $p=0.03$, SPA$_l$ $p=0.02$).
@@ -363,17 +366,16 @@ while equal weight and Hedge (Freund and Schapire, 1997) are indistinguishable f
 (drawdown 95\%), Hedge ($\eta=0.003$) is the only agent above buy-and-hold (0.60; $+0.53$ vs equal weight,
 $p=0.017$; vs buy-and-hold $+0.26$, $p=0.52$), by moving weight to low-turnover variants. Costs decide the ranking (Fig.~\ref{fig:sens}): at 20\,bp equal weight collapses (0.27 / $-3.6$),
 Hedge holds (0.46--0.55 / 0.06--0.16).
-\textbf{Conditional selection} (Fig.~\ref{fig:cond}): a rule family chosen per asset type never beats
-equal weight or buy-and-hold, trails the single best family on stocks ($-0.22$ / $-0.43$, $p=0.07$ / $0.02$)
-and is the same family in every crypto bucket: what persists is an asset effect (past winners), not a rule effect. \textbf{Survivorship bias, measured with our own
+\textbf{Conditional selection} (Fig.~\ref{fig:cond}): choosing the rule family by asset type never beats
+equal weight or buy-and-hold and trails one family for all on stocks ($p=0.02$--$0.07$); what persists is
+the asset (past winners), not the rule. \textbf{Survivorship bias, measured with our own
 pipeline}: the last table row repeats the experiment on panels built from today's survivors (Yahoo's
 current S\&P\,500 members; 10 hand-picked coins). Stock buy-and-hold rises from 0.65 to 0.72 (the year
 2000 flips from $-18\%$ to $+34\%$), crypto from $-47\%$ to $+3{,}142\%$; whole-universe agents move
 far less. The stock panel's residual 2.3\%/yr over the investable equal-weight
-S\&P\,500 (RSP, Fig.~\ref{fig:surv}) is the volume tilt of a top-500 universe, not missing failures. This agrees with Sullivan et al.\ (1999) and Bajgrowicz and Scaillet (2012)
-(technical rules fail data-snooping corrections and costs), the 73\% backtest-to-live decline of Suhonen
-et al.\ (2017) and DeMiguel et al.\ (2009); we add that it holds on survivorship-free data and that the
-bias can flip a market's sign.
+S\&P\,500 (RSP, Fig.~\ref{fig:surv}) is the volume tilt of a top-500 universe, not missing failures. This agrees with Sullivan et al.\ (1999), Bajgrowicz and Scaillet (2012), the 73\% backtest-to-live
+decline of Suhonen et al.\ (2017) and DeMiguel et al.\ (2009); we add that it holds on survivorship-free
+data, on which the bias can flip a market's sign.
 
 % ------------------------------------------------------------------------------------------------
 \section{Conclusions}
@@ -383,8 +385,8 @@ gain came from the algorithm (O(1) windows), not from more cores; one GPU adds 2
 only in the CSCV, the final bottleneck. The compute goes into the statistics that test the selection, not
 into the backtests. \textbf{Lessons}: measure the network before blaming it; two phases need two
 decompositions; read the compiler's mapping report; fix the summation order for bit-reproducibility.
-\textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid. \textbf{Reproducibility}:
-tag \texttt{v1.0}; \texttt{REPRODUCE.md} maps each figure to its job.
+\textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid. \textbf{Reproducibility}: tag
+\texttt{v1.0}; \texttt{REPRODUCE.md} maps each figure to its job.
 
 % ------------------------------------------------------------------------------------------------
 \newpage
