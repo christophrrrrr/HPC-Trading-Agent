@@ -151,8 +151,8 @@ cluster tests); runs within an experiment must produce identical result hashes.
 \section{Results}\label{sec:results}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.54\linewidth]{omp_strong_scaling.pdf}\hspace{0.03\linewidth}
-\includegraphics[width=0.32\linewidth]{omp_weak_scaling.pdf}
+\includegraphics[width=0.51\linewidth]{omp_strong_scaling.pdf}\hspace{0.03\linewidth}
+\includegraphics[width=0.30\linewidth]{omp_weak_scaling.pdf}
 \caption{Left: OpenMP strong scaling on both nodes (speedup vs the serial engine; shaded: two threads per
 core). Right: weak scaling, 28 variants per thread.}
 \label{fig:strong}
@@ -384,9 +384,12 @@ refill traffic from strided reads, is removed by the asset-major layout. The lar
 gain came from the algorithm (O(1) windows), not from more cores; one GPU adds 24\x. Communication matters
 only in the CSCV, the final bottleneck. The compute goes into the statistics that test the selection, not
 into the backtests. \textbf{Lessons}: measure the network before blaming it; two phases need two
-decompositions; read the compiler's mapping report; fix the summation order for bit-reproducibility.
+decompositions; fix the summation order for bit-reproducibility.
 \textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid. \textbf{Reproducibility}: tag
-\texttt{v1.0}; \texttt{REPRODUCE.md} maps each figure to its job.
+\texttt{v1.0}; \texttt{REPRODUCE.md} maps each figure to its job. \textbf{Contributions and AI use}: all authors
+contributed to the design, experiments and writing. AI assistants (Claude) were used throughout for code,
+experiment orchestration, analysis and drafting; every result was produced by the committed code on
+SciTech, and the authors reviewed and are responsible for all content.
 
 % ------------------------------------------------------------------------------------------------
 \newpage

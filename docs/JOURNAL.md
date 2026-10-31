@@ -676,3 +676,9 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   visible in the toggle itself: tech buy-and-hold 2000-2013 is 0.06 with the dead names and 0.24 without.
 - Momentum study extended: vol-matched legs (no change: winners 0.69 -> 0.68) and costs 0/5/10/20 bp
   (winners 0.70 -> 0.65; losers lag buy-and-hold at every cost, p < 0.001).
+- External review (a second model reading the repo and PDF, 94/100) checked: Table 1 did run off the
+  page (software row cut at "CUD", from the audit edit) -> wrapping cells; Sec. 7 was a table plus one
+  paragraph on bit-identity -> now opens with a walk-through of Table 3; Sec. 9 trimmed to make room;
+  contributions and AI-use statement added to the conclusions (none before; the proposal had one);
+  tag v1.0 moved to HEAD so the cited tag is the submitted state. Not acted on: two nodes = one node
+  (QoS cap, already explained), standalone GPU engines (stated in the matrix).
