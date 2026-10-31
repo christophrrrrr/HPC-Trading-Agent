@@ -135,6 +135,8 @@ s.addText([
     options: { fontSize: 12, color: C.accent4 } },
 ], { x: 5.6, y: 4.25, w: 3.9, h: 0.75, margin: 0, valign: "top", isTextBox: true, objectName: "Haircut" });
 s.addNotes("Every strategy has parameters. Test enough combinations and one always looks great in-sample. " +
+  "In HPC terms: an ensemble of independent backtests, task-parallel over variants and data-parallel over assets, " +
+  "feeding a reduction-heavy analysis; the metric is throughput and time-to-decision, not FLOPS. " +
   "CSCV splits the history 12,870 ways and asks where the in-sample winner ranks out of sample: left of zero " +
   "means below the median, and that share is the PBO. Our pipeline: data, a sweep of 4.6 billion bar updates, " +
   "CSCV over 918 thousand candidates, and walk-forward agents. On US stocks, picking the best stock-strategy " +

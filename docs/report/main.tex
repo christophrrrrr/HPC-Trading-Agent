@@ -58,9 +58,12 @@ Bailey et al.\ (2017) quantify this with CSCV: the $T$ bars are split into $S$ b
 $\binom{S}{S/2}$ ways to choose half of them as in-sample (IS), the IS-best strategy's out-of-sample (OOS)
 rank is recorded, and the PBO is the fraction of splits in which it falls below the OOS median. With
 $S=16$ that is 12{,}870 splits over $N$ candidate strategies, each needing IS and OOS Sharpe ratios.
-Both stages are large but not trivially parallel: strategy costs differ by 26\x, and CSCV needs global
-arg-max and rank reductions per split. Goals: a correct, reproducible engine, parallelized,
-measured and optimized on SciTech; how overfit naive selection is on real data; a EuroHPC plan.
+In HPC terms the workload is an ensemble of independent backtests (task parallelism over variants,
+data parallelism over assets) feeding a reduction-heavy analysis: Monte-Carlo-like, but not
+embarrassingly parallel, because variant costs differ by 26\x\ and CSCV needs a global arg-max and
+ranks per split. The bottleneck moves as we optimize, from load balance to memory traffic to
+communication to I/O (Sec.~\ref{sec:bottleneck}). Metrics: throughput (bar updates/s, strategy-splits/s),
+time-to-decision for a whole study, and quality (bit-reproducible, statistically powered results).
 
 % ------------------------------------------------------------------------------------------------
 \section{Application architecture}
@@ -222,7 +225,7 @@ with transfers) and within 10--20\% in float64. Over problem size the speedup ri
 holds resident) the GPU time barely grows with the problem.
 
 % ------------------------------------------------------------------------------------------------
-\section{Bottleneck analysis}
+\section{Bottleneck analysis}\label{sec:bottleneck}
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.46\linewidth]{variant_costs.pdf}\hspace{0.04\linewidth}
