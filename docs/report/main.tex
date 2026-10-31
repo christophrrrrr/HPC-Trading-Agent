@@ -390,7 +390,10 @@ decompositions; read the compiler's mapping report; bit-reproducibility needs a 
 (a) wider universes (US top-1000 point-in-time: $\sim$3{,}000 instruments over 26 years),
 (b) intraday data (757 Binance pairs at 1-minute resolution, $\sim1.2\cdot10^9$ pair-bars; $3.6\cdot10^9$ cells as a dense panel), (c) larger
 grids with overlays ($V\approx10^4$ variants) and (d) the robustness studies of Sec.~\ref{sec:science} (costs,
-execution, block counts, bootstraps), each repeating sweep + CSCV. To be clear about the sizes: each
+execution, block counts, bootstraps), each repeating sweep + CSCV, and (e) the follow-up question of
+whether rule selection carries information conditionally (which rule families work on which assets or
+regimes): a model over the 1.9M rule\,\x\,asset results whose nested validation multiplies the CSCV cost
+by the number of feature splits. To be clear about the sizes: each
 production run below fits one GPP node or one GPU in minutes (the backtest is cheap; the cost is in the
 combinatorial statistics on top of it, which grow as $\binom{S}{S/2}$ and multiply by every bootstrap and
 configuration), so the request is dominated by the HPC question that SciTech cannot answer: whether the
