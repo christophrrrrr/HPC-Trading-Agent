@@ -5,10 +5,21 @@ winners           0.69   14.1%    2831%     58%
 losers            0.32    5.1%     259%     70%
 long_short        0.34    4.8%     236%     60%
 buy_and_hold      0.58   10.6%    1227%     57%
+winners_vm        0.68   12.1%    1769%     56%
+long_short_vm     0.33    5.2%     266%     73%
 
   winners_minus_buy_and_hold     +0.11 [-0.06, +0.28]  p = 0.195
   losers_minus_buy_and_hold      -0.26 [-0.40, -0.12]  p = 0.000
   long_short_minus_zero          +0.34 [-0.03, +0.75]  p = 0.084
   winners_minus_losers           +0.36 [+0.09, +0.66]  p = 0.014
+  winners_vm_minus_buy_and_hold  +0.10 [-0.04, +0.25]  p = 0.174
+  long_short_vm_minus_zero       +0.33 [-0.05, +0.75]  p = 0.097
+  winners_vm_minus_winners       -0.01 [-0.06, +0.06]  p = 0.857
 
-Sharpe by period: 2000-2004: win +0.76, los -0.12, lon +0.79, buy +0.23; 2005-2009: win +0.31, los +0.27, lon -0.07, buy +0.35; 2010-2014: win +0.97, los +0.66, lon +0.73, buy +0.92; 2015-2019: win +0.72, los +0.61, lon +0.08, buy +0.72; 2020-2024: win +0.78, los +0.43, lon +0.29, buy +0.74; 2025-2026: win +0.90, los +0.61, lon +0.60, buy +0.92
+Sharpe by period: 2001-2004: win +0.76, los -0.12, lon +0.79, buy +0.23, win +0.73, lon +0.68; 2005-2009: win +0.31, los +0.27, lon -0.07, buy +0.35, win +0.24, lon -0.04; 2010-2014: win +0.97, los +0.66, lon +0.73, buy +0.92, win +1.04, lon +0.72; 2015-2019: win +0.72, los +0.61, lon +0.08, buy +0.72, win +0.73, lon +0.01; 2020-2024: win +0.78, los +0.43, lon +0.29, buy +0.74, win +0.80, lon +0.27; 2025-2026: win +0.90, los +0.61, lon +0.60, buy +0.92, win +0.98, lon +0.82
+
+Cost sensitivity (Sharpe; p: paired bootstrap vs buy-and-hold at the same cost):
+   0 bp: winners 0.70 (p 0.158), losers 0.33 (p 0.000), long-short 0.37, buy-and-hold 0.58
+   5 bp: winners 0.69 (p 0.180), losers 0.32 (p 0.000), long-short 0.34, buy-and-hold 0.58
+  10 bp: winners 0.67 (p 0.217), losers 0.31 (p 0.000), long-short 0.31, buy-and-hold 0.57
+  20 bp: winners 0.65 (p 0.314), losers 0.29 (p 0.000), long-short 0.26, buy-and-hold 0.57

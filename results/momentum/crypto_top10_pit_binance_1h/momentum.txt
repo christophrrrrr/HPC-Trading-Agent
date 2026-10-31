@@ -5,10 +5,21 @@ winners           0.37   -2.8%     -20%     84%
 losers            0.76   33.1%     836%     69%
 long_short       -0.51  -32.1%     -95%     96%
 buy_and_hold      0.50    6.4%      62%     95%
+winners_vm        0.40    3.8%      34%     77%
+long_short_vm    -0.56  -47.2%     -99%    100%
 
   winners_minus_buy_and_hold     -0.13 [-0.60, +0.33]  p = 0.590
   losers_minus_buy_and_hold      +0.26 [-0.22, +0.72]  p = 0.287
   long_short_minus_zero          -0.51 [-1.12, +0.11]  p = 0.102
   winners_minus_losers           -0.39 [-0.79, +0.03]  p = 0.064
+  winners_vm_minus_buy_and_hold  -0.10 [-0.57, +0.37]  p = 0.679
+  long_short_vm_minus_zero       -0.56 [-1.17, +0.07]  p = 0.072
+  winners_vm_minus_winners       +0.03 [-0.04, +0.10]  p = 0.410
 
-Sharpe by period: 2018-2019: win -0.93, los -0.25, lon -1.00, buy +0.49; 2020-2024: win +0.59, los +1.01, lon -0.50, buy +0.67; 2025-2026: win +0.21, los +0.50, lon -0.38, buy -0.16
+Sharpe by period: 2018-2019: win -0.93, los -0.25, lon -1.00, buy +0.49, win -0.94, lon -0.94; 2020-2024: win +0.59, los +1.01, lon -0.50, buy +0.67, win +0.66, lon -0.47; 2025-2026: win +0.21, los +0.50, lon -0.38, buy -0.16, win +0.18, lon -0.67
+
+Cost sensitivity (Sharpe; p: paired bootstrap vs buy-and-hold at the same cost):
+   0 bp: winners 0.38 (p 0.611), losers 0.77 (p 0.283), long-short -0.50, buy-and-hold 0.50
+   5 bp: winners 0.37 (p 0.600), losers 0.76 (p 0.285), long-short -0.52, buy-and-hold 0.50
+  10 bp: winners 0.36 (p 0.592), losers 0.75 (p 0.297), long-short -0.53, buy-and-hold 0.50
+  20 bp: winners 0.35 (p 0.574), losers 0.74 (p 0.313), long-short -0.57, buy-and-hold 0.49
