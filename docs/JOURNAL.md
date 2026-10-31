@@ -633,3 +633,20 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Failures → fixes: the archive throttled 32 parallel downloads (503) → retry with backoff; the
   robustness step crashed when no crypto asset was a member in every block → filters with no
   qualifying asset are skipped.
+
+## 2026-10-31 — Final tweaks: honest HPC need, the course's five questions
+- Audited the whole package against the brief once more (three independent passes: report, repo,
+  slides + experiments); 31 fixes, all numbers now traceable to the job that produced them.
+- Honest framing of the HPC need: each production run fits one node or one GPU in minutes; the cost is
+  in the combinatorial statistics (splits grow as C(S, S/2), bootstraps and configurations multiply
+  them); the cluster's value was measurement (1–32 cores, two nodes, GPU) and the two-month optimisation
+  loop; the EuroHPC request is dominated by the scaling questions SciTech cannot answer. Said so in the
+  plan, the conclusions and the speaker notes.
+- EuroHPC plan item (e): conditional rule selection (which rule families work on which assets or
+  regimes) as the follow-up whose nested validation multiplies the CSCV cost; roadmap "after submission".
+- Problem section rewritten in the course's own vocabulary (session M4S1: domain, computation and data,
+  parallel pattern, bottleneck, metric): ensemble of backtests, task-parallel over variants and
+  data-parallel over assets, feeding a reduction-heavy analysis; bottleneck moves from load balance to
+  memory to communication to I/O; metrics are throughput, time-to-decision and quality, not FLOPS.
+- Body stays 7 pages (14 total), submission PDF and slides rebuilt and validated; tag v1.0 on the final commit.
+- Left for the team: make the repository public at submission, upload the PDF, rehearse the 5 minutes.
