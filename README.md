@@ -13,7 +13,7 @@ Nicolás González Erales, Christoph Rintz.
 (source [docs/report/main.tex](docs/report/main.tex)) ·
 **Slides:** [PDF](docs/slides/Group06_Final_Presentation.pdf) / [PowerPoint](docs/slides/Group06_Final_Presentation.pptx) ·
 **Reproduce:** [REPRODUCE.md](REPRODUCE.md) · **Journal (what worked, what didn't):** [docs/JOURNAL.md](docs/JOURNAL.md) ·
-**Licence:** [MIT](LICENSE) · **Interactive dashboard:** [docs/dashboard/index.html](docs/dashboard/index.html) (download and open in a browser; built by `tools/build_dashboard.py`; sections 5–6 are exploratory follow-ups not in the report: the momentum asset effect and a survivors-only sector explorer)
+**Licence:** [MIT](LICENSE) · **Interactive dashboard:** [docs/dashboard/index.html](docs/dashboard/index.html) (download and open in a browser; built by `tools/build_dashboard.py`; sections 5–6 are exploratory follow-ups not in the report: the momentum asset effect and a sector explorer with two label sources: SEC EDGAR SIC codes for all names including the delisted ones, and Yahoo for survivors only)
 
 ## Results at a glance
 

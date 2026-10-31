@@ -668,3 +668,11 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   - The paper agent runs forward from 2026-10-31 via a Windows scheduled task (hourly `step`;
     `hpcta-paper-agent/run_step.cmd`); its replay ended at 82.6k vs 70.5k buy-and-hold, and the October
     catch-up (735 hours) left it at 82.6k vs 58.9k.
+- Point-in-time sectors for the dead names (`tools/sector_edgar.py`): company names from the EODHD symbol
+  lists, SEC EDGAR ticker and name indexes -> CIK -> SIC code -> Fama-French 12 industries. 1,888 of 2,090
+  panel names labelled, 94% of membership months (76% for the delisted names). SEC returns 403 to any
+  User-Agent containing a github.com URL; a plain "name email" string works. Dashboard section 6 now
+  switches between the EDGAR labels (default) and the Yahoo survivors-only labels, and the bias is
+  visible in the toggle itself: tech buy-and-hold 2000-2013 is 0.06 with the dead names and 0.24 without.
+- Momentum study extended: vol-matched legs (no change: winners 0.69 -> 0.68) and costs 0/5/10/20 bp
+  (winners 0.70 -> 0.65; losers lag buy-and-hold at every cost, p < 0.001).

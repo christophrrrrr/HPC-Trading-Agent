@@ -1,0 +1,145 @@
+Sector explorer, all names incl. delisted (SEC EDGAR SIC -> Fama-French 12): 1888/2090 stocks labelled (819/1016 delisted); coverage of membership months 94% (delisted names 76%); Sharpe per rule family, 2000-01..2013-05 -> 2013-05..2026-09
+
+== Business equipment (tech) (491 stocks, 243 delisted, 91 members/month); buy-and-hold 0.06 -> 1.06
+   tsmom LS       -0.04 ->  0.43
+   tsmom LO        0.11 ->  1.02
+   ma_cross LS     0.12 ->  0.39
+   ma_cross LO     0.25 ->  1.04
+   donchian LS     0.04 ->  0.45
+   donchian LO     0.22 ->  1.04
+   zscore_mr LS    0.02 -> -0.11
+   zscore_mr LO    0.13 ->  1.04
+   rsi_mr LS       0.45 ->  0.02
+   rsi_mr LO       0.32 ->  1.02
+== Finance (270 stocks, 101 delisted, 75 members/month); buy-and-hold 0.61 -> 0.80
+   tsmom LS       -0.31 -> -0.13
+   tsmom LO        0.40 ->  0.65
+   ma_cross LS     0.02 -> -0.24
+   ma_cross LO     0.64 ->  0.57
+   donchian LS    -0.11 -> -0.13
+   donchian LO     0.55 ->  0.65
+   zscore_mr LS    0.57 ->  0.07
+   zscore_mr LO    0.88 ->  0.56
+   rsi_mr LS       0.98 -> -0.13
+   rsi_mr LO       1.18 ->  0.50
+== Other (254 stocks, 88 delisted, 61 members/month); buy-and-hold 0.35 -> 0.76
+   tsmom LS        0.12 -> -0.02
+   tsmom LO        0.54 ->  0.71
+   ma_cross LS     0.23 -> -0.12
+   ma_cross LO     0.64 ->  0.65
+   donchian LS     0.31 -> -0.07
+   donchian LO     0.70 ->  0.71
+   zscore_mr LS    0.20 ->  0.16
+   zscore_mr LO    0.45 ->  0.69
+   rsi_mr LS       0.64 ->  0.24
+   rsi_mr LO       0.62 ->  0.76
+== Shops (retail, wholesale) (154 stocks, 65 delisted, 48 members/month); buy-and-hold 0.92 -> 0.84
+   tsmom LS       -0.19 ->  0.02
+   tsmom LO        0.74 ->  0.74
+   ma_cross LS     0.02 ->  0.04
+   ma_cross LO     0.84 ->  0.74
+   donchian LS     0.04 ->  0.09
+   donchian LO     0.85 ->  0.78
+   zscore_mr LS    0.32 -> -0.02
+   zscore_mr LO    1.00 ->  0.64
+   rsi_mr LS       1.03 ->  0.06
+   rsi_mr LO       1.63 ->  0.63
+== Health (178 stocks, 94 delisted, 40 members/month); buy-and-hold 0.66 -> 0.79
+   tsmom LS       -0.36 ->  0.04
+   tsmom LO        0.45 ->  0.71
+   ma_cross LS     0.03 -> -0.01
+   ma_cross LO     0.65 ->  0.69
+   donchian LS    -0.00 ->  0.10
+   donchian LO     0.68 ->  0.72
+   zscore_mr LS    0.38 ->  0.13
+   zscore_mr LO    0.90 ->  0.77
+   rsi_mr LS       0.93 -> -0.16
+   rsi_mr LO       1.15 ->  0.61
+== Manufacturing (153 stocks, 48 delisted, 39 members/month); buy-and-hold 0.59 -> 0.79
+   tsmom LS        0.04 ->  0.31
+   tsmom LO        0.58 ->  0.80
+   ma_cross LS     0.24 ->  0.27
+   ma_cross LO     0.73 ->  0.77
+   donchian LS     0.12 ->  0.30
+   donchian LO     0.63 ->  0.79
+   zscore_mr LS   -0.04 -> -0.12
+   zscore_mr LO    0.30 ->  0.58
+   rsi_mr LS       0.66 -> -0.06
+   rsi_mr LO       0.92 ->  0.65
+== Energy (90 stocks, 55 delisted, 32 members/month); buy-and-hold 0.67 -> 0.37
+   tsmom LS       -0.02 ->  0.07
+   tsmom LO        0.48 ->  0.39
+   ma_cross LS     0.13 ->  0.03
+   ma_cross LO     0.56 ->  0.37
+   donchian LS     0.08 ->  0.09
+   donchian LO     0.52 ->  0.41
+   zscore_mr LS    0.14 -> -0.07
+   zscore_mr LO    0.63 ->  0.14
+   rsi_mr LS       0.48 -> -0.16
+   rsi_mr LO       1.05 ->  0.07
+== Consumer non-durables (75 stocks, 24 delisted, 21 members/month); buy-and-hold 1.12 -> 0.69
+   tsmom LS        0.09 -> -0.00
+   tsmom LO        0.98 ->  0.62
+   ma_cross LS     0.15 ->  0.03
+   ma_cross LO     1.01 ->  0.62
+   donchian LS     0.32 ->  0.16
+   donchian LO     1.09 ->  0.69
+   zscore_mr LS    0.20 ->  0.15
+   zscore_mr LO    0.99 ->  0.56
+   rsi_mr LS       0.67 -> -0.23
+   rsi_mr LO       1.44 ->  0.45
+== Utilities (57 stocks, 17 delisted, 19 members/month); buy-and-hold 0.75 -> 0.82
+   tsmom LS        0.23 -> -0.11
+   tsmom LO        0.68 ->  0.56
+   ma_cross LS     0.40 -> -0.17
+   ma_cross LO     0.78 ->  0.50
+   donchian LS     0.39 ->  0.00
+   donchian LO     0.77 ->  0.61
+   zscore_mr LS   -0.01 ->  0.02
+   zscore_mr LO    0.43 ->  0.56
+   rsi_mr LS       0.16 -> -0.15
+   rsi_mr LO       0.62 ->  0.41
+== Telecom (85 stocks, 57 delisted, 17 members/month); buy-and-hold 0.00 -> 0.39
+   tsmom LS        0.43 ->  0.15
+   tsmom LO        0.49 ->  0.48
+   ma_cross LS     0.54 ->  0.11
+   ma_cross LO     0.59 ->  0.45
+   donchian LS     0.54 ->  0.17
+   donchian LO     0.67 ->  0.51
+   zscore_mr LS   -0.25 -> -0.05
+   zscore_mr LO   -0.05 ->  0.30
+   rsi_mr LS       0.17 -> -0.12
+   rsi_mr LO       0.14 ->  0.35
+== Chemicals (37 stocks, 9 delisted, 13 members/month); buy-and-hold 0.84 -> 0.48
+   tsmom LS       -0.18 -> -0.34
+   tsmom LO        0.61 ->  0.31
+   ma_cross LS     0.06 -> -0.08
+   ma_cross LO     0.73 ->  0.42
+   donchian LS     0.00 -> -0.28
+   donchian LO     0.69 ->  0.34
+   zscore_mr LS    0.40 ->  0.32
+   zscore_mr LO    0.70 ->  0.53
+   rsi_mr LS       0.60 ->  0.53
+   rsi_mr LO       1.20 ->  0.52
+== Consumer durables (44 stocks, 18 delisted, 10 members/month); buy-and-hold 0.20 -> 0.52
+   tsmom LS        0.37 -> -0.34
+   tsmom LO        0.50 ->  0.32
+   ma_cross LS     0.33 -> -0.43
+   ma_cross LO     0.48 ->  0.25
+   donchian LS     0.28 -> -0.32
+   donchian LO     0.47 ->  0.34
+   zscore_mr LS   -0.40 ->  0.05
+   zscore_mr LO   -0.08 ->  0.49
+   rsi_mr LS      -0.18 ->  0.03
+   rsi_mr LO       0.06 ->  0.46
+== all labelled (1888 stocks, 819 delisted, 467 members/month); buy-and-hold 0.41 -> 0.91
+   tsmom LS       -0.05 ->  0.10
+   tsmom LO        0.47 ->  0.91
+   ma_cross LS     0.20 ->  0.04
+   ma_cross LO     0.65 ->  0.87
+   donchian LS     0.14 ->  0.14
+   donchian LO     0.63 ->  0.93
+   zscore_mr LS    0.21 ->  0.03
+   zscore_mr LO    0.48 ->  0.72
+   rsi_mr LS       0.88 -> -0.01
+   rsi_mr LO       0.86 ->  0.72

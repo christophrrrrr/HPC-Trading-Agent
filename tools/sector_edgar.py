@@ -38,7 +38,7 @@ NAME = "us_eodhd_pit_top500"
 NAMES_MANIFEST = ROOT / "data/manifests/us_panel_names.json"
 SIC_MANIFEST = ROOT / "data/manifests/us_sic_edgar.json"
 SEC_RAW = ROOT / "data/raw/sec"
-UA = {"User-Agent": "HPC-Trading-Agent research script (github.com/christophrrrrr/HPC-Trading-Agent)",
+UA = {"User-Agent": "hpcta research script admin@example.com",  # SEC wants "name email"; a github.com URL in it gets a 403
       "Accept-Encoding": "gzip, deflate"}
 MIN_ASSETS = 5
 
