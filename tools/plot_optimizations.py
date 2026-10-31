@@ -49,13 +49,14 @@ def ladder(d: Path, out: Path) -> dict:
     cfgs = aggregate(load_runs(d))
     t = {(c.kernel, c.threads): c for c in cfgs}
     base = t[("naive", 1)].compute_med
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 2.9))
+    fig, axes = plt.subplots(1, 2, figsize=(5.2, 2.05))  # printed at 0.64 text width: keep fonts legible
     for ax, p, title in ((axes[0], 1, "1 core (serial engine)"), (axes[1], 32, "32 cores (OpenMP, dynamic,1)")):
         vals = [t[(k, p)].compute_med for k in KERNELS]
         y = np.arange(len(KERNELS))
         ax.barh(y, vals, height=0.6, color=SERIES[:3])
         for yi, v in zip(y, vals):
-            ax.text(v, yi, f"  {v:.1f} s  ({base / v:.1f}× vs naive serial)" if p == 32 or v < base else f"  {v:.1f} s",
+            lab = f"  {v:.1f} s  ({base / v:.1f}× vs naive serial)" if p == 32 else (f"  {v:.1f} s  ({base / v:.1f}×)" if v < base else f"  {v:.1f} s")
+            ax.text(v, yi, lab,
                     va="center", fontsize=7.5, color=INK)
         ax.set_yticks(y, [LABEL[k] for k in KERNELS])
         ax.invert_yaxis()

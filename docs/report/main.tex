@@ -253,8 +253,8 @@ not from the network.
 \section{Optimization (before/after)}\label{sec:opt}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.54\linewidth]{optimization_ladder.pdf}\\[1pt]
-\includegraphics[width=0.56\linewidth]{omp_schedules.pdf}
+\includegraphics[width=0.64\linewidth]{optimization_ladder.pdf}\\[1pt]
+\includegraphics[width=0.66\linewidth]{omp_schedules.pdf}
 \caption{Top: kernel optimizations on 1 and 32 cores. Bottom: OpenMP schedule sensitivity at 32 threads
 (median of 3, whiskers min--max; label: slowest/mean thread busy time).}
 \label{fig:schedules}
@@ -280,7 +280,7 @@ faster than the naive serial engine} (242.5\,s).}
 \noindent Read top to bottom, Table~3 is the path from 242.5\,s to 1.86\,s. The first three rows attack
 different limits and therefore compose: dynamic scheduling removes the imbalance between variants (2.15\x),
 the asset-major layout the cache refills of strided reads (1.13\x, Sec.~\ref{sec:bottleneck}), the O(1)
-windows the work itself (4.2\x\ on one core, the largest single gain). The CSCV rows cut the analysis
+windows the work itself (4.2\x\ on one core). The CSCV rows cut the analysis
 phase from 134\,s to 5\,s, the transport row is a configuration change worth 50\x\ in bandwidth, and the
 OpenACC row is the loop-mapping fix of Sec.~\ref{sec:failed}. The O(1) kernel is not bit-identical by construction, yet on synthetic data all results
 matched exactly (returns depend only on discrete decisions); on real data 99.9999\% (stocks) and
@@ -364,7 +364,7 @@ $-0.51$, 95\% CI $[-0.91,-0.14]$, $p=0.011$; paired circular block bootstrap, Fi
 while equal weight and Hedge (Freund and Schapire, 1997) are indistinguishable from buy-and-hold
 ($+0.07$ and $+0.05$, $p>0.6$). On crypto, where buy-and-hold of the real top-10 universe lost 47\%
 (drawdown 95\%), Hedge ($\eta=0.003$) is the only agent above buy-and-hold (0.60; $+0.53$ vs equal weight,
-$p=0.017$; vs buy-and-hold $+0.26$, $p=0.52$), by moving weight to low-turnover variants. Costs decide the ranking (Fig.~\ref{fig:sens}): at 20\,bp equal weight collapses (0.27 / $-3.6$),
+$p=0.017$; vs buy-and-hold $+0.26$, $p=0.52$). Costs decide the ranking (Fig.~\ref{fig:sens}): at 20\,bp equal weight collapses (0.27 / $-3.6$),
 Hedge holds (0.46--0.55 / 0.06--0.16).
 \textbf{Conditional selection} (Fig.~\ref{fig:cond}): choosing the rule family by asset type never beats
 equal weight or buy-and-hold and trails one family for all on stocks ($p=0.02$--$0.07$); what persists is
@@ -388,8 +388,8 @@ decompositions; fix the summation order for bit-reproducibility.
 \textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid. \textbf{Reproducibility}: tag
 \texttt{v1.0}; \texttt{REPRODUCE.md} maps each figure to its job. \textbf{Contributions and AI use}: all authors
 contributed to the design, experiments and writing. AI assistants (Claude) were used throughout for code,
-experiment orchestration, analysis and drafting; every result was produced by the committed code on
-SciTech, and the authors reviewed and are responsible for all content.
+experiment orchestration, analysis and drafting; all results come from the committed code run on SciTech,
+and the authors are responsible for all content.
 
 % ------------------------------------------------------------------------------------------------
 \newpage

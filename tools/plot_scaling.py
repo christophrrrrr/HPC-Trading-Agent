@@ -91,7 +91,7 @@ def strong(dirs: list[Path], out: Path) -> None:
 
 def schedules(dirs: list[Path], out: Path) -> None:
     """Median compute time per schedule at fixed threads, min–max whiskers; one panel per node."""
-    fig, axes = plt.subplots(1, len(dirs), figsize=(3.6 * len(dirs), 3.4), sharey=True, squeeze=False)
+    fig, axes = plt.subplots(1, len(dirs), figsize=(2.6 * len(dirs), 2.25), sharey=True, squeeze=False)  # printed at 0.66 text width
     for col, d in enumerate(dirs):
         order = ["static", "dynamic", "guided"]
         cfgs = sorted(aggregate(load_runs(d)),
