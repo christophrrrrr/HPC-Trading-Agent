@@ -187,9 +187,13 @@ def momentum(key: str) -> dict:
 
 
 def sectors() -> dict | None:
-    """Exploratory, survivors only: tools/sector_explorer.py."""
-    p = R / "sectors/us_eodhd_pit_top500/sectors.json"
-    return json.load(open(p)) if p.exists() else None
+    """Exploratory: tools/sector_explorer.py (Yahoo, survivors only) and tools/sector_edgar.py (SEC SIC, all names)."""
+    out = {}
+    for key, fn in (("yahoo", "sectors.json"), ("edgar", "sectors_edgar.json")):
+        p = R / "sectors/us_eodhd_pit_top500" / fn
+        if p.exists():
+            out[key] = json.load(open(p))
+    return out or None
 
 
 def main() -> None:

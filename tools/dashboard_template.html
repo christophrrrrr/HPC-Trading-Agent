@@ -166,12 +166,14 @@ a { color: var(--series-1); }
 </section>
 
 <section id="sec-sectors">
-  <h2>6. Which rule family did what in which sector? (survivors only, exploratory)</h2>
-  <p class="sub">Sector labels (Yahoo Finance) exist only for the stocks still listed today, so this view carries
-  survivorship bias: the 76% of the panel that was delisted is missing and every number here is biased upward. It is
-  a browser, not a result. Pick a sector; bars are the annualised Sharpe of each rule family (equal weight over its
-  variants) on that sector's universe members, first half vs second half of 2000&ndash;2026; dashed lines: buy-and-hold
-  of the same stocks. US stocks only.</p>
+  <h2>6. Which rule family did what in which sector? (exploratory)</h2>
+  <p class="sub">Two label sources. <b>Yahoo Finance</b> labels exist only for the stocks still listed today, so that
+  view carries survivorship bias (the 76% of the panel that was delisted is missing; numbers biased upward).
+  <b>SEC EDGAR</b> keeps every filer ever, so its SIC codes (mapped to the Fama-French 12 industries) also cover the
+  delisted names; coverage is shown. Pick a sector; bars are the annualised Sharpe of each rule family (equal weight
+  over its variants) on that sector's universe members, first half vs second half of 2000&ndash;2026; dashed lines:
+  buy-and-hold of the same stocks. US stocks only. A browser, not a result.</p>
+  <div class="toolbar" style="margin-bottom:8px"><span class="muted">Labels</span><div class="seg" id="secsrc"></div><span class="muted" id="seccov"></span></div>
   <div class="seg" id="secpick" style="flex-wrap:wrap;margin-bottom:8px"></div>
   <svg id="sect" viewBox="0 0 1100 300" role="img" aria-label="Sharpe of each rule family in the chosen sector, two halves"></svg>
   <div class="legend" id="sectlegend"></div>
@@ -523,7 +525,7 @@ function momentum() {
 }
 
 // ---------------------------------------------------------------- 6. sectors (survivors only)
-let SECTOR = null;
+let SECTOR = null, SECSRC = null;
 function rbar(svg, x, w, y0, y1, fill) {
   // rounded data end, square at the baseline y0 (y1 above or below)
   const up = y1 < y0, t = up ? y1 : y0, b = up ? y0 : y1, r = Math.min(4, (b - t) / 2);
@@ -531,9 +533,17 @@ function rbar(svg, x, w, y0, y1, fill) {
                : `M${x},${t}V${b - r}Q${x},${b} ${x + r},${b}H${x + w - r}Q${x + w},${b} ${x + w},${b - r}V${t}Z`;
   return el("path", { d, fill }, svg);
 }
+const SECSRCS = [["edgar", "SEC EDGAR SIC (all names incl. delisted)"], ["yahoo", "Yahoo (survivors only)"]];
 function sectors() {
-  const Se = DATA.sectors, sec = document.getElementById("sec-sectors"); if (!Se) { sec.style.display = "none"; return; }
-  if (SECTOR === null) SECTOR = Se.sectors[0].name;
+  const All = DATA.sectors, sec = document.getElementById("sec-sectors"); if (!All) { sec.style.display = "none"; return; }
+  const avail = SECSRCS.filter(([k]) => All[k]);
+  if (SECSRC === null || !All[SECSRC]) { SECSRC = avail[0][0]; SECTOR = null; }
+  seg("secsrc", avail, SECSRC, v => { SECSRC = v; SECTOR = null; sectors(); });
+  const Se = All[SECSRC];
+  document.getElementById("seccov").textContent = SECSRC === "edgar"
+    ? `${Se.labelled} of ${Se.assets} names labelled (${Se.labelled_delisted} of ${Se.delisted} delisted); ${(100 * Se.coverage_membership).toFixed(0)}% of membership months covered`
+    : `${Se.labelled} of ${Se.survivors} surviving stocks labelled; the delisted names are missing`;
+  if (SECTOR === null || !Se.sectors.some(x => x.name === SECTOR)) SECTOR = Se.sectors[0].name;
   seg("secpick", Se.sectors.map(x => [x.name, `${x.name} (${x.stocks})`]), SECTOR, v => { SECTOR = v; sectors(); });
   const s = Se.sectors.find(x => x.name === SECTOR), G = Se.groups, n = G.length;
   const svg = document.getElementById("sect"); clear(svg);
@@ -542,7 +552,9 @@ function sectors() {
   const lo = Math.min(0, ...vals) - 0.15, hi = Math.max(0, ...vals) + 0.25;
   const ys = lin(lo, hi, box.y1, box.y0);
   axes(svg, box, () => 0, ys, [], niceTicks(lo, hi, 5), () => "", v => fmt(v, 1), null, "annualised Sharpe");
-  el("text", { x: box.x0, y: 12, class: "title" }, svg, `${SECTOR}: ${s.stocks} surviving stocks, ${fmt(s.avg_members, 0)} in the universe in an average month`);
+  el("text", { x: box.x0, y: 12, class: "title" }, svg, SECSRC === "edgar"
+    ? `${SECTOR}: ${s.stocks} stocks (${s.delisted} later delisted), ${fmt(s.avg_members, 0)} in the universe in an average month`
+    : `${SECTOR}: ${s.stocks} surviving stocks, ${fmt(s.avg_members, 0)} in the universe in an average month`);
   el("line", { x1: box.x0, x2: box.x1, y1: ys(0), y2: ys(0), stroke: css("--text-primary"), "stroke-width": 1 }, svg);
   const halves = [["first_half", `${Se.first_month} to ${Se.mid_month}`, 1], ["second_half", `${Se.mid_month} to ${Se.last_month}`, 2]];
   G.forEach((g, i) => {
