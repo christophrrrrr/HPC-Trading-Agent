@@ -24,7 +24,7 @@
 \large Parallel strategy sweeps and Probability-of-Backtest-Overfitting at scale}
 \author{Group 06 --- Hernán Chacón Villaverde, Jad El Aawar, Adrià Fijo Garriga,\\
 Alex Antonio Garcia Perdriau, Nicolás González Erales, Christoph Rintz\\[2pt]
-\small Repository: \url{https://github.com/christophrrrrr/HPC-Trading-Agent} (tag \texttt{v1.2})}
+\small Repository: \url{https://github.com/christophrrrrr/HPC-Trading-Agent} (tag \texttt{v1.3})}
 \date{\today}
 
 \begin{document}
@@ -167,16 +167,17 @@ only 13.7\x: its curve is a pure load-imbalance curve (slowest/mean thread time 
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.70\linewidth]{mpi_hybrid_matrix.pdf}\\[1pt]
-\includegraphics[width=0.70\linewidth]{mpi_two_node.pdf}
+\includegraphics[width=0.66\linewidth]{mpi_hybrid_matrix.pdf}\\[1pt]
+\includegraphics[width=0.66\linewidth]{mpi_two_node.pdf}
 \caption{Top: ranks\,\x\,threads at 32 cores on one node; CSCV with and without strategy rebalance.
 Bottom: two nodes (16+16 cores): work distribution and network transport.}
 \label{fig:mpi}
 \end{figure}
 \paragraph{MPI (Fig.~\ref{fig:mpi}).} Relative to one rank and one thread in the same job, the sweep
 reaches 29--30\x\ for every ranks\,\x\,threads split: for this compute-bound phase MPI and OpenMP are
-equivalent inside a node. Across two nodes the dynamic distribution is as fast as 32 cores of one node
-(7.95\,s); a block distribution is 2.4\x\ slower at 32 ranks (rank imbalance 2.48). The distributed
+equivalent inside a node. Across two nodes (16+16, the same 32-core budget) the dynamic distribution is as fast
+as 32 cores of one node (7.95\,s): splitting fixed work over Ethernet costs nothing, but this is not the speedup
+from a second set of 32 cores (Limitations); a block distribution is 2.4\x\ slower at 32 ranks (rank imbalance 2.48). The distributed
 CSCV over 918k strategies drops from 134\,s to \textbf{4.96\,s (27\x, haskell; 25.5\x\ on julia)};
 pure OpenMP inside the node takes 5.35\,s, so the hybrid version gains 7\%, and rebalancing by count
 saves 9.5--12\% at 16--32 ranks. The batch size trades communication against memory (two nodes, 4\x8): $B=1$ costs
@@ -318,10 +319,9 @@ the short window loops inside, so each pair ran its time loop on one thread of a
 \textbf{Binaries built on the login node} (a VM with a different CPU) failed on the compute nodes;
 all builds now run in a Slurm job (\texttt{slurm/build.sbatch}). \textbf{A weak-scaling bug} gave
 116--138\% efficiency because \texttt{-{}-take} silently capped the variant count; it is now an error.
-\textbf{Hardware}: we planned for up to 128 cores; the QoS caps a user at 32, so experiments were
-redesigned around 1--32 cores, SMT and two nodes (P5).
 \textbf{Pivots from the proposal}: C++ instead of Python/Numba (P1), tiered data (P2), a ladder of
-agents instead of one (P3), sufficient statistics and GPU offload (P4), OpenACC as a second GPU model (P6).
+agents instead of one (P3), sufficient statistics and GPU offload (P4), 1--32 cores, SMT and two nodes instead of
+128 cores (P5, QoS cap), OpenACC as a second GPU model (P6).
 
 % ------------------------------------------------------------------------------------------------
 \section{Scientific result}\label{sec:science}
@@ -348,7 +348,7 @@ ratio, 3.2 / 3.6. RC: White's Reality Check; SPA$_c$: Hansen's test. B\&H: buy-a
 \end{table}
 \noindent Selecting the best single asset\,\x\,strategy in-sample lands below the OOS median in 46\%
 (stocks) and 38\% (crypto) of the splits, much of it thin sampling: in 23\% / 39\% of the splits the
-winner's asset is not in the universe out of sample and its in-sample Sharpe (median 6.0 / 4.0) rests on
+winner's asset is not in the universe out of sample and its in-sample Sharpe rests on
 a few bars (Fig.~\ref{fig:cscvdiag}); assets present in 25--90\% of every block give 0.12--0.17 on
 stocks. Table~5 uses $S=16$ (0.46--0.90 over $S=8$--20, Fig.~\ref{fig:sens}). Under a no-skill null (variants demeaned,
 then block bootstrapped) the portfolio PBO averages 0.42 / 0.39 with wide bands (the 918 variants have an
@@ -373,20 +373,21 @@ pipeline}: the last table row repeats the experiment on panels built from today'
 current S\&P\,500 members; 10 hand-picked coins). Stock buy-and-hold rises from 0.65 to 0.72 (the year
 2000 flips from $-18\%$ to $+34\%$), crypto from $-47\%$ to $+3{,}142\%$; whole-universe agents move
 far less. The stock panel's residual 2.3\%/yr over the investable equal-weight
-S\&P\,500 (RSP, Fig.~\ref{fig:surv}) is the volume tilt of a top-500 universe, not missing failures. This agrees with Sullivan et al.\ (1999), Bajgrowicz and Scaillet (2012), the 73\% backtest-to-live
-decline of Suhonen et al.\ (2017) and DeMiguel et al.\ (2009); we add that it holds on survivorship-free
+S\&P\,500 (RSP, Fig.~\ref{fig:surv}) is the volume tilt of a top-500 universe, not missing failures. This agrees with Sullivan et al.\ (1999), Bajgrowicz and Scaillet (2012), Suhonen et al.\ (2017) and DeMiguel et al.\ (2009); we add that it holds on survivorship-free
 data, on which the bias can flip a market's sign.
 
 % ------------------------------------------------------------------------------------------------
 \section{Conclusions}
-\textbf{Findings.} The sweep scales near-linearly once load is balanced; the remaining loss, L1/L2
-refill traffic from strided reads, is removed by the asset-major layout. The largest
+\textbf{Findings.} The sweep scales near-linearly once load is balanced; the remaining loss (cache refills
+from strided reads) is removed by the asset-major layout. The largest
 gain came from the algorithm (O(1) windows), not from more cores; one GPU adds 24\x. Communication matters
 only in the CSCV, the final bottleneck. The compute goes into the statistics that test the selection, not
 into the backtests. \textbf{Lessons}: measure the network before blaming it; two phases need two
 decompositions; fix the summation order for bit-reproducibility.
-\textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid. \textbf{Reproducibility}: tag
-\texttt{v1.2}; \texttt{REPRODUCE.md} maps each figure to its job. \textbf{AI use}: AI assistants (Claude) were
+\textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid; the QoS (32 cores per user) could not
+be raised, so two nodes meant 16+16 and the planned $1\times32$ vs $2\times32$ sweep and CSCV, the gain from a
+second node, remain unrun. \textbf{Reproducibility}: tag
+\texttt{v1.3}; \texttt{REPRODUCE.md} maps each figure to its job. \textbf{AI use}: AI assistants (Claude) were
 used throughout for code, experiment orchestration, analysis and drafting; all results come from the
 committed code run on SciTech, and the authors are responsible for all content.
 

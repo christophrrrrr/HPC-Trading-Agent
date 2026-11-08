@@ -682,3 +682,16 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   contributions and AI-use statement added to the conclusions (none before; the proposal had one);
   tag v1.0 moved to HEAD so the cited tag is the submitted state. Not acted on: two nodes = one node
   (QoS cap, already explained), standalone GPU engines (stated in the matrix).
+
+### 2026-11-08 — Professor's answer on the QoS raise: no; wording fixed instead            [type: decision]
+- Asked (hpca38) for a temporary raise to 128 CPUs so the two-node runs could compare 1 x 32 with
+  2 x 32 cores. Answer: he cannot change the student QoS himself; use the results we have, the
+  1 x 32 vs 2 x 16 comparison is useful for the cost of distributing fixed work across nodes but
+  does not establish the speedup from a second set of 32 cores; state the restriction as a limitation
+  and describe the experiment we would have run.
+- Done: Sec. 5 MPI paragraph now says "16+16, the same 32-core budget ... splitting fixed work over
+  Ethernet costs nothing, but this is not the speedup from a second set of 32 cores"; Limitations names
+  the QoS (32 cores per user, could not be raised), the 16+16 split and the unrun 1 x 32 vs 2 x 32 sweep
+  and CSCV; the P5 pivot line carries the QoS cap. Slide 4 MPI stat reads "split 16+16 over two nodes as
+  fast as 32 on one". Body kept at 7 pages (MPI figures 0.70 -> 0.66 linewidth, three micro-trims in
+  Sec. 9 / 10 / pivots). Report cites tag v1.3; submission PDF regenerated (14 pages).

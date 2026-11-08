@@ -59,7 +59,7 @@
 **Exit:** a defensible scientific result: how overfit naive selection is vs ensembles.
 
 ## Phase 6 — Communicate (last ~10 days, started early)
-- [x] `REPRODUCE.md` tested from a clean clone on the cluster (25576–25578); release tag `v1.2` (v1.0, v1.1 = earlier states) [G11–G13]
+- [x] `REPRODUCE.md` tested from a clean clone on the cluster (25576–25578); release tag `v1.3` (v1.0--v1.2 = earlier states) [G11–G13]
 - [x] LaTeX report (7 pp) with the technology matrix [A6]
 - [x] EuroHPC scale-up plan for MN5 GPP/ACC (node-hours derived from measured scaling) [A7]
 - [x] 5 slides [A8]; final PDF `docs/submission/Group06_Part2_Final_Report.pdf` [A9]

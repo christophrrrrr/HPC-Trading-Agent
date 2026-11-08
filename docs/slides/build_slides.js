@@ -199,7 +199,7 @@ s.addChart(pres.charts.LINE, [
   valAxisMajorUnit: 8,
   valGridLine: { color: K.lt2, size: 0.75 }, catGridLine: { style: "none" }, objectName: "Strong scaling chart" });
 stat(s, "29×", "on 32 cores, 91–92% efficiency; static scheduling stalls at 14× (load imbalance)", 6.5, 1.15, 3.0, "OMP");
-stat(s, "27×", "distributed CSCV with MPI: 134 s → 5 s; the sweep on two nodes as fast as on one", 6.5, 2.45, 3.0, "MPI");
+stat(s, "27×", "distributed CSCV with MPI: 134 s → 5 s; the sweep split 16+16 over two nodes as fast as 32 on one", 6.5, 2.45, 3.0, "MPI");
 stat(s, "0.08 s", "whole sweep on one GPU incl. transfers: 24× the 32-core CPU, same PBO", 6.5, 3.75, 3.0, "GPU");
 s.addNotes("Strong scaling on both nodes: 29 times on 32 cores with dynamic scheduling. The red line is the default " +
   "static schedule: strategies differ 26 times in cost, so some threads get all the expensive ones. MPI matches " +
