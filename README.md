@@ -19,9 +19,9 @@ Nicolás González Erales, Christoph Rintz.
 
 | | |
 |---|---|
-| Sweep: 918 variants × 1,000 assets × 5,040 bars (4.6·10⁹ bar updates) | 242.5 s serial → 8.3 s on 32 cores (29×, OpenMP) → 1.86 s with the O(1) kernel (130×) → **0.077 s on one GPU** (CUDA float32, incl. transfers) |
+| Sweep: 918 variants × 1,000 assets × 5,040 bars (4.6·10⁹ bar updates) | 242.5 s serial → 8.3 s on 32 cores (29×, OpenMP; 4.5 s = 55× on 64 cores under a one-day limit) → 1.86 s with the O(1) kernel (130×) → **0.077 s on one GPU** (CUDA float32, incl. transfers) |
 | Distributed CSCV, 918k strategies × 12,870 splits | 134 s → **4.96 s** on 32 cores (MPI × OpenMP, custom `Allreduce`); 184,756 splits in 52 s |
-| Two nodes (Ethernet) | as fast as one node with dynamic distribution; ob1/TCP instead of UCX: 23 MB/s → 1.17 GB/s |
+| Two nodes (Ethernet) | 16+16 cores as fast as 32 on one node with dynamic distribution; 32+32 cores (one-day 128-CPU limit) as fast as 64 on one node: sweep 4.35 vs 4.4–4.6 s, CSCV 3.05 vs 3.3 s (Fig. A8); ob1/TCP instead of UCX: 23 MB/s → 1.17 GB/s |
 | US stocks 2000–2026 (survivorship-free: point-in-time top 500 of NYSE+NASDAQ incl. 16k delisted names), best stock × strategy picked in-sample | **PBO 0.46**, 0.12–0.17 when thinly sampled stocks are excluded; best backtest Sharpe 1.43 in-sample → 0.20 out of sample |
 | Data-snooping tests over all 918 variants | White's Reality Check / Hansen's SPA: the strategies beat cash, none beats buy-and-hold of the universe (stocks p = 1.0, crypto p = 0.37); the Deflated Sharpe Ratio ranges 0.25–0.99 depending on the number of effective trials |
 | Walk-forward agents | selecting on backtests loses significantly to equal weight (stocks: −0.51 Sharpe, p = 0.011); equal weight and Hedge are indistinguishable from buy-and-hold; on the real crypto top-10 (buy-and-hold −47%) Hedge is the only agent above buy-and-hold (Sharpe 0.60 vs 0.34) |

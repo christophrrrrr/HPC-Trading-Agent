@@ -695,3 +695,20 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   and CSCV; the P5 pivot line carries the QoS cap. Slide 4 MPI stat reads "split 16+16 over two nodes as
   fast as 32 on one". Body kept at 7 pages (MPI figures 0.70 -> 0.66 linewidth, three micro-trims in
   Sec. 9 / 10 / pivots). Report cites tag v1.3; submission PDF regenerated (14 pages).
+
+### 2026-11-16 — 64 cores and 32+32 over two nodes, under a one-day 128-CPU limit            [type: experiment]
+- The cluster admin (Francisco) raised hpca38 to 128 CPUs (64 physical cores) until 17 Nov 08:00 after
+  the professor forwarded the request. Same binaries (Oct 29), inputs and settings as the earlier runs.
+- Jobs: 30901 two nodes 32+32 (2x32, 4x16, 8x8, 64x1; dynamic and block); 30902 julia 64 cores
+  (1x64, 2x32, 4x16, 64x1); 30922 haskell 64 cores (first attempt 30903 sat on "Priority": haskell had
+  102 GB free and the script asks 1 GB per CPU = 128 GB, so resubmitted with --mem-per-cpu=384M);
+  30904 OpenMP ladder on julia 1..64 cores + 128 SMT threads with the serial engine (37 min).
+- Results (naive kernel, medians of 3): julia 29.0x at 32 cores (91%), 55.0x at 64 (86%), 74.9x at 128
+  SMT threads (58%). Sweep / CSCV with one rank per node: 1x32 julia 8.83 / 6.48 s, haskell 7.86 / 5.35,
+  2x16 two nodes 7.95 / 5.83; 1x64 julia 4.59 / 3.35, haskell 4.41 / 3.28, 2x32 two nodes 4.35 / 3.05
+  (0.13 s in collectives). So the second node adds its cores at no network cost for this phase; the
+  earlier "two nodes = one node" result was the cost of distribution at fixed work, this is the gain.
+  Other rank layouts within 3%. Hash and PBO identical in every run.
+- Written into Sec. 5 (one sentence each in the OpenMP and MPI paragraphs), Limitations (the cap was
+  lifted for one day only, all other results stay within 32 cores), Fig. A8 (`tools/plot_node64.py`),
+  REPRODUCE Sec. 3b, README, slide 4 stats and notes. Body still 7 pages. Tag v1.4.

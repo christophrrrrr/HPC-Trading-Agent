@@ -1,0 +1,11 @@
+24 MPI runs; median over repetitions; speedups vs the 1 rank x 1 thread run
+  RxT   nodes     dist  batch    net rb  n   sweep_s  spread  r-imb   cscv_s  comm_s  S_sweep  S_cscv     pbo
+ 64x1       2    block     64  tcp20  1  3    10.020    0.1%  2.533    2.600   0.505      nan     nan  0.2534
+  8x8       2    block     64  tcp20  1  3     5.932    7.7%  1.490    2.689   0.273      nan     nan  0.2534
+  4x16      2    block     64  tcp20  1  3     5.376    0.6%  1.300    2.744   0.143      nan     nan  0.2534
+  2x32      2    block     64  tcp20  1  3     4.319    4.1%  1.001    2.920   0.123      nan     nan  0.2534
+ 64x1       2  dynamic     64  tcp20  1  3     4.393    2.8%  1.064    2.662   0.535      nan     nan  0.2534
+  8x8       2  dynamic     64  tcp20  1  3     4.340    1.8%  1.030    2.717   0.236      nan     nan  0.2534
+  4x16      2  dynamic     64  tcp20  1  3     4.264    1.7%  1.014    2.783   0.122      nan     nan  0.2534
+  2x32      2  dynamic     64  tcp20  1  3     4.351    2.7%  1.008    3.052   0.130      nan     nan  0.2534
+results hash and PBO identical across all runs

@@ -24,7 +24,7 @@
 \large Parallel strategy sweeps and Probability-of-Backtest-Overfitting at scale}
 \author{Group 06 --- Hernán Chacón Villaverde, Jad El Aawar, Adrià Fijo Garriga,\\
 Alex Antonio Garcia Perdriau, Nicolás González Erales, Christoph Rintz\\[2pt]
-\small Repository: \url{https://github.com/christophrrrrr/HPC-Trading-Agent} (tag \texttt{v1.3})}
+\small Repository: \url{https://github.com/christophrrrrr/HPC-Trading-Agent} (tag \texttt{v1.4})}
 \date{\today}
 
 \begin{document}
@@ -159,7 +159,8 @@ core). Right: weak scaling, 28 variants per thread.}
 \end{figure}
 \paragraph{Thread scaling (Fig.~\ref{fig:strong}).} With dynamic scheduling the sweep reaches
 \textbf{29.1\x\ (julia) and 29.5\x\ (haskell) on 32 cores} (91--92\% efficiency) and 39.7\x\ / 44.3\x\
-with SMT (1.24 / 1.39 per physical core). The Karp--Flatt serial fraction stays between 0.2\% and 0.5\%
+with SMT (1.24 / 1.39 per physical core); under a one-day 128-CPU limit julia reaches \textbf{55.0\x\ on 64
+cores} (86\%) and 74.9\x\ with SMT (Fig.~\ref{fig:node64}). The Karp--Flatt serial fraction stays between 0.2\% and 0.5\%
 from 4 to 32 threads instead of growing, so there is no rising parallel overhead: the loss behaves like
 a fixed serial fraction of about 0.3\%, consistent with Amdahl's law. The default static schedule reaches
 only 13.7\x: its curve is a pure load-imbalance curve (slowest/mean thread time grows from 1.02 to
@@ -176,8 +177,9 @@ Bottom: two nodes (16+16 cores): work distribution and network transport.}
 \paragraph{MPI (Fig.~\ref{fig:mpi}).} Relative to one rank and one thread in the same job, the sweep
 reaches 29--30\x\ for every ranks\,\x\,threads split: for this compute-bound phase MPI and OpenMP are
 equivalent inside a node. Across two nodes (16+16, the same 32-core budget) the dynamic distribution is as fast
-as 32 cores of one node (7.95\,s): splitting fixed work over Ethernet costs nothing, but this is not the speedup
-from a second set of 32 cores (Limitations); a block distribution is 2.4\x\ slower at 32 ranks (rank imbalance 2.48). The distributed
+as 32 cores of one node (7.95\,s); with 32+32 cores the sweep takes 4.35\,s and the CSCV 3.05\,s, the same as 64
+cores of one node (4.4--4.6 / 3.3\,s, Fig.~\ref{fig:node64}): the second node adds its cores at no network cost.
+A block distribution is 2.4\x\ slower at 32 ranks (rank imbalance 2.48). The distributed
 CSCV over 918k strategies drops from 134\,s to \textbf{4.96\,s (27\x, haskell; 25.5\x\ on julia)};
 pure OpenMP inside the node takes 5.35\,s, so the hybrid version gains 7\%, and rebalancing by count
 saves 9.5--12\% at 16--32 ranks. The batch size trades communication against memory (two nodes, 4\x8): $B=1$ costs
@@ -384,10 +386,9 @@ gain came from the algorithm (O(1) windows), not from more cores; one GPU adds 2
 only in the CSCV, the final bottleneck. The compute goes into the statistics that test the selection, not
 into the backtests. \textbf{Lessons}: measure the network before blaming it; two phases need two
 decompositions; fix the summation order for bit-reproducibility.
-\textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid; the QoS (32 cores per user) could not
-be raised, so two nodes meant 16+16 and the planned $1\times32$ vs $2\times32$ sweep and CSCV, the gain from a
-second node, remain unrun. \textbf{Reproducibility}: tag
-\texttt{v1.3}; \texttt{REPRODUCE.md} maps each figure to its job. \textbf{AI use}: AI assistants (Claude) were
+\textbf{Limitations}: two shared nodes, Ethernet, no hardware counters, one grid; the QoS (32 cores per user) was lifted to 64 for one day only (Fig.~\ref{fig:node64}), so every other
+result stays within 32 cores. \textbf{Reproducibility}: tag
+\texttt{v1.4}; \texttt{REPRODUCE.md} maps each figure to its job. \textbf{AI use}: AI assistants (Claude) were
 used throughout for code, experiment orchestration, analysis and drafting; all results come from the
 committed code run on SciTech, and the authors are responsible for all content.
 
@@ -550,6 +551,20 @@ families: stocks $-0.27$ / $-0.48$ / $+0.15$ ($p=0.24$ / $0.08$ / $0.23$); crypt
 $+0.24$ ($p=0.07$ / $0.08$ / $0.55$), identical to the single best family. Minus buy-and-hold: none positive
 at $p<0.1$. Paired 6-month block bootstrap, 10,000 draws; one split instead of a CSCV, hence item (e) of the plan.}
 \label{fig:cond}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.96\linewidth]{node64.pdf}
+\caption{Runs under a temporary 128-CPU (64-core) limit granted for 16 Nov 2026 (jobs 30901, 30902, 30904,
+30922; \texttt{tools/plot\_node64.py}): the experiment the QoS cap had excluded. Left: OpenMP strong scaling on
+julia from 1 to 64 cores (naive kernel, dynamic,1; baseline: the serial engine of the same job): 29.0\x\ at 32,
+55.0\x\ at 64 (86\%), 74.9\x\ with 128 SMT threads. Right: sweep and CSCV time with one rank per node and all
+cores as threads (dynamic distribution, TCP transport, rebalance on, $B=64$): 32 cores on one node vs 16+16 on
+two, and 64 cores on one node vs 32+32 on two. Two nodes with 32+32 cores (4.35 / 3.05\,s) match 64 cores of
+one node (4.41--4.59 / 3.28--3.35\,s); the CSCV spends 0.13\,s in collectives. Results hash and PBO are
+identical across all runs; other rank layouts (4\x16, 8\x8, 64\x1) are within 3\%.}
+\label{fig:node64}
 \end{figure}
 
 \clearpage

@@ -74,6 +74,28 @@ python tools/plot_mpi.py --hybrid results/scaling/mpi_1node_rb/julia_25500 resul
   --batch results/scaling/mpi_cscv_batch/haskell_25494 results/scaling/mpi_cscv_batch/julia_25495 --out docs/figures
 ```
 
+## 3b. 64 cores and two nodes with 32+32 (Fig. A8)
+
+Run on 16 Nov 2026 under a temporary 128-CPU limit for hpca38 (64 physical cores; granted for one day by
+the cluster admin). Same binaries, inputs and settings as Secs. 2 and 3.
+
+```bash
+TAG=2node32 CONFIGS="2x32 4x16 8x8 64x1" DISTS="dynamic block" \
+  sbatch --export=ALL -N 2 -w julia,haskell --ntasks=64 --ntasks-per-node=32 --time=01:00:00 slurm/mpi_scaling.sbatch   # 30901
+TAG=1node64 CONFIGS="1x64 2x32 4x16 64x1" \
+  sbatch --export=ALL -N 1 -w julia --ntasks=64 --ntasks-per-node=64 --time=01:00:00 slurm/mpi_scaling.sbatch           # 30902
+TAG=1node64 CONFIGS="1x64 2x32 4x16 64x1" \
+  sbatch --export=ALL -N 1 -w haskell --ntasks=64 --ntasks-per-node=64 --mem-per-cpu=384M --time=01:00:00 \
+  slurm/mpi_scaling.sbatch                                                  # 30922 (384M: haskell had 102 GB free)
+TAG=strong64 THREADS="1 2 4 8 16 32 64 128" SCHEDULES="dynamic,1" SERIAL=1 \
+  sbatch --export=ALL -w julia --cpus-per-task=128 --time=02:00:00 slurm/omp_scaling.sbatch                             # 30904
+python tools/plot_node64.py --strong64 results/scaling/omp_strong64/julia_30904 \
+  --one32 results/scaling/mpi_1node_rb/julia_25500 results/scaling/mpi_1node_rb/haskell_25499 \
+  --two16 results/scaling/mpi_2node/haskell_25501 \
+  --one64 results/scaling/mpi_1node64/julia_30902 results/scaling/mpi_1node64/haskell_30922 \
+  --two32 results/scaling/mpi_2node32/haskell_30901 --out docs/figures
+```
+
 ## 4. Optimizations and bottleneck (Figs. 4 and 5, Table 3)
 
 ```bash
