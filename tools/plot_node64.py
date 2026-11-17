@@ -114,7 +114,7 @@ def main() -> None:
     ap.add_argument("--two32", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=Path("docs/figures"))
     a = ap.parse_args()
-    fig, axes = plt.subplots(1, 2, figsize=(8.2, 2.9), gridspec_kw=dict(width_ratios=[1, 1.35]))
+    fig, axes = plt.subplots(1, 2, figsize=(8.2, 2.9), gridspec_kw=dict(width_ratios=[1, 1.35], wspace=0.42))
     s = strong_panel(axes[0], a.strong64)
     n = node_panel(axes[1], a.one32, a.two16, a.one64, a.two32)
     a.out.mkdir(parents=True, exist_ok=True)

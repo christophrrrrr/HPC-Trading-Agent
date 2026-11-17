@@ -712,3 +712,14 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Written into Sec. 5 (one sentence each in the OpenMP and MPI paragraphs), Limitations (the cap was
   lifted for one day only, all other results stay within 32 cores), Fig. A8 (`tools/plot_node64.py`),
   REPRODUCE Sec. 3b, README, slide 4 stats and notes. Body still 7 pages. Tag v1.4.
+
+### 2026-11-17 — Progress presentation for 24 Nov            [type: deliverable]
+- The professor's announcement: 24 Nov is a 10-minute progress review with a fixed outline (problem,
+  workload, why HPC; planned solution and technologies; what ran on SciTech incl. Slurm evidence;
+  measurements and what is missing; problems, division of work, plan). Final deadline moved to 15 Dec,
+  with a recorded ~10-minute group video that must state each member's contribution.
+- `docs/slides/build_progress.js` -> `Group06_Progress_Presentation.pptx` (+ PDF): 13 slides in that order,
+  speaker notes on every slide. The contribution table is a placeholder for the group to fill in.
+  The 5-minute deck stays as it was.
+- Fig. A8: wider gap between the panels (the 74.9x label touched the right panel's axis label); report
+  and submission PDF rebuilt, still 14 pages.
