@@ -723,3 +723,7 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   The 5-minute deck stays as it was.
 - Fig. A8: wider gap between the panels (the 74.9x label touched the right panel's axis label); report
   and submission PDF rebuilt, still 14 pages.
+- Same day, after feedback from Christoph: retitled "Is the Best Trading Strategy Just Luck?" with a subtitle that
+  says what we do; a new slide 2 explains trading rules, backtests and the Sharpe ratio before the statistics
+  (best US-stock backtest 1.43 -> 0.20); CSCV/PBO gets its own slide in plain words. Style simplified: all slides
+  white, one accent colour, no badges, card headings or captions; tables and inline bold instead. 14 slides.
