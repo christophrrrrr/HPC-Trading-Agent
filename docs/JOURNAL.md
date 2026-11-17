@@ -727,3 +727,11 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   says what we do; a new slide 2 explains trading rules, backtests and the Sharpe ratio before the statistics
   (best US-stock backtest 1.43 -> 0.20); CSCV/PBO gets its own slide in plain words. Style simplified: all slides
   white, one accent colour, no badges, card headings or captions; tables and inline bold instead. 14 slides.
+- Visual version: text moved into the speaker notes; every slide now carries a figure or diagram (16 slides).
+  New figures from `tools/plot_slides.py`: a real trading rule on JPM 2018-2021 (50/200-day cross, Sharpe 0.34 vs
+  0.54 for buy-and-hold) and 918 zero-edge random strategies (best in-sample Sharpe 1.73, afterwards -0.18). New
+  native diagrams: CSCV block splits -> rank -> PBO; data timeline and workload products; the two decompositions
+  (dynamic queue of rules to threads; equal CSCV shares -> Allreduce); the two nodes with ranks, threads, GPUs and
+  the Ethernet link; symptom -> fix pairs; plan as a Gantt chart; SciTech vs MareNostrum 5 cores to scale. The
+  correctness evidence is a table of the 16 Nov runs: 48 runs over 3 jobs and 2 nodes, one results hash
+  (the October jobs share another hash: their regenerated input file has a different checksum).
