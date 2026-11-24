@@ -735,3 +735,6 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   the Ethernet link; symptom -> fix pairs; plan as a Gantt chart; SciTech vs MareNostrum 5 cores to scale. The
   correctness evidence is a table of the 16 Nov runs: 48 runs over 3 jobs and 2 nodes, one results hash
   (the October jobs share another hash: their regenerated input file has a different checksum).
+- Slide 15: the contribution table is replaced by how the group worked: all six members worked on the whole
+  project (ideas, design and results discussed together), with every build and Slurm job run from one SciTech
+  account and one repository for organisation; speaker notes updated to match. Deck and PDF rebuilt.

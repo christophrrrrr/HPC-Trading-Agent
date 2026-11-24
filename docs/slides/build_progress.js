@@ -452,12 +452,24 @@ s.addNotes("What went wrong, all dated in our journal, and what we changed. MPI'
 
 // ---------------------------------------------------------------- 15. division of work and plan
 slide("Division of work, and the plan to 15 December");
-const TODO = { text: "[to fill in]", options: { color: RED, italic: true } };
-s.addTable([
-  [HEAD("Member"), HEAD("Main contribution")],
-  ["Hernán Chacón Villaverde", TODO], ["Jad El Aawar", TODO], ["Adrià Fijo Garriga", TODO],
-  ["Alex Antonio Garcia Perdriau", TODO], ["Nicolás González Erales", TODO], ["Christoph Rintz", TODO],
-], { x: 0.5, y: 1.2, w: 4.2, colW: [2.0, 2.2], fontSize: 11, rowH: 0.55, ...TABLE, objectName: "Contribution table" });
+// how we worked: everyone on everything, one shared account and repository for the jobs
+text("All of us worked on the whole project", 0.5, 1.2, 4.3, 0.35, { fontSize: 13, bold: true });
+const team = ["Hernán Chacón Villaverde", "Jad El Aawar", "Adrià Fijo Garriga", "Alex Antonio Garcia Perdriau",
+  "Nicolás González Erales", "Christoph Rintz"];
+const hubY = 2.95, hubX = 3.05;
+team.forEach((n, i) => {
+  const y = 1.7 + i * 0.44;
+  rect(0.5, y, 2.25, 0.34, LIGHT);
+  text(n, 0.58, y, 2.15, 0.34, { fontSize: 10 });
+  arrow(2.75, y + 0.17, hubX - 2.75, hubY - (y + 0.17), GRAY, 1);
+});
+rect(hubX, hubY - 0.55, 1.65, 1.1, TEAL);
+text([{ text: "one SciTech account", options: { bold: true, breakLine: true } },
+  { text: "one Git repository", options: { bold: true, breakLine: true } },
+  { text: "every build and job", options: { fontSize: 9.5 } }], hubX + 0.08, hubY - 0.55, 1.5, 1.1,
+{ fontSize: 11, color: WHITE, align: "center" });
+text("Ideas, design and every result discussed together in group meetings; all jobs ran from one account " +
+  "so every result traces to one set of job logs.", 0.5, 4.4, 4.25, 0.55, { fontSize: 10, color: GRAY, valign: "top" });
 const d0 = 5.0 + 1.55, dw = 9.45 - d0, day = (d) => d0 + (d / 21) * dw; // d = days after 24 Nov
 rect(5.0, 1.2, 4.45, 0.5, TEAL);
 text("done: engine, 4 parallel versions, all experiments incl. 64 cores, report draft", 5.08, 1.2, 4.3, 0.5,
@@ -480,7 +492,10 @@ gantt.forEach(([l, a, b, c], i) => {
     objectName: id("milestone") });
   text(l, day(d) - 0.7, 4.45, 1.4, 0.25, { fontSize: 9, color: GRAY, align: "center" });
 });
-s.addNotes("Division of work: [each member says in one sentence what they owned]. Status, top right: the engine " +
+s.addNotes("Division of work: we did not split the project into separate pieces. All six of us worked on " +
+  "the whole of it: we met, talked through the question, the methods and every result, and everyone brought " +
+  "ideas. For organisation, all the code lives in one Git repository and every build and Slurm job ran from one " +
+  "SciTech account, so there is one set of job logs and every figure traces to one job. Status, top right: the engine " +
   "and all four parallel versions work, all planned experiments ran, including the 64-core runs this month, and " +
   "the report draft exists. The plan to the 15 December deadline: fold in today's feedback this week; record the " +
   "ten-minute final video in early December; then a final check that every submitted file opens, and make the " +
