@@ -751,3 +751,13 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   rebuilt.
 - Professor's suggestion at the progress review: ask for more cores. Requested by email: a one-day raise to
   256 CPUs (128 cores) for 1-128-core scaling, STREAM at 32-128 cores and two/three-node runs.
+
+### 2026-12-03 — Final presentation for the video            [type: deliverable]
+- `docs/slides/build_final.js` -> `Group06_Final_Video_Presentation.pptx/.pdf`: 17 slides built from the progress
+  deck (same style and figures; slide 7 "the two SciTech nodes we used"), plus "What we found" (walk-forward Sharpe
+  ratios of best / equal weight / Hedge / buy-and-hold on stocks and crypto; PBO 0.46; no rule beats buy-and-hold
+  in mean return; survivorship -47% -> +3,142%) and "Who did what" (placeholders until each member sends their lines).
+- Speaker notes are the video script: about 1,200 words (~9.5 min), six parts of 1:30-1:50, each opening with the
+  speaker's name and contribution, as the brief asks. The old 5-minute final deck (build_slides.js) is kept.
+- PDF converted with an en-US LibreOffice profile: the system locale printed chart decimals as "0,72".
+- Open: contribution lines, speaker assignment; if the 128-core raise is granted, slides 9, 10, 14 and their notes.
