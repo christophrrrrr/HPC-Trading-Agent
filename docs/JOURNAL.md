@@ -738,3 +738,16 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Slide 15: the contribution table is replaced by how the group worked: all six members worked on the whole
   project (ideas, design and results discussed together), with every build and Slurm job run from one SciTech
   account and one repository for organisation; speaker notes updated to match. Deck and PDF rebuilt.
+
+### 2026-12-03 — Report proofread, first fixes            [type: deliverable]
+- Sec. 9: conditional selection "never beats equal weight" was stronger than Fig. A7 shows (crypto +0.81 vs
+  equal weight, p = 0.07); now "never significantly beats equal weight (p >= 0.07) or buy-and-hold".
+- Abstract: Hedge "matches or beats buy-and-hold on both markets, though not significantly" (stocks: 0.54-0.70
+  across configurations vs 0.65); 55x on 64 cores added next to 29x on 32.
+- A third compute node, fortran (2 GPUs, 756 GB), is in Slurm now (`sinfo`, 24 Nov); it was not there when we
+  characterised the cluster on 28 Oct, and none of our jobs ran on it. Hardware caption says so.
+- Accounting rerun (`tools/slurm_accounting.sh`): 95 jobs, 594 allocated core-hours (was 80 / 422 before the
+  16 Nov runs). Report cites tag v1.5, to be created at submission. Body 7 pages, 14 in total; submission PDF
+  rebuilt.
+- Professor's suggestion at the progress review: ask for more cores. Requested by email: a one-day raise to
+  256 CPUs (128 cores) for 1-128-core scaling, STREAM at 32-128 cores and two/three-node runs.

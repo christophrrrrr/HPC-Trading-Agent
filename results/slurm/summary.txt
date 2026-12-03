@@ -70,17 +70,32 @@
  25578 repro-check      julia            32       20s     76%    0.00GB COMPLETED
  25613 sensitivity      julia            64      196s     47%    0.60GB COMPLETED
  25688 gpu-nsys         haskell           8       49s      2%    0.05GB COMPLETED
+ 25690 cachegrind       julia             4       11s     20%    0.00GB FAILED
 25691_1 omp-scaling      julia            64      796s      3%    0.38GB COMPLETED
 25691_2 omp-scaling      julia            64      805s      3%    0.38GB COMPLETED
 25691_3 omp-scaling      julia            64      785s      3%    0.38GB COMPLETED
  25694 real-data        julia            64     2160s      2%    0.74GB COMPLETED
  25695 real-data        julia            64      515s      4%    2.70GB COMPLETED
+ 25702 cachegrind       julia             4       16s     26%    0.00GB FAILED
  25707 sensitivity      julia            64      221s     45%    0.67GB COMPLETED
+ 25708 cachegrind       julia             4        1s      5%    0.00GB FAILED
  25712 cachegrind       julia             4      219s     23%    0.27GB COMPLETED
+ 25713 cachegrind       julia             4        7s     19%    0.00GB CANCELLED by 1000175
+ 25714 cachegrind       julia             4        7s     19%    0.00GB CANCELLED by 1000175
  25715 cachegrind       julia             4      181s     25%    0.25GB COMPLETED
  25716 cachegrind       julia             4      178s     25%    0.24GB COMPLETED
+ 25773 real-data        julia            64      487s      4%    2.86GB FAILED
+ 25775 real-data        julia            64        3s      1%    0.00GB FAILED
+ 25776 real-data        julia            64      503s      4%    2.87GB COMPLETED
+ 25819 real-data        julia            64     2877s      2%    2.06GB COMPLETED
+ 25820 sensitivity      julia            64      298s     45%    1.07GB COMPLETED
+ 25821 sensitivity      julia            64      134s     52%    0.60GB COMPLETED
+ 30901 mpi-scaling      haskell,julia   128      238s     39%    0.03GB COMPLETED
+ 30902 mpi-scaling      julia           128      114s     41%    0.03GB COMPLETED
+ 30904 omp-scaling      julia           128     2231s      3%    0.38GB COMPLETED
+ 30922 mpi-scaling      haskell         128      115s     39%    0.02GB COMPLETED
 
-80 jobs, 421.7 allocated core-hours (hardware threads), peak RSS 2.7 GB
+95 jobs, 594.2 allocated core-hours (hardware threads), peak RSS 2.9 GB
 Caveats: MaxRSS is sampled every 30 s (JobAcctGatherFrequency=30), so steps shorter than that report
 their start-up size; cpu-eff = TotalCPU / (elapsed x allocated CPUs) counts hardware threads and the
 serial phases of benchmark jobs; GPU usage is not accounted on this cluster.
