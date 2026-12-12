@@ -1,0 +1,57 @@
+=== job 44904 (omp-scaling) on haskell at 2026-12-11T23:56:45Z
+git: e12fdbd083e3eb100389bea6a651e9691a77eed6 dirty=0
+slurm: nodes=haskell ntasks=1 cpus/task=256 mem/node=49152
+cpu: AMD EPYC 9755 128-Core Processor  allowed=256
+CPUAlloc=274 CPULoad=29.80 AllocMem=299008 FreeMem=44135 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+Cpus_allowed_list:	0-1,7-78,83-136,256-257,263-334,339-392
+allocated: 256 HW threads, sockets:     238 0      18 1 
+wrote /tmp/hpcta_44904/data.h5: T=5040 A=1000 (0.75s)
+wrote /tmp/hpcta_44904/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
+1109530ecb719c959c811075d76f7d079fd9fcda3742fce1c42108781a0a0ece  /tmp/hpcta_44904/data.h5
+748ac750e5e5132c6b51b10cea59bc22b308a7b9bef1a891b30d60ecce6fa1d7  /tmp/hpcta_44904/variants.h5
+(not written): engine=serial threads=1 schedule=serial V=918 A=1000 T=5040 total=232.666s compute=232.585s imbalance=1.000 bar-updates/s=1.989e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=1 schedule=dynamic,1 V=918 A=1000 T=5040 total=236.137s compute=236.059s imbalance=1.000 bar-updates/s=1.959e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=2 schedule=dynamic,1 V=918 A=1000 T=5040 total=117.327s compute=117.249s imbalance=1.002 bar-updates/s=3.943e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=4 schedule=dynamic,1 V=918 A=1000 T=5040 total=59.511s compute=59.433s imbalance=1.003 bar-updates/s=7.775e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=8 schedule=dynamic,1 V=918 A=1000 T=5040 total=29.971s compute=29.891s imbalance=1.007 bar-updates/s=1.544e+08 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=16 schedule=dynamic,1 V=918 A=1000 T=5040 total=15.359s compute=15.280s imbalance=1.013 bar-updates/s=3.012e+08 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=1000 T=5040 total=8.077s compute=7.998s imbalance=1.017 bar-updates/s=5.728e+08 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=64 schedule=dynamic,1 V=918 A=1000 T=5040 total=4.304s compute=4.224s imbalance=1.070 bar-updates/s=1.075e+09 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=128 schedule=dynamic,1 V=918 A=1000 T=5040 total=2.498s compute=2.421s imbalance=1.114 bar-updates/s=1.852e+09 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=256 schedule=dynamic,1 V=918 A=1000 T=5040 total=1.904s compute=1.824s imbalance=1.217 bar-updates/s=2.430e+09 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=serial threads=1 schedule=serial V=918 A=1000 T=5040 total=233.961s compute=233.878s imbalance=1.000 bar-updates/s=1.978e+07 hash=f6ce32ca6fe1f43e write=0.04s
+(not written): engine=omp threads=1 schedule=dynamic,1 V=918 A=1000 T=5040 total=233.132s compute=233.054s imbalance=1.000 bar-updates/s=1.985e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=2 schedule=dynamic,1 V=918 A=1000 T=5040 total=117.692s compute=117.614s imbalance=1.000 bar-updates/s=3.931e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=4 schedule=dynamic,1 V=918 A=1000 T=5040 total=59.075s compute=58.997s imbalance=1.002 bar-updates/s=7.832e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=8 schedule=dynamic,1 V=918 A=1000 T=5040 total=29.733s compute=29.655s imbalance=1.008 bar-updates/s=1.556e+08 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=16 schedule=dynamic,1 V=918 A=1000 T=5040 total=15.378s compute=15.300s imbalance=1.011 bar-updates/s=3.009e+08 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=1000 T=5040 total=8.092s compute=8.014s imbalance=1.022 bar-updates/s=5.718e+08 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=64 schedule=dynamic,1 V=918 A=1000 T=5040 total=4.386s compute=4.308s imbalance=1.074 bar-updates/s=1.055e+09 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=128 schedule=dynamic,1 V=918 A=1000 T=5040 total=2.435s compute=2.355s imbalance=1.100 bar-updates/s=1.900e+09 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=256 schedule=dynamic,1 V=918 A=1000 T=5040 total=1.905s compute=1.826s imbalance=1.230 bar-updates/s=2.429e+09 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=serial threads=1 schedule=serial V=918 A=1000 T=5040 total=232.287s compute=232.205s imbalance=1.000 bar-updates/s=1.992e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=1 schedule=dynamic,1 V=918 A=1000 T=5040 total=236.432s compute=236.354s imbalance=1.000 bar-updates/s=1.957e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=2 schedule=dynamic,1 V=918 A=1000 T=5040 total=116.998s compute=116.920s imbalance=1.000 bar-updates/s=3.955e+07 hash=f6ce32ca6fe1f43e write=0.07s
+(not written): engine=omp threads=4 schedule=dynamic,1 V=918 A=1000 T=5040 total=59.204s compute=59.126s imbalance=1.003 bar-updates/s=7.815e+07 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=8 schedule=dynamic,1 V=918 A=1000 T=5040 total=29.505s compute=29.425s imbalance=1.008 bar-updates/s=1.568e+08 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=16 schedule=dynamic,1 V=918 A=1000 T=5040 total=15.249s compute=15.169s imbalance=1.008 bar-updates/s=3.034e+08 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=32 schedule=dynamic,1 V=918 A=1000 T=5040 total=8.012s compute=7.933s imbalance=1.010 bar-updates/s=5.774e+08 hash=f6ce32ca6fe1f43e write=0.10s
+(not written): engine=omp threads=64 schedule=dynamic,1 V=918 A=1000 T=5040 total=4.322s compute=4.242s imbalance=1.058 bar-updates/s=1.071e+09 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=128 schedule=dynamic,1 V=918 A=1000 T=5040 total=2.466s compute=2.389s imbalance=1.123 bar-updates/s=1.876e+09 hash=f6ce32ca6fe1f43e write=0.00s
+(not written): engine=omp threads=256 schedule=dynamic,1 V=918 A=1000 T=5040 total=1.881s compute=1.801s imbalance=1.217 bar-updates/s=2.460e+09 hash=f6ce32ca6fe1f43e write=0.00s
+30 runs on ['haskell']; median compute time over repetitions
+    kernel engine   p    schedule     V  n  compute_s  spread%  imbal  speedup    eff  vs naive
+     naive serial   1      serial   918  3    232.585     0.7%  1.000     1.00 100.0%      1.0x
+     naive    omp   1   dynamic,1   918  3    236.059     1.4%  1.000     0.99  98.5%      1.0x
+     naive    omp   2   dynamic,1   918  3    117.249     0.6%  1.000     1.98  99.2%      2.0x
+     naive    omp   4   dynamic,1   918  3     59.126     0.7%  1.003     3.93  98.3%      3.9x
+     naive    omp   8   dynamic,1   918  3     29.655     1.6%  1.008     7.84  98.0%      7.8x
+     naive    omp  16   dynamic,1   918  3     15.280     0.9%  1.011    15.22  95.1%     15.2x
+     naive    omp  32   dynamic,1   918  3      7.998     1.0%  1.017    29.08  90.9%     29.1x
+     naive    omp  64   dynamic,1   918  3      4.242     2.0%  1.070    54.82  85.7%     54.8x
+     naive    omp 128   dynamic,1   918  3      2.389     2.7%  1.114    97.37  76.1%     97.4x
+     naive    omp 256   dynamic,1   918  3      1.824     1.4%  1.217   127.51  49.8%    127.5x
+results hash: all runs with equal V are bit-identical
+done: results/scaling/omp_strong128/haskell_44904

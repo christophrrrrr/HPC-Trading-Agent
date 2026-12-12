@@ -1,0 +1,128 @@
+=== job 44902 (mpi-scaling) on haskell at 2026-12-11T22:53:47Z
+git: e12fdbd083e3eb100389bea6a651e9691a77eed6 dirty=0
+slurm: nodes=haskell,julia ntasks=128 cpus/task=2 mem/node=
+cpu: AMD EPYC 9755 128-Core Processor  allowed=128
+CPUAlloc=158 CPULoad=2.04 AllocMem=131072 FreeMem=36197 
+modules: GCCcore/13.2.0:GCC/13.2.0:numactl/2.0.16-GCCcore-13.2.0:libxml2/2.11.5-GCCcore-13.2.0:libpciaccess/0.17-GCCcore-13.2.0:hwloc/2.9.2-GCCcore-13.2.0:OpenSSL/1.1:libevent/2.1.12-GCCcore-13.2.0:UCX/1.15.0-GCCcore-13.2.0:libfabric/1.19.0-GCCcore-13.2.0:PMIx/4.2.6-GCCcore-13.2.0:UCC/1.2.0-GCCcore-13.2.0:OpenMPI/4.1.6-GCC-13.2.0:OpenBLAS/0.3.24-GCC-13.2.0:FlexiBLAS/3.3.1-GCC-13.2.0:FFTW/3.3.10-GCC-13.2.0:gompi/2023b:FFTW.MPI/3.3.10-gompi-2023b:ScaLAPACK/2.2.0-gompi-2023b-fb:foss/2023b:Szip/2.1.1-GCCcore-13.2.0:HDF5/1.14.3-gompi-2023b:cURL/8.3.0-GCCcore-13.2.0:libarchive/3.7.2-GCCcore-13.2.0:CMake/3.27.6-GCCcore-13.2.0:gfbf/2023b:Tcl/8.6.13-GCCcore-13.2.0:SQLite/3.43.1-GCCcore-13.2.0:libffi/3.4.4-GCCcore-13.2.0:Python/3.11.5-GCCcore-13.2.0:cffi/1.15.1-GCCcore-13.2.0:cryptography/41.0.5-GCCcore-13.2.0:virtualenv/20.24.6-GCCcore-13.2.0:Python-bundle-PyPI/2023.10-GCCcore-13.2.0:pybind11/2.11.1-GCCcore-13.2.0:SciPy-bundle/2023.11-gfbf-2023b:mpi4py/3.1.5-gompi-2023b:h5py/3.11.0-foss-2023b:hypothesis/6.90.0-GCCcore-13.2.0:pytest/8.2.2-GCCcore-13.2.0:libpng/1.6.40-GCCcore-13.2.0:Brotli/1.1.0-GCCcore-13.2.0:freetype/2.13.2-GCCcore-13.2.0:expat/2.5.0-GCCcore-13.2.0:fontconfig/2.14.2-GCCcore-13.2.0:xorg-macros/1.20.0-GCCcore-13.2.0:X11/20231019-GCCcore-13.2.0:Tk/8.6.13-GCCcore-13.2.0:Tkinter/3.11.5-GCCcore-13.2.0:NASM/2.16.01-GCCcore-13.2.0:libjpeg-turbo/3.0.1-GCCcore-13.2.0:jbigkit/2.1-GCCcore-13.2.0:gzip/1.13-GCCcore-13.2.0:lz4/1.9.4-GCCcore-13.2.0:zstd/1.5.5-GCCcore-13.2.0:libdeflate/1.19-GCCcore-13.2.0:LibTIFF/4.6.0-GCCcore-13.2.0:giflib/5.2.1-GCCcore-13.2.0:libwebp/1.3.2-GCCcore-13.2.0:OpenJPEG/2.5.0-GCCcore-13.2.0:LittleCMS/2.15-GCCcore-13.2.0:Pillow/10.2.0-GCCcore-13.2.0:Qhull/2020.2-GCCcore-13.2.0:matplotlib/3.8.2-gfbf-2023b
+===
+wrote /home/hpca38/hpcta/.scratch/44902/data.h5: T=5040 A=1000 (0.86s)
+wrote /home/hpca38/hpcta/.scratch/44902/variants.h5: V=918 {'tsmom': 100, 'ma_cross': 316, 'donchian': 50, 'zscore_mr': 196, 'rsi_mr': 256}
+1109530ecb719c959c811075d76f7d079fd9fcda3742fce1c42108781a0a0ece  /home/hpca38/hpcta/.scratch/44902/data.h5
+748ac750e5e5132c6b51b10cea59bc22b308a7b9bef1a891b30d60ecce6fa1d7  /home/hpca38/hpcta/.scratch/44902/variants.h5
+haskell: Cpus_allowed_list:	0,256
+julia: Cpus_allowed_list:	14,270
+srun: Job step's --cpus-per-task value exceeds that of job (128 > 2). Job step may never run.
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_reset_if_to: haskell [0]: pmixp_coll_ring.c:737: 0x5b1bfc7213b0: collective timeout seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_log: haskell [0]: pmixp_coll.c:286: Dumping collective state
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:755: 0x5b1bfc7213b0: COLL_FENCE_RING state seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:758: my peerid: 0:haskell
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:765: neighbor id: next 1:julia, prev 1:julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0x5b1bfc721428, #0, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0x5b1bfc721460, #1, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0x5b1bfc721498, #2, in-use=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:783: 	 seq=0 contribs: loc=1/prev=0/fwd=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:787: 	 neighbor contribs [2]:
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:820: 		 done contrib: -
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:822: 		 wait contrib: julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:824: 	 status=PMIXP_COLL_RING_PROGRESS
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:827: 	 buf (offset/size): 69/16384
+srun: error: timeout waiting for task launch, started 1 of 2 tasks
+srun: StepId=44902.1 aborted before step completely launched.
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-haskell: error: *** STEP 44902.1 ON haskell CANCELLED AT 2026-12-12T00:04:59 ***
+srun: error: haskell: task 0: Killed
+srun: error: Timed out waiting for job step to complete
+STEP FAILED: r2t64_dynamic_b64_tcp20_rb1 rep 1 (exit 137)
+srun: Job step's --cpus-per-task value exceeds that of job (128 > 2). Job step may never run.
+srun: Job 44902 step creation temporarily disabled, retrying (Requested nodes are busy)
+srun: Job 44902 step creation still disabled, retrying (Requested nodes are busy)
+srun: Step created for StepId=44902.2
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_reset_if_to: haskell [0]: pmixp_coll_ring.c:737: 0x621f081fa6c0: collective timeout seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_log: haskell [0]: pmixp_coll.c:286: Dumping collective state
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:755: 0x621f081fa6c0: COLL_FENCE_RING state seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:758: my peerid: 0:haskell
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:765: neighbor id: next 1:julia, prev 1:julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0x621f081fa738, #0, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0x621f081fa770, #1, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0x621f081fa7a8, #2, in-use=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:783: 	 seq=0 contribs: loc=1/prev=0/fwd=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:787: 	 neighbor contribs [2]:
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:820: 		 done contrib: -
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:822: 		 wait contrib: julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:824: 	 status=PMIXP_COLL_RING_PROGRESS
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:827: 	 buf (offset/size): 69/16384
+srun: error: timeout waiting for task launch, started 1 of 2 tasks
+srun: StepId=44902.2 aborted before step completely launched.
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-haskell: error: *** STEP 44902.2 ON haskell CANCELLED AT 2026-12-12T00:21:44 ***
+srun: error: haskell: task 0: Killed
+srun: error: Timed out waiting for job step to complete
+STEP FAILED: r2t64_block_b64_tcp20_rb1 rep 1 (exit 137)
+srun: Job step's --cpus-per-task value exceeds that of job (64 > 2). Job step may never run.
+srun: Step created for StepId=44902.3
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_reset_if_to: haskell [0]: pmixp_coll_ring.c:737: 0xff68c01eb00: collective timeout seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_log: haskell [0]: pmixp_coll.c:286: Dumping collective state
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:755: 0xff68c01eb00: COLL_FENCE_RING state seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:758: my peerid: 0:haskell
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:765: neighbor id: next 1:julia, prev 1:julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0xff68c01eb78, #0, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0xff68c01ebb0, #1, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0xff68c01ebe8, #2, in-use=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:783: 	 seq=0 contribs: loc=1/prev=0/fwd=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:787: 	 neighbor contribs [2]:
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:820: 		 done contrib: -
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:822: 		 wait contrib: julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:824: 	 status=PMIXP_COLL_RING_PROGRESS
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:827: 	 buf (offset/size): 113/16384
+srun: error: timeout waiting for task launch, started 2 of 4 tasks
+srun: StepId=44902.3 aborted before step completely launched.
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-haskell: error: *** STEP 44902.3 ON haskell CANCELLED AT 2026-12-12T00:32:22 ***
+srun: error: haskell: tasks 0-1: Killed
+srun: error: Timed out waiting for job step to complete
+STEP FAILED: r4t32_dynamic_b64_tcp20_rb1 rep 1 (exit 137)
+srun: Job step's --cpus-per-task value exceeds that of job (64 > 2). Job step may never run.
+srun: Step created for StepId=44902.4
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_reset_if_to: haskell [0]: pmixp_coll_ring.c:737: 0x61cd3b19b790: collective timeout seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_log: haskell [0]: pmixp_coll.c:286: Dumping collective state
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:755: 0x61cd3b19b790: COLL_FENCE_RING state seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:758: my peerid: 0:haskell
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:765: neighbor id: next 1:julia, prev 1:julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0x61cd3b19b808, #0, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0x61cd3b19b840, #1, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0x61cd3b19b878, #2, in-use=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:783: 	 seq=0 contribs: loc=1/prev=0/fwd=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:787: 	 neighbor contribs [2]:
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:820: 		 done contrib: -
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:822: 		 wait contrib: julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:824: 	 status=PMIXP_COLL_RING_PROGRESS
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:827: 	 buf (offset/size): 113/16384
+mpi: ranks=4 nodes=2 threads=32 dist=block V=918 A=1000 T=5040 load=0.33s compute=3.131s rank-imbalance=1.284 cscv=asset 4.160s (comm 2.743s, 404 collectives) pbo=0.2534 hash=f6ce32ca6fe1f43e
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_reset_if_to: haskell [0]: pmixp_coll_ring.c:737: 0xcacc40e7b60: collective timeout seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_log: haskell [0]: pmixp_coll.c:286: Dumping collective state
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:755: 0xcacc40e7b60: COLL_FENCE_RING state seq=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:758: my peerid: 0:haskell
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:765: neighbor id: next 1:julia, prev 1:julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0xcacc40e7bd8, #0, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0xcacc40e7c10, #1, in-use=0
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:774: Context ptr=0xcacc40e7c48, #2, in-use=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:783: 	 seq=0 contribs: loc=1/prev=0/fwd=1
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:787: 	 neighbor contribs [2]:
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:820: 		 done contrib: -
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:822: 		 wait contrib: julia
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:824: 	 status=PMIXP_COLL_RING_PROGRESS
+slurmstepd-haskell: error:  mpi/pmix_v5: pmixp_coll_ring_log: haskell [0]: pmixp_coll_ring.c:827: 	 buf (offset/size): 202/16384
+srun: error: timeout waiting for task launch, started 4 of 8 tasks
+srun: StepId=44902.5 aborted before step completely launched.
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd-haskell: error: *** STEP 44902.5 ON haskell CANCELLED AT 2026-12-12T00:52:51 ***
+srun: error: haskell: tasks 0-3: Killed
+srun: error: Timed out waiting for job step to complete
+STEP FAILED: r8t16_dynamic_b64_tcp20_rb1 rep 1 (exit 137)
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 2). Job step may never run.
+srun: error: Unable to create step for job 44902: Job/step already completing or completed
+slurmstepd-haskell: error: *** JOB 44902 ON haskell CANCELLED AT 2026-12-12T00:53:58 DUE TO TIME LIMIT ***
+STEP FAILED: r8t16_block_b64_tcp20_rb1 rep 1 (exit 1)
+srun: error: Slurm job 44902 has expired
+srun: Check SLURM_JOB_ID environment variable. Expired or invalid job 44902

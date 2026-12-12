@@ -761,3 +761,29 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   speaker's name and contribution, as the brief asks. The old 5-minute final deck (build_slides.js) is kept.
 - PDF converted with an en-US LibreOffice profile: the system locale printed chart decimals as "0,72".
 - Open: contribution lines, speaker assignment; if the 128-core raise is granted, slides 9, 10, 14 and their notes.
+
+### 2026-12-11 — 128 cores and 64+64 over two nodes, under a one-day 256-CPU limit            [type: experiment]
+- After the progress review the professor suggested more cores; the admin (Francisco) raised hpca38 to 256 Slurm
+  CPUs (128 physical cores) for one day, GPU limit unchanged. Same binaries (Oct 29), scripts (e12fdbd on the
+  cluster), inputs (same SHA-256) and settings as the 16 Nov runs.
+- julia had only 184 CPUs free, so the one-node runs used haskell: 44903 MPI matrix at 128 cores (1x128, 2x64,
+  4x32, 128x1) and 44904 OpenMP ladder 1..128 cores + 256 SMT threads (35 min). The first two-node job (44902,
+  julia+haskell, 64+64) timed out after 1 h: srun could not launch the tasks on julia ("timeout waiting for task
+  launch", PMIx fence timeouts) and julia went to DRAIN ("Kill task failed"). Rerun as 44928 on haskell+fortran:
+  fortran has haskell's CPU (EPYC 9755) and sits on the fast subnet (vmbr0 10.205.20.32), so ob1/TCP works
+  unchanged. 44928 took 2:47 with no failed step. The partial output of 44902 is kept in results/.
+- Results (naive kernel, medians of 3). OpenMP on haskell: 29.1x at 32, 54.8x at 64, 97.4x at 128 cores (76%,
+  imbalance 1.11), 127.5x with 256 SMT threads (50%). Karp-Flatt at 128 cores 0.25% (0.27% at 64): still a
+  fixed ~0.3% serial fraction, the loss beyond 64 is that plus load imbalance (918 rules over 128 threads).
+  MPI at 128 cores: one node 1x128 2.80 / 3.09 s (sweep / CSCV), 4x32 2.52 / 1.65 s; two nodes 2x64 2.22 / 1.99 s
+  (0.13 s in collectives), 4x32 2.17 / 1.53 s, 8x16 2.24 / 1.35 s (99x the 134 s single-core CSCV). One
+  process with 128 threads no longer scales the CSCV (3.1 s, as at 64 threads); ranks are needed there. Two
+  nodes match or beat one node at every core count. Hash f6ce32ca6fe1f43e and PBO 0.2534 in every run.
+- Fig. A8 is now `node128.pdf` (`tools/plot_node128.py`: both ladders; one node vs two at 32, 64 and 128 cores);
+  `node64.pdf` is kept for the progress deck. Report: abstract (97x on 128), Sec. 5 OpenMP and MPI paragraphs,
+  hardware caption (fortran used for one job), technology table, P5 pivot, Limitations; accounting rerun:
+  99 jobs, 1,021 allocated core-hours (the timed-out 44902 alone is 257). Body still 7 pages, 14 in total;
+  submission PDF rebuilt. README, REPRODUCE Sec. 3c.
+- Final deck: slide 7 "Parallel technologies on the SciTech nodes", slide 8 99 jobs and the 128-core runs in the
+  hash table, slide 9 "97x on 128", slide 10 the new figure, slide 14 "one-day raises to 64, 128"; notes of
+  slides 7-10 and 14 updated. The progress deck stays as presented.

@@ -1,0 +1,5 @@
+ranks,threads,cores,nodes,dist,cscv_batch,transport,rebalance,reps,sweep_med_s,sweep_min_s,sweep_max_s,cscv_med_s,cscv_comm_med_s,rank_imbalance,pbo,sweep_speedup,cscv_speedup
+128,1,128,1,dynamic,64,tcp20,True,3,2.550204,2.549232,2.550904,1.459034,0.529144,1.1209,0.253380,nan,nan
+4,32,128,1,dynamic,64,tcp20,True,3,2.520552,2.497577,2.525690,1.653932,0.089379,1.0241,0.253380,nan,nan
+2,64,128,1,dynamic,64,tcp20,True,3,2.628104,2.424857,2.634941,2.078605,0.050825,1.0018,0.253380,nan,nan
+1,128,128,1,dynamic,64,tcp20,True,3,2.800780,2.605361,2.820795,3.085657,0.000149,1.0000,0.253380,nan,nan

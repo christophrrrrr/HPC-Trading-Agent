@@ -84,24 +84,26 @@ const NOTES = [
   "costs the same, so each MPI rank gets an equal share, and one Allreduce gives the PBO.",
 
   // ---- part 3: technologies, correctness, OpenMP (slides 7-9)
-  SPEAKER(3) + "We used two SciTech nodes, julia and haskell, joined by Ethernet, within a quota of 32 cores and " +
+  SPEAKER(3) + "We used SciTech's nodes julia and haskell, and the third node, fortran, for one final run, joined by " +
+  "Ethernet, within a quota of 32 cores and " +
   "one GPU. OpenMP threads share the price data inside a node; MPI ranks span the nodes and do the CSCV reduction; " +
   "CUDA runs one GPU thread per rule and asset; OpenACC was our comparison. We dropped MPI's default network layer, " +
   "UCX, and parallel HDF5 was not needed for 0.3 gigabytes of results.",
 
-  "Everything ran as Slurm jobs, 95 in total, including the builds, because the login node has a different CPU. " +
-  "Correctness: the engine matches a NumPy reference bit for bit, and 48 runs on two nodes, with every split " +
+  "Everything ran as Slurm jobs, 99 in total, including the builds, because the login node has a different CPU. " +
+  "Correctness: the engine matches a NumPy reference bit for bit, and 84 runs on three nodes, at 64 and 128 cores, with every split " +
   "between MPI ranks and threads, produced one identical results hash.",
 
-  "OpenMP: with a dynamic schedule the backtests reach 29 times on 32 cores, 91 percent efficiency, and 55 times " +
-  "on 64 cores during a one-day quota raise. The default static schedule stops at 14 times, because some threads " +
+  "OpenMP: with a dynamic schedule the backtests reach 29 times on 32 cores, 91 percent efficiency; during " +
+  "one-day quota raises, 55 times on 64 cores and 97 times on 128. The default static schedule stops at 14 times, because some threads " +
   "get all the expensive rules. Weak scaling holds 87 to 93 percent, and the serial fraction stays at about 0.3 " +
   "percent.",
 
   // ---- part 4: MPI, GPU, optimizations (slides 10-12)
   SPEAKER(4) + "MPI across nodes: 16 plus 16 cores on two nodes are as fast as 32 on one, so spreading the work " +
   "over Ethernet costs nothing; 32 plus 32 match 64 cores on one node, so the second node adds its cores. The " +
-  "distributed CSCV drops from 134 seconds on one core to 5 on 32, and only 0.13 seconds of that is communication.",
+  "distributed CSCV drops from 134 seconds on one core to 5 on 32, and only 0.13 seconds of that is communication. " +
+  "With 128 cores, 64 plus 64 on two nodes are even faster than one node, and the CSCV takes 1.35 seconds.",
 
   "On the GPU each thread backtests one rule on one asset. All backtests take 0.077 seconds including transfers: " +
   "24 times our optimized 32-core CPU. In double precision only 3 times, because these GPUs are built for single " +
@@ -124,8 +126,8 @@ const NOTES = [
   "compiler's report showed the wrong loop mapping, so we set it by hand. Builds from the login node crashed on " +
   "the compute nodes: every build is now a Slurm job. A weak-scaling efficiency of 138 percent, which is " +
   "impossible, exposed a silent cap on the number of rules; it is now an error. No hardware counters: timers, " +
-  "STREAM, cachegrind and Nsight instead. And the 32-core quota: we redesigned the experiments, and a one-day raise " +
-  "gave us 64 cores.",
+  "STREAM, cachegrind and Nsight instead. And the 32-core quota: we redesigned the experiments, and one-day raises " +
+  "gave us 64 and then 128 cores.",
 
   // ---- part 6: results, EuroHPC, contributions (slides 15-17)
   SPEAKER(6) + "What we found. Picking the best single stock and rule is overfit almost half the time. Trading " +
@@ -327,7 +329,7 @@ text("PBO", 6.95, 4.65, 1.0, 0.35, { fontSize: 11, bold: true, color: WHITE, ali
 s.addNotes(NOTES[5]);
 
 // ---------------------------------------------------------------- 7. technologies on the two nodes
-slide("Parallel technologies on the two SciTech nodes we used");
+slide("Parallel technologies on the SciTech nodes");
 const node = (x, name, cpu, gpu) => {
   rect(x, 1.2, 3.9, 2.75, WHITE, NAVY);
   text([{ text: name, options: { bold: true } }, { text: `  ·  ${cpu}`, options: { color: GRAY } }],
@@ -359,12 +361,12 @@ chips.forEach(([n, st, c], i) => {
 s.addNotes(NOTES[6]);
 
 // ---------------------------------------------------------------- 8. what ran on SciTech
-slide("What ran on SciTech: 95 Slurm jobs");
+slide("What ran on SciTech: 99 Slurm jobs");
 s.addChart(pres.charts.BAR, [{
   name: "jobs",
-  labels: ["real-data runs", "tests", "MPI scaling", "builds", "OpenMP scaling", "cachegrind", "kernel bench",
+  labels: ["real-data runs", "MPI scaling", "tests", "builds", "OpenMP scaling", "cachegrind", "kernel bench",
     "GPU bench / profile", "baselines", "sensitivity", "MPI network probe", "reproduction check"],
-  values: [20, 12, 12, 11, 10, 8, 5, 5, 5, 4, 2, 1],
+  values: [20, 15, 12, 11, 11, 8, 5, 5, 5, 4, 2, 1],
 }], { x: 0.5, y: 1.15, w: 3.9, h: 3.95, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [TEAL],
   barGapWidthPct: 40, showTitle: true, title: "Slurm jobs by type", titleFontSize: 11, showLegend: false,
   showValue: true, dataLabelColor: INK, dataLabelFontSize: 9, valAxisHidden: true, catAxisLabelFontSize: 9,
@@ -380,28 +382,28 @@ text([
 ].map((t, i, a) => ({ text: t, options: { breakLine: i < a.length - 1 } })),
 4.8, 1.25, 4.6, 1.45, { fontFace: "Consolas", fontSize: 8.5, valign: "top" });
 s.addTable([
-  [HEAD("Run, 16 Nov (jobs 30901, 30902, 30922)"), HEAD("Results hash"), HEAD("PBO")],
+  [HEAD("Runs at 64 and 128 cores, 3 nodes"), HEAD("Results hash"), HEAD("PBO")],
   ["julia · 1 rank × 64 threads", "f6ce32ca6fe1f43e", "0.2534"],
-  ["julia · 64 ranks × 1 thread", "f6ce32ca6fe1f43e", "0.2534"],
   ["haskell · 4 ranks × 16 threads", "f6ce32ca6fe1f43e", "0.2534"],
-  ["2 nodes · 2 ranks × 32 threads", "f6ce32ca6fe1f43e", "0.2534"],
   ["2 nodes · 64 ranks × 1 thread", "f6ce32ca6fe1f43e", "0.2534"],
+  ["haskell · 1 rank × 128 threads", "f6ce32ca6fe1f43e", "0.2534"],
+  ["2 nodes · 128 ranks × 1 thread", "f6ce32ca6fe1f43e", "0.2534"],
 ], { x: 4.7, y: 2.95, w: 4.8, colW: [2.6, 1.55, 0.65], fontSize: 10, rowH: 0.34, ...TABLE,
   objectName: "Hash table" });
 s.addNotes(NOTES[7]);
 
 // ---------------------------------------------------------------- 9. OpenMP
-slide("OpenMP: 29× on 32 cores, 55× on 64");
+slide("OpenMP: 29× on 32 cores, 97× on 128");
 image("omp_strong_scaling", 0.5, 1.15, 0, "OpenMP strong and weak scaling figure", 3.95);
 tile("29×", "32 cores, dynamic schedule", 6.0, 1.35, 1.75);
-tile("55×", "64 cores (one-day quota)", 7.85, 1.35, 1.75);
+tile("97×", "128 cores (one-day quota)", 7.85, 1.35, 1.75);
 tile("14×", "32 cores, static schedule", 6.0, 2.85, 1.75, RED);
 tile("87–93%", "weak-scaling efficiency", 7.85, 2.85, 1.75, NAVY);
 s.addNotes(NOTES[8]);
 
 // ---------------------------------------------------------------- 10. MPI and two nodes
 slide("MPI: a second node adds its cores at no network cost");
-image("node64", 0.5, 1.15, 9.0, "One node versus two nodes figure");
+image("node128", 0.5, 1.15, 9.0, "One node versus two nodes figure");
 s.addNotes(NOTES[9]);
 
 // ---------------------------------------------------------------- 11. GPU
@@ -457,7 +459,7 @@ const probs = [
   ["crash", "builds from the login node fail on the nodes", "every build is a Slurm job"],
   ["138%", "weak-scaling efficiency: a bug", "the silent cap is now an error"],
   ["0", "hardware counters available", "timers, STREAM, cachegrind, Nsight"],
-  ["32", "cores in our quota (128 planned)", "redesigned; one-day raise to 64"],
+  ["32", "cores in our quota (128 planned)", "redesigned; one-day raises to 64, 128"],
 ];
 probs.forEach(([big, what, fix], i) => {
   const x = 0.5 + (i % 2) * 4.65, y = 1.25 + Math.floor(i / 2) * 1.3;

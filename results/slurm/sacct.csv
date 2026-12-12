@@ -759,3 +759,57 @@ JobID|JobName|Partition|NodeList|AllocCPUS|AllocTRES|ReqMem|Elapsed|TotalCPU|Max
 30922.11|hpcta_mpi||haskell|128|cpu=128,mem=48G,node=1||00:00:09|07:14.057|9968K|COMPLETED
 30922.12|hpcta_mpi||haskell|128|cpu=128,mem=48G,node=1||00:00:11|09:38.589|12816K|COMPLETED
 30922.13|rm||haskell|1|cpu=1,mem=384M,node=1||00:00:00|00:00.012|9784K|COMPLETED
+44902|mpi-scaling|cpu|haskell,julia|256|billing=256,cpu=256,mem=64G,node=2|64G|01:00:14|28:10.103||TIMEOUT
+44902.batch|batch||haskell|128|cpu=128,mem=32G,node=1||01:00:14|00:03.057|4M|CANCELLED
+44902.0|bash||haskell,julia|2|cpu=2,mem=512M,node=2||00:01:10|00:03.506|13440K|COMPLETED
+44902.1|hpcta_mpi||haskell,julia|256|cpu=256,mem=64G,node=2||00:16:45|00:03.686|20544K|CANCELLED by 0
+44902.2|hpcta_mpi||haskell,julia|256|cpu=256,mem=64G,node=2||00:10:38|00:03.649|20548K|CANCELLED by 1000175
+44902.3|hpcta_mpi||haskell,julia|256|cpu=256,mem=64G,node=2||00:11:58|10:02.212|16476K|CANCELLED by 0
+44902.4|hpcta_mpi||haskell,julia|256|cpu=256,mem=64G,node=2||00:08:31|17:40.059|352684K|COMPLETED
+44902.5|hpcta_mpi||haskell,julia|256|cpu=256,mem=64G,node=2||00:11:33|00:13.931|20592K|CANCELLED by 0
+44903|mpi-scaling|cpu|haskell|256|billing=256,cpu=256,mem=64G,node=1|64G|00:01:36|02:20:31||COMPLETED
+44903.batch|batch||haskell|256|cpu=256,mem=64G,node=1||00:01:36|00:03.152|4108K|COMPLETED
+44903.0|bash||haskell|1|cpu=1,mem=256M,node=1||00:00:01|00:00.043|10160K|COMPLETED
+44903.1|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:06|11:29.213|13428K|COMPLETED
+44903.2|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:06|08:39.319|12740K|COMPLETED
+44903.3|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:05|07:59.366|12404K|COMPLETED
+44903.4|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:12|18:15.567|34328K|COMPLETED
+44903.5|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:07|11:43.023|13120K|COMPLETED
+44903.6|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:05|08:55.440|9856K|COMPLETED
+44903.7|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:05|07:58.463|9888K|COMPLETED
+44903.8|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:13|18:15.155|35796K|COMPLETED
+44903.9|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:08|11:59.147|13804K|COMPLETED
+44903.10|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:05|08:59.205|12540K|COMPLETED
+44903.11|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:06|08:00.589|10228K|COMPLETED
+44903.12|hpcta_mpi||haskell|256|cpu=256,mem=64G,node=1||00:00:11|18:13.422|34964K|COMPLETED
+44903.13|rm||haskell|1|cpu=1,mem=256M,node=1||00:00:01|00:00.010|12836K|COMPLETED
+44904|omp-scaling|cpu|haskell|256|billing=256,cpu=256,mem=48G,node=1|48G|00:35:29|02:09:14||COMPLETED
+44904.batch|batch||haskell|256|cpu=256,mem=48G,node=1||00:35:29|02:09:14|393268K|COMPLETED
+44928|mpi-scaling|cpu|fortran,haskell|256|billing=256,cpu=256,mem=64G,node=2|64G|00:02:47|03:55:25||COMPLETED
+44928.batch|batch||fortran|128|cpu=128,mem=32G,node=1||00:02:47|00:03.131|4112K|COMPLETED
+44928.0|bash||fortran,haskell|2|cpu=2,mem=512M,node=2||00:00:01|00:00.096|16504K|COMPLETED
+44928.1|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:09|09:36.145|13968K|COMPLETED
+44928.2|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:07|09:36.240|14044K|COMPLETED
+44928.3|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:04|07:05.456|13332K|COMPLETED
+44928.4|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:06|07:02.203|12908K|COMPLETED
+44928.5|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:04|06:48.605|14032K|COMPLETED
+44928.6|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:06|06:47.478|12964K|COMPLETED
+44928.7|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:08|13:38.676|27748K|COMPLETED
+44928.8|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:10|18:30.678|22328K|COMPLETED
+44928.9|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:05|07:53.495|14152K|COMPLETED
+44928.10|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:06|09:35.323|13448K|COMPLETED
+44928.11|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:05|07:08.340|13424K|COMPLETED
+44928.12|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:05|07:04.435|14176K|COMPLETED
+44928.13|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:05|06:51.491|13244K|COMPLETED
+44928.14|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:06|06:51.617|14408K|COMPLETED
+44928.15|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:08|13:47.598|28072K|COMPLETED
+44928.16|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:13|19:21.077|32824K|COMPLETED
+44928.17|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:06|07:52.675|13784K|COMPLETED
+44928.18|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:06|09:29.579|16996K|COMPLETED
+44928.19|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:04|07:06.251|14296K|COMPLETED
+44928.20|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:05|07:04.444|14528K|COMPLETED
+44928.21|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:05|06:51.873|13548K|COMPLETED
+44928.22|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:05|06:47.769|16556K|COMPLETED
+44928.23|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:08|13:38.368|28020K|COMPLETED
+44928.24|hpcta_mpi||fortran,haskell|256|cpu=256,mem=64G,node=2||00:00:13|18:52.816|31932K|COMPLETED
+44928.25|rm||fortran,haskell|2|cpu=2,mem=512M,node=2||00:00:01|00:00.023|14024K|COMPLETED

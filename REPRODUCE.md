@@ -96,6 +96,34 @@ python tools/plot_node64.py --strong64 results/scaling/omp_strong64/julia_30904 
   --two32 results/scaling/mpi_2node32/haskell_30901 --out docs/figures
 ```
 
+## 3c. 128 cores and two nodes with 64+64 (Fig. A8)
+
+Run on 11 Dec 2026 under a temporary 256-CPU limit for hpca38 (128 physical cores; granted for one day by
+the cluster admin). Same binaries (Oct 29), inputs and settings as Secs. 2, 3 and 3b. julia was busy, so the
+one-node runs used haskell. The first two-node job (44902, julia+haskell) timed out because julia's tasks
+never launched (julia was drained); it was rerun on haskell+fortran (same CPU as haskell, fast subnet).
+
+```bash
+TAG=1node128 CONFIGS="1x128 2x64 4x32 128x1" \
+  sbatch --export=ALL -N 1 -w haskell --ntasks=128 --ntasks-per-node=128 --mem-per-cpu=256M --time=01:00:00 \
+  slurm/mpi_scaling.sbatch                                                  # 44903
+TAG=strong128 THREADS="1 2 4 8 16 32 64 128 256" SCHEDULES="dynamic,1" SERIAL=1 \
+  sbatch --export=ALL -w haskell --cpus-per-task=256 --time=02:00:00 slurm/omp_scaling.sbatch                           # 44904
+TAG=2node64 CONFIGS="2x64 4x32 8x16 128x1" DISTS="dynamic block" \
+  sbatch --export=ALL -N 2 -w haskell,fortran --ntasks=128 --ntasks-per-node=64 --mem-per-cpu=256M --time=00:30:00 \
+  slurm/mpi_scaling.sbatch                                                  # 44928
+python tools/plot_node128.py \
+  --strong results/scaling/omp_strong64/julia_30904 results/scaling/omp_strong128/haskell_44904 \
+  --one32 results/scaling/mpi_1node_rb/julia_25500 results/scaling/mpi_1node_rb/haskell_25499 \
+  --two16 results/scaling/mpi_2node/haskell_25501 \
+  --one64 results/scaling/mpi_1node64/julia_30902 results/scaling/mpi_1node64/haskell_30922 \
+  --two32 results/scaling/mpi_2node32/haskell_30901 \
+  --one128 results/scaling/mpi_1node128/haskell_44903 \
+  --two64 results/scaling/mpi_2node64/fortran_44928 --out docs/figures
+```
+
+Fig. A8 in the report is `node128.pdf`; `node64.pdf` (Sec. 3b) is kept for the progress presentation.
+
 ## 4. Optimizations and bottleneck (Figs. 4 and 5, Table 3)
 
 ```bash

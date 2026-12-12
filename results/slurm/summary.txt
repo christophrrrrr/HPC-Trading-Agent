@@ -94,8 +94,12 @@
  30902 mpi-scaling      julia           128      114s     41%    0.03GB COMPLETED
  30904 omp-scaling      julia           128     2231s      3%    0.38GB COMPLETED
  30922 mpi-scaling      haskell         128      115s     39%    0.02GB COMPLETED
+ 44902 mpi-scaling      haskell,julia   256     3614s      0%    0.34GB TIMEOUT
+ 44903 mpi-scaling      haskell         256       96s     34%    0.03GB COMPLETED
+ 44904 omp-scaling      haskell         256     2129s      1%    0.38GB COMPLETED
+ 44928 mpi-scaling      fortran,haskel  256      167s     33%    0.03GB COMPLETED
 
-95 jobs, 594.2 allocated core-hours (hardware threads), peak RSS 2.9 GB
+99 jobs, 1021.2 allocated core-hours (hardware threads), peak RSS 2.9 GB
 Caveats: MaxRSS is sampled every 30 s (JobAcctGatherFrequency=30), so steps shorter than that report
 their start-up size; cpu-eff = TotalCPU / (elapsed x allocated CPUs) counts hardware threads and the
 serial phases of benchmark jobs; GPU usage is not accounted on this cluster.
