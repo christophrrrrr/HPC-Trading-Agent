@@ -795,4 +795,4 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Slide changes cut at the spoken slide boundaries (word timestamps from a local Whisper transcription), loudness
   normalised to -16 LUFS, played at 1.1x (pitch kept): 11:10 at 1080p.
 - Tag v1.5 on this commit, as cited in the report; repository made public for the instructor.
-
+- The video itself is in the repository: `docs/video/Group06_Final_Video.mp4` (the 1.1x version, 11:10).
