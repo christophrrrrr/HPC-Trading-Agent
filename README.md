@@ -11,7 +11,7 @@ Nicolás González Erales, Christoph Rintz.
 
 **Report (PDF):** [docs/submission/Group06_Part2_Final_Report.pdf](docs/submission/Group06_Part2_Final_Report.pdf)
 (source [docs/report/main.tex](docs/report/main.tex)) ·
-**Slides (final video):** [PDF](docs/slides/Group06_Final_Video_Deck.pdf) / [PowerPoint](docs/slides/Group06_Final_Video_Deck.pptx) ·
+**Slides (final video):** [PDF](docs/slides/Group06_Final_Video_Deck.pdf) / [PowerPoint](docs/slides/Group06_Final_Video_Deck.pptx) (the video uses the slides from our progress review; the 128-core results, run on 11 Dec after the one-day limit raise, and the one- vs two-node comparison are in the final report, Sec. 5 and Fig. A8) ·
 **Reproduce:** [REPRODUCE.md](REPRODUCE.md) · **Journal (what worked, what didn't):** [docs/JOURNAL.md](docs/JOURNAL.md) ·
 **Licence:** [MIT](LICENSE) · **Interactive dashboard:** [docs/dashboard/index.html](docs/dashboard/index.html) (download and open in a browser; built by `tools/build_dashboard.py`; sections 5–6 are exploratory follow-ups not in the report: the momentum asset effect and a sector explorer with two label sources: SEC EDGAR SIC codes for all names including the delisted ones, and Yahoo for survivors only)
 
