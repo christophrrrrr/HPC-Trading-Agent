@@ -787,3 +787,12 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
 - Final deck: slide 7 "Parallel technologies on the SciTech nodes", slide 8 99 jobs and the 128-core runs in the
   hash table, slide 9 "97x on 128", slide 10 the new figure, slide 14 "one-day raises to 64, 128"; notes of
   slides 7-10 and 14 updated. The progress deck stays as presented.
+
+### 2026-12-15 — Final video and submission            [type: deliverable]
+- The group recorded the video on the progress-review deck (16 slides), each member reading their own part.
+  For the video that deck got a final-presentation title and slide 15 "Who did what" (each member's main focus)
+  in place of the 24 Nov plan: `docs/slides/Group06_Final_Video_Deck.pptx/.pdf`, now the slides linked in the README.
+- Slide changes cut at the spoken slide boundaries (word timestamps from a local Whisper transcription), loudness
+  normalised to -16 LUFS, played at 1.1x (pitch kept): 11:10 at 1080p.
+- Tag v1.5 on this commit, as cited in the report; repository made public for the instructor.
+
