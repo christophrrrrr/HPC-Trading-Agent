@@ -84,6 +84,10 @@ count all 64 splits in one parallel region instead of 64.
 
 **Weak scaling** (`fig_weak`, separate from strong): 92.8% (haskell) and 86.5% (julia) at 32 threads; the
 64-thread points (138% / 116%) came from the variant-cap bug and are shown crossed out (the cap is now an error).
+This covers the backtests only; weak scaling of the full pipeline (with the CSCV) is a January run (Sec. 2).
+
+**What SciTech cannot test.** The predicted plateau (512–1,024 cores) is beyond SciTech's three nodes
+(384 cores); that is the case for EuroHPC Benchmark Access (Sec. 3).
 
 ## 2. Test on a second machine (January, SciTech, one day)
 
@@ -114,12 +118,18 @@ TAG=ladder128fast KERNEL=fast CONFIGS="1x1 32x1 64x1 128x1 1x128" \
 TAG=batch128 CONFIGS="1x128 128x1" BATCHES="4 16 64 256 1024" \
   sbatch --export=ALL -N 1 -w haskell --ntasks=128 --ntasks-per-node=128 --mem-per-cpu=256M --time=01:00:00 \
   slurm/mpi_scaling.sbatch
+# weak scaling of the full pipeline (backtests + CSCV): 8 assets (7,344 strategies) per rank, 1 -> 128 ranks
+for p in 1 2 4 8 16 32 64 128; do
+  TAG=weak128 ASSETS=$((8 * p)) CONFIGS="${p}x1" \
+    sbatch --export=ALL -N 1 -w haskell --ntasks=128 --ntasks-per-node=128 --mem-per-cpu=256M --time=00:20:00 \
+    slurm/mpi_scaling.sbatch
+done
 # only with a 512-CPU limit: 256 ranks over haskell+fortran
 TAG=2node128 CONFIGS="256x1 16x16" \
   sbatch --export=ALL -N 2 -w haskell,fortran --ntasks=256 --ntasks-per-node=128 --mem-per-cpu=256M --time=00:30:00 \
   slurm/mpi_scaling.sbatch
 ```
-About 2.5 node-hours in total (`KERNEL` is a new knob in `slurm/mpi_scaling.sbatch`; the Oct 29 binaries
+About 3 node-hours in total (`KERNEL` is a new knob in `slurm/mpi_scaling.sbatch`; the Oct 29 binaries
 already accept `--kernel`, as job 25570 used it). Before submitting: `git pull` on the cluster checkout (still at e12fdbd) for
 the new `KERNEL` knob; no rebuild (same binaries); check `sinfo` that julia is no longer drained.
 
