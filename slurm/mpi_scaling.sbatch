@@ -7,7 +7,7 @@
 #   sbatch -w julia slurm/mpi_scaling.sbatch                                         # 1-node matrix
 #   TAG=2node sbatch -N 2 -w julia,haskell --ntasks-per-node=16 slurm/mpi_scaling.sbatch
 # Knobs (env): CONFIGS="1x32 2x16 ..." DISTS="dynamic block cyclic" BATCHES="64" TRANSPORTS="tcp20 ucx"
-#              REBALANCES="1 0" (CSCV strategy rebalance on/off)
+#              REBALANCES="1 0" (CSCV strategy rebalance on/off) KERNEL=naive|transposed|fast
 #              CSCV=asset|portfolio|none REPS=3 ASSETS BARS GRID SEED TAG
 #SBATCH --job-name=mpi-scaling
 #SBATCH --output=results/logs/%x_%j.out
@@ -25,6 +25,7 @@ job_header
 ASSETS=${ASSETS:-1000} BARS=${BARS:-5040} SEED=${SEED:-42} GRID=${GRID:-configs/grids/scaling.toml}
 CONFIGS=${CONFIGS:-"1x1 1x32 2x16 4x8 8x4 16x2 32x1"} DISTS=${DISTS:-dynamic} BATCHES=${BATCHES:-64}
 TRANSPORTS=${TRANSPORTS:-tcp20} CSCV=${CSCV:-asset} REPS=${REPS:-3} TAG=${TAG:-1node} REBALANCES=${REBALANCES:-1}
+KERNEL=${KERNEL:-naive}  # naive | transposed | fast (O(1) windows); file names get a suffix unless naive
 NNODES=${SLURM_JOB_NUM_NODES:-1}
 BIN="$HPCTA_ROOT/build/scitech/hpcta_mpi"
 OUT="results/scaling/mpi_${TAG}/$(hostname -s)_${SLURM_JOB_ID}"
@@ -61,10 +62,11 @@ for rep in $(seq 1 "$REPS"); do
           for rb in $REBALANCES; do
             transport "$tr"
             name="r${R}t${T}_${dist}_b${batch}_${tr}_rb${rb}"
+            [ "$KERNEL" = naive ] || name="${name}_${KERNEL}"
             # A failed step (e.g. a transport crash) is logged and skipped, not fatal for the job.
             srun --mpi=pmix -N "$NNODES" -n "$R" --ntasks-per-node=$((R / NNODES)) -c $((2 * T)) --cpu-bind=cores \
               "$BIN" --data "$LOCAL/data.h5" --variants "$LOCAL/variants.h5" --threads "$T" --dist "$dist" \
-              --cscv "$CSCV" --cscv-batch "$batch" --cscv-rebalance "$rb" --timing-json "$OUT/${name}_rep${rep}.json" \
+              --cscv "$CSCV" --cscv-batch "$batch" --cscv-rebalance "$rb" --kernel "$KERNEL" --timing-json "$OUT/${name}_rep${rep}.json" \
               || echo "STEP FAILED: $name rep $rep (exit $?)"
           done
         done

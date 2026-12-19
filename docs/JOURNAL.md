@@ -796,3 +796,15 @@ log feeds the report directly (§8 Technology exploration, §9 Conclusions) and 
   normalised to -16 LUFS, played at 1.1x (pitch kept): 11:10 at 1080p.
 - Tag v1.5 on this commit, as cited in the report; repository made public for the instructor.
 - The video itself is in the repository: `docs/video/Group06_Final_Video.mp4` (the 1.1x version, 11:10).
+
+### 2026-12-19 — Follow-up: CSCV breakdown, scaling model, ISC poster plan            [type: analysis]
+- Grade 92; feedback: explain why the CSCV is now the bottleneck. The professor suggested an ISC 2027 poster
+  (deadline 20 Jan) and a EuroHPC Benchmark Access proposal (needs a PI at IE).
+- `tools/plot_poster.py` -> `docs/poster/`: absolute time per phase (backtests, CSCV compute, CSCV communication)
+  at 1-128 cores with the baselines named (44904 for the 97x, 25492 for the full pipeline), strong and weak scaling
+  in separate figures, and a model (work inflation, imbalance tail, largest work item, CSCV collectives) that
+  matches 64/128 cores within 3% and predicts a plateau near 200x at 512-1,024 cores; julia predictions for 128 cores.
+- Why CSCV: untouched by the kernel optimizations (74% of the run on real data), cost set by splits not data length,
+  about 260 GB of memory traffic per run (43x in one process, 145x over 128 ranks), then 404 collectives.
+- `slurm/mpi_scaling.sbatch`: new KERNEL knob. Plan, January commands, resource estimate and abstract draft:
+  `docs/poster/PLAN.md`.
