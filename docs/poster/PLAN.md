@@ -124,6 +124,15 @@ for p in 1 2 4 8 16 32 64 128; do
     sbatch --export=ALL -N 1 -w haskell --ntasks=128 --ntasks-per-node=128 --mem-per-cpu=256M --time=00:20:00 \
     slurm/mpi_scaling.sbatch
 done
+# CSCV collective latency: Open MPI progresses TCP on a 10 ms event tick by default (found by the Bean Talk group);
+# our collectives take ~0.4 ms across nodes, so probably unaffected, but the model's plateau rests on them:
+# rerun the 128-rank and 8x16 two-node layouts with a 1 us tick and compare cscv_comm_s with 44928
+OMPI_MCA_mpi_event_tick_rate=1 TAG=tick2node64 CONFIGS="128x1 8x16" \
+  sbatch --export=ALL -N 2 -w haskell,fortran --ntasks=128 --ntasks-per-node=64 --mem-per-cpu=256M --time=00:30:00 \
+  slurm/mpi_scaling.sbatch
+OMPI_MCA_mpi_event_tick_rate=1 TAG=tick1node128 CONFIGS="128x1" \
+  sbatch --export=ALL -N 1 -w haskell --ntasks=128 --ntasks-per-node=128 --mem-per-cpu=256M --time=00:20:00 \
+  slurm/mpi_scaling.sbatch
 # only with a 512-CPU limit: 256 ranks over haskell+fortran
 TAG=2node128 CONFIGS="256x1 16x16" \
   sbatch --export=ALL -N 2 -w haskell,fortran --ntasks=256 --ntasks-per-node=128 --mem-per-cpu=256M --time=00:30:00 \
